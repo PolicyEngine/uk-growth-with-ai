@@ -113,3 +113,9 @@ def test_closure_blocks_are_gaps_against_each_closures_own_baseline():
     for block in (c["central"], c["bound"]):
         assert abs(block["arms"]["share_shift_ramp"]["Y"][i]) < 0.01
     assert len(c["obr_debt_gdp"]) == len(dd.YEARS)
+
+
+def test_stale_ignores_last_digit_float_noise_but_not_real_changes():
+    assert dd._same({"a": [1.0000000000000002, 2]}, {"a": [1.0, 2]})
+    assert not dd._same({"a": [1.0001, 2]}, {"a": [1.0, 2]})
+    assert not dd._same({"a": [1.0]}, {"b": [1.0]})

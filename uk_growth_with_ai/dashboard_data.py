@@ -259,8 +259,26 @@ def write(out_dir=DASHBOARD_DATA, results=None, oguk_dir=None) -> list[Path]:
     return paths
 
 
+def _same(a, b, rel=1e-12) -> bool:
+    """Equal JSON values, floats to a relative 1e-12.
+
+    numpy's exp (report.trend) picks a SIMD kernel by CPU, so the last digit
+    of a re-trended level can differ between machines and CI runners. A
+    byte comparison then fails with no change in any input."""
+    if isinstance(a, float) or isinstance(b, float):
+        return (isinstance(a, (int, float)) and isinstance(b, (int, float))
+                and abs(a - b) <= rel * max(abs(a), abs(b), 1.0))
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(_same(a[k], b[k], rel) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(_same(x, y, rel) for x, y in zip(a, b))
+    return a == b
+
+
 def stale(out_dir=DASHBOARD_DATA, results=None, oguk_dir=None) -> list[str]:
-    """Names of dashboard files that differ from what the results produce."""
+    """Names of dashboard files that differ from what the results produce
+    (floats compared to a relative 1e-12; see _same)."""
     out = Path(out_dir)
     return [name for name, text in build(results, oguk_dir).items()
-            if not (out / name).exists() or (out / name).read_text() != text]
+            if not (out / name).exists()
+            or not _same(json.loads((out / name).read_text()), json.loads(text))]
