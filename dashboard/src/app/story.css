@@ -2037,7 +2037,10 @@
 }
 .ch-tip-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* minmax(0, 1fr): a long name wraps inside the 280px cap rather than
+     pushing the value out of the box (María, 8 Dec: the waterfall's
+     "Change against the forecast path −1.02") */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   font: 400 var(--chart-fs-tick)/1.5 var(--ch-font);
@@ -2048,9 +2051,10 @@
   color: var(--pe-gray-400);
 }
 .ch-tip-name {
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .ch-tip-value {
+  white-space: nowrap;
   font: 600 var(--chart-fs-tick)/1.5 var(--ch-font);
   font-variant-numeric: tabular-nums;
   text-align: right;

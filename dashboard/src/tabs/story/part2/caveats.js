@@ -123,7 +123,7 @@ export function payWhy(sid, cl = CENTRAL, rule = 'common') {
   return [
     `Why below: this scenario moves ${fall.toFixed(1)} points of income from labour to capital, which alone lowers the pay rate about ${(-step1).toFixed(1)}%.`,
     won ? `Higher productivity and more capital per hour win back ${won} of that by ${HEADLINE_YEAR}.` : null,
-    `Capital is slow to arrive: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
+    `Capital stops short of what would hold the return: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -153,11 +153,28 @@ export function payTest(sid, cl = CENTRAL) {
   if (!(li < -EPS2)) return null;
   const lines = [
     `Labour now gets ${n1(after)} of every 100, down from ${n1(before)}.`,
-    `Its income keeps up only if output grows more than ${need.toFixed(1)}%.`,
+    `Its income keeps up only if output ends more than ${need.toFixed(1)}% above the path.`,
     `Here output is ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path, so labour income ends ${Math.abs(li).toFixed(1)}% below it.`,
   ];
   if (w < -EPS2) lines.push(`Hours ${l < 0 ? 'fall' : 'rise'} ${Math.abs(l).toFixed(1)}%, so the pay rate ends ${Math.abs(w).toFixed(1)}% below.`);
   return { lines, need, li, payBelow: w < -EPS2 };
+}
+
+// Why pay ends where it does (María's review of 8 Dec, on PR #40):
+// capital does not arrive late, it stops short. Its gap in the headline
+// year, "and levels off" where it adds less than a third of that by
+// LATE_YEAR; then, with some foreign capital, where the pay rate ends in
+// the zeta-K 0.5 sensitivity. Main arm. { lead, sens }, either null.
+export function capitalShort(sid, cl = CENTRAL) {
+  const r = result(sid, 'tfp', cl);
+  const k = r?.status === 'done' ? r.gaps.K?.[H] : null;
+  if (!(k > EPS2)) return { lead: null, sens: null };
+  const kl = r.gaps.K?.[YEARS.indexOf(LATE_YEAR)];
+  const off = Number.isFinite(kl) && kl - k < k / 3 ? ' and levels off' : '';
+  const lead = `Capital rises about ${k.toFixed(1)}%${off}, short of what would hold the return.`;
+  const z = cl === CENTRAL ? paySens(sid) : null;
+  const ends = z == null ? null : Math.abs(z) < 0.1 ? 'about on the path' : `${Math.abs(z).toFixed(1)}% ${z > 0 ? 'above' : 'below'} the path`;
+  return { lead, sens: ends ? `With more foreign capital, pay ends ${ends}.` : null };
 }
 
 // The pay rate after the headline year (María re-review M2): main arm,

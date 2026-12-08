@@ -237,7 +237,7 @@ describe('what the gain is made of (Maria’s point 4; item-18 “All 12 cells�
     if (CX.dnfull?.ready && CX.dnfull.closure === 'zk0.1') {
       const under = Math.min(...Object.values(CX.dnfull.by_fill).map((f) => f.oldest_losing_on_average)) + 1;
       expect(note).toHaveLength(2);
-      expect(note[1]).toMatch(new RegExp(`^If transfers bear it, about one in \\w+ adults lose, and adults under ${under} in ${CX.shock_year} lose on average\\.$`));
+      expect(note[1]).toMatch(new RegExp(`^If transfers keep bearing it after \\d{4}, about one in \\w+ adults lose, and adults under ${under} in ${CX.shock_year} lose on average\\.$`));
       // true of every fill: every age under it loses on average in each
       for (const f of Object.values(CX.dnfull.by_fill)) expect(f.oldest_losing_on_average).toBeGreaterThanOrEqual(under - 1);
     } else expect(note).toHaveLength(1);

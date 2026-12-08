@@ -224,7 +224,7 @@ export function whoCardSteps() {
               round, M1) after it, as the step's small grey note */}
           <Say>{whoLead() ?? 'Gains and losses differ by birth year.'}</Say>
           {cohortNotice() ? <Say>{cohortNotice()}</Say> : null}
-          <Note>Here budget gains or costs pass to households as transfers, so debt stays on the forecast path.</Note>
+          <Note>Here budget gains or costs pass to households as transfers{debtRuleYear() ? ` until ${debtRuleYear()}` : ''}, so debt stays on the forecast path.</Note>
         </>
       ),
     },
@@ -364,5 +364,5 @@ export function whoNote() {
   const first = `From ${yr} the cost falls on government consumption, which model households do not value.`;
   if (!w?.lose) return [first];
   const young = w.under ? `, and adults under ${w.under} in ${COHORT_YEAR} lose on average` : '';
-  return [first, `If transfers bear it, ${w.lose} adults lose${young}.`];
+  return [first, `If transfers keep bearing it after ${yr}, ${w.lose} adults lose${young}.`];
 }

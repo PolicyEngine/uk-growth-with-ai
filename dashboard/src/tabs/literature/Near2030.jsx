@@ -6,7 +6,7 @@ import { NavLink } from '@/lib/nav.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import IconText from '@/tabs/method/IconText.jsx';
 import MAP from '@/data/site-evidence-map.json';
-import { SCENARIOS, SURPRISE_YEAR, HEADLINE_YEAR, CENTRAL, BOUND, gap } from '@/tabs/ai/surprise.js';
+import { S, SCENARIOS, SURPRISE_YEAR, HEADLINE_YEAR, YEARS, CENTRAL, BOUND, gap } from '@/tabs/ai/surprise.js';
 import { ADOPTION, ADOPTION_YEAR, CALENDAR, OBR_YEAR_ONE, overlapAmount, tfpInput } from '@/lib/obrOverlap.js';
 import { valueHref } from './pages.js';
 import IMF from './imfGap.json';
@@ -75,14 +75,24 @@ export function imfNote() {
   return `The IMF’s productivity input at year 4 (${pct2(IMF.imf_y4_tfp_pct)}) is close to UK central’s (${pct1(t)}). Its output is about ${(IMF.imf_y4_output_pct / y).toFixed(1)} times UK central’s: ${pct1(IMF.imf_y4_output_pct)} against ${pct1(y)}. ${capitalLine()}`;
 }
 
-// Dashboard review D4 (Fable 5.2 ruling for Vahid, 26 Nov): capital's speed
-// could account for the gap, not "is" it. The unchanged-return range is
-// one set's arithmetic (imfGap.json records which), so the other set prints
-// the line alone.
+// Dashboard review D4 (Fable 5.2 ruling for Vahid, 26 Nov): how much
+// capital comes could account for the gap, not "is" it (María, 8 Dec: it
+// stops short, it is not late). The unchanged-return range is one set's
+// arithmetic (imfGap.json records which), so the other set prints the line
+// alone; that set also cites the solved zeta-K 0.5 sensitivity.
+function sensGdp() {
+  const c = S.sensitivity?.['zk0.5']?.results?.uk_central?.tfp;
+  const y = c?.status === 'done' ? c.gaps.Y?.[YEARS.indexOf(HEADLINE_YEAR)] : null;
+  return typeof y === 'number' ? y : null;
+}
 function capitalLine() {
   const u = IMF.unchanged_return_gdp_pct;
-  if (!u || u.surprise_year !== SURPRISE_YEAR) return 'Capital’s speed could account for the gap (arithmetic, not a model run). The baselines differ too: the IMF’s has no AI.';
-  return `Capital’s speed could account for the gap: at an unchanged return, UK central’s inputs would give about ${pct1(u.lo)} to ${pct1(u.hi)} (arithmetic, not a model run). The baselines differ too: the IMF’s has no AI.`;
+  const tail = 'The baselines differ too: the IMF’s has no AI.';
+  if (!u || u.surprise_year !== SURPRISE_YEAR) return `Capital stopping short could explain the gap (arithmetic, not a model run). ${tail}`;
+  const z = sensGdp();
+  const near = z != null && Math.abs(z - IMF.imf_y4_output_pct) < 0.25 ? ', about the IMF’s' : '';
+  const solved = z != null ? ` In a solved sensitivity with far more foreign capital, UK central’s output is ${pct1(z)} above the path${near}.` : '';
+  return `Capital stopping short could explain the gap: at an unchanged return, UK central’s inputs would give about ${pct1(u.lo)} to ${pct1(u.hi)} (arithmetic, not a model run).${solved} ${tail}`;
 }
 
 // The overlap note: how much of UK low's and UK central's inputs the OBR's

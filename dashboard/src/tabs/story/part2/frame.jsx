@@ -170,8 +170,11 @@ export function placeLabels(items, Y, top, bot, lh = LH) {
     // `pad`: extra room above a label (its text drawn that much lower)
     .map((it) => ({ ...it, h: it.lines.length * lh + (it.pad ?? 0), y: Y(it.v) }))
     .sort((a, b) => a.y - b.y);
+  // clamp to the top before pushing apart (María, 8 Dec): clamping after
+  // moved a label above the plot down onto the one below it, unpushed
+  // (Korinek's and UK high's at 1024px and wider)
   placed.forEach((p, i) => {
-    p.t = p.y - lh / 2 - (p.pad ?? 0);
+    p.t = Math.max(top - 6, p.y - lh / 2 - (p.pad ?? 0));
     if (i && p.t < placed[i - 1].t + placed[i - 1].h) p.t = placed[i - 1].t + placed[i - 1].h;
   });
   for (let i = placed.length - 1; i >= 0; i--) {

@@ -613,10 +613,13 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
         // its inputs, a grey sub-line, on desktop. A phone's gutter has no
         // room for a line more (the labels overlap), and a key under the plot
         // makes the figure too tall for the last card's hold at 390
-        // (check_states): a phone reads them in the figure's More info
-        ...(inputsLines(l.id) && lh0 !== LH_PHONE ? inputsLines(l.id) : []),
+        // (check_states): a phone reads them in the figure's More info.
+        // One line, "−1.6pp, +0.4%" (María, 8 Dec): two sub-lines a label
+        // made the five blocks taller than the plot, and placeLabels pinned
+        // Korinek's and UK high's together at 1024px and wider
+        ...(inputsLine(l.id) && lh0 !== LH_PHONE ? [inputsLine(l.id)] : []),
       ],
-      sub: inputsLines(l.id) && lh0 !== LH_PHONE ? inputsLines(l.id) : null,
+      sub: inputsLine(l.id) && lh0 !== LH_PHONE ? [inputsLine(l.id)] : null,
       color: l.id === sid ? ARM_TEXT_COLOR.tfp : 'var(--pe-gray-600)',
       on: s >= from(l.id),
       pinned: l.id === pinned,

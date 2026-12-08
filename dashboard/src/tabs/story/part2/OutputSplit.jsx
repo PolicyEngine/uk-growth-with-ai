@@ -8,9 +8,9 @@ import Icon from '@/components/ab/Icon.jsx';
 import { ChartHover, ModelBadge, Replay, Pause } from '@/components/story/chart/index.js';
 import { useIsPhone, useReducedMotion } from '@/components/story/motion.js';
 import { NavLink } from '@/lib/nav.jsx';
-import { SCEN_NAME, CENTRAL, BOUND, NOT_SOLVED, scenarioById, result } from '@/tabs/ai/surprise.js';
+import { SCEN_NAME, CENTRAL, BOUND, NOT_SOLVED, YEARS, scenarioById, result } from '@/tabs/ai/surprise.js';
 import { foreignShareOf } from '@/lib/dataKeys.js';
-import { fracWord, payTest } from './caveats.js';
+import { capitalShort, fracWord, payTest } from './caveats.js';
 import { Tx } from './frame.jsx';
 import { OutputSource } from './sources.jsx';
 import { SPLIT_YEAR, PART_COLOR, PART_TEXT, CAPITAL_PARTS, share, change, splitFor, sankeyGraph, waterfallRows, barColor } from './split.js';
@@ -234,11 +234,12 @@ export function outChangeItems(ch) {
 // The graphic: the Sankey, the waterfall below it. `state` 0-2; `all`
 // draws the last state with nothing hidden (phones).
 function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen: seenProp, figRef, fast = false, both = false }) {
-  // the titles are findings (story-finding-titles-fable.md): how much of
-  // gross capital income covers depreciation, in words; whether most of
-  // capital's gain is kept in the UK. Otherwise the old labels (fallback).
+  // the titles are findings (story-finding-titles-fable.md), with no
+  // figure: who is paid on the path, workers or owners abroad (María, 8
+  // Dec: the scene asks who is paid, not about depreciation); whether most
+  // of capital's gain is kept in the UK. Otherwise the old labels (fallback).
   const gross = base ? base.domestic + base.foreign + base.depreciation : 0;
-  const depWord = base && gross > 0 ? fracWord(base.depreciation / gross) : null;
+  const whoPaid = base && gross > 0 && base.labour > 50 && base.foreign < 0.1 * gross ? 'Most of GDP goes to labour, little to owners abroad' : null;
   const kept = Boolean(ch && ch.gross_capital > 0 && ch.domestic > ch.gross_capital / 2);
   const t = fast ? TIMING.fast : TIMING.full;
   const [ownRef, ownSeen] = useLiveInView();
@@ -367,8 +368,8 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
         {/* one head row: badge, title with its unit, Replay and Pause */}
         <div className="p2-output-head">
           <ModelBadge model="oguk" />
-          <p className="story-figure-title p2-output-title" data-title-fallback={depWord ? undefined : ''}>
-            <Tx icon="gdp">{depWord ? `${cap(depWord)} of gross capital income covers depreciation` : `Who is paid GDP in ${SPLIT_YEAR}`}</Tx>
+          <p className="story-figure-title p2-output-title" data-title-fallback={whoPaid ? undefined : ''}>
+            <Tx icon="gdp">{whoPaid ?? `Who is paid GDP in ${SPLIT_YEAR}`}</Tx>
             <OutputSource closure={cap(CL_WORDS[cl])} where={where} />
           </p>
           {graph && !all ? (
@@ -381,6 +382,7 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
         <p className="story-figure-unit p2-output-unit">
           <span data-axis-title="y">{`The forecast path, ${SPLIT_YEAR}: income per 100 of GDP`}</span>
           <span>{`, on the OBR’s central forecast, ${CL_WORDS[cl]}. Macro model`}</span>
+          <span>. Depreciation is wear on capital, not income anyone keeps</span>
           {both ? <span>. With both foreign-capital cases chosen above, both figures show some foreign capital.</span> : null}
         </p>
         {graph ? (
@@ -474,22 +476,32 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
 // Two steps, two stories (Maria M2): the forecast path's flows, then the scenario minus the path (the baseline's two-way split is the shock scene's first card):
 // the Sankey with both columns, then the waterfall.
 // Income kept against ownership (dashboard review D11, Fable 5.2 ruling for
-// Vahid, 26 Nov): the "kept" title is about income, the foreign share about
-// the capital added. Shown only with some foreign capital, under the "kept"
-// title, and while little of the path's capital income is paid abroad.
+// Vahid, 26 Nov; reworded after María's review of 8 Dec): the capital added
+// is mostly foreign-owned but small next to the stock, which is mostly
+// UK-owned, so most of capital's extra income stays in the UK; the share
+// paid abroad is the extra paid abroad over capital's extra net income.
+// Only with some foreign capital, while little of the path's capital income
+// is paid abroad and the capital added is under a tenth of the stock.
 function ownershipLine(sid, ch, cl, base) {
   if (cl !== CENTRAL || !ch || !base) return null;
-  const kept = ch.gross_capital > 0 && ch.domestic > ch.gross_capital / 2;
+  const net = ch.domestic + ch.foreign;
+  const kept = ch.domestic > net / 2;
   const little = base.foreign < 0.25 * (base.domestic + base.foreign);
-  const f = foreignShareOf(result(sid, 'tfp', CENTRAL));
-  if (!kept || !little || f == null || !(f > 50)) return null;
-  // no figure: the Story prints figures only in its fixed places
-  return 'Most of the capital added is foreign-owned, yet little capital income is paid abroad: the gain is earned on all capital.';
+  const r = result(sid, 'tfp', CENTRAL);
+  const f = foreignShareOf(r);
+  const k = r?.gaps?.K?.[YEARS.indexOf(SPLIT_YEAR)];
+  const small = !(k > 10);
+  if (!kept || !little || !small || f == null || !(f > 50) || !(net > 0)) return null;
+  const x = ch.foreign / net;
+  const abroad = x >= 0.175 && x < 0.225 ? 'about a fifth' : fracWord(x);
+  if (!abroad) return null;
+  return `Most of the capital added is foreign-owned, but it is small next to the existing stock, most of which is UK-owned. The gain is earned on all capital, so most of capital’s extra income stays in the UK; ${abroad} is paid abroad.`;
 }
 
 function outputSteps(sid, ch, cl, base) {
   const test = ch ? payTest(sid, cl) : null;
   const own = ownershipLine(sid, ch, cl, base);
+  const short = ch ? capitalShort(sid, cl) : { lead: null, sens: null };
   const k = (id, text) => <Key id={`wf-${id}`}>{text}</Key>;
   return [
     {
@@ -512,11 +524,11 @@ function outputSteps(sid, ch, cl, base) {
       body: ch ? (
         <>
         <Say>
-          Then the change: each bar is one part in {SCEN_NAME[sid]} minus the same part on the forecast path. {k('gdp', 'GDP')} comes last.
+          Then the change: each bar is {SCEN_NAME[sid]} minus the forecast path. The last, {k('gdp', 'GDP')}, adds labour income and gross capital income.
         </Say>
         {test ? (
           <p className="p2-paytest" data-claim="pay-test">
-            {own ? `${own} ` : null}{test.lines.join(' ')} Capital is slow to arrive in this model.
+            {own ? `${own} ` : null}{test.lines.join(' ')}{short.lead ? ` ${short.lead}` : null}
             {/* the pay clause only where the pay rate is below the path
                 (M1 spot-check, Fable 5.2, 24 Nov) */}
             {test.payBelow ? ' That is why ' : sid === 'uk_central' ? ' That could be why ' : null}
@@ -534,6 +546,7 @@ function outputSteps(sid, ch, cl, base) {
               </>
             ) : null}
             {test.payBelow || sid === 'uk_central' ? '.' : null}
+            {short.sens ? ` ${short.sens}` : null}
           </p>
         ) : null}
         </>
