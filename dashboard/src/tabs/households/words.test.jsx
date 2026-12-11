@@ -22,18 +22,18 @@ describe('households wording follows the data', () => {
       expect(rulesWords(D.rules)).toBe('Poverty rises under every displacement rule');
       expect(rulesTieFinding(D.rules).text).toContain('too close to rank across draws');
       expect(rulesTieWords(D.rules)).toContain(`within ${rulesGap(D.rules)} of the main rule`);
-      for (const r of near) expect(rulesTieWords(D.rules)).toContain(ruleName(r.id));
+      for (const r of near) expect(rulesTieWords(D.rules)).toContain(ruleName(r.id).toLowerCase());
     } else {
       expect(rulesTieWords(D.rules)).toBeNull();
     }
     expect(rulesWords(D.rules).startsWith('Poverty rises under every displacement rule')).toBe(D.rules.every((r) => r.poverty_pp > 0));
   });
-  it('rules: the current data ties the main and ages 16 to 24 rules, 0.03pp apart', () => {
-    // pins aiStudy2425.json as committed: main 2.4016pp, ages 16 to 24 2.4317pp
+  it('rules: the current data ties the main and younger workers rules, 0.03pp apart', () => {
+    // pins aiStudy2425.json as committed: main 2.4016pp, younger workers 2.4317pp
     expect(rulesWords(D.rules)).toBe('Poverty rises under every displacement rule');
-    expect(rulesTieFinding(D.rules).text).toBe('The main rule (in proportion to exposure) and ages 16 to 24 give the smallest rises, +2.40pp and +2.43pp, too close to rank across draws.');
+    expect(rulesTieFinding(D.rules).text).toBe('The main rule (in proportion to exposure) and the younger workers rule give the smallest rises, +2.40pp and +2.43pp, too close to rank across draws.');
     expect(rulesTieFinding(D.rules).text.split(/\s+/).length).toBeLessThanOrEqual(25);
-    expect(rulesTieWords(D.rules)).toBe('Ages 16 to 24 is within 0.03pp of the main rule on poverty.');
+    expect(rulesTieWords(D.rules)).toBe('The younger workers rule is within 0.03pp of the main rule on poverty.');
   });
   it('rules: a clear margin keeps "least under the main rule"; a lower rule is counted', () => {
     const r = (id, poverty_pp) => ({ id, poverty_pp });
@@ -41,7 +41,7 @@ describe('households wording follows the data', () => {
     expect(rulesTieWords([r('exposure', 2), r('junior', 2.1), r('uniform', 2.5)])).toBeNull();
     // two rules tied with the main one: too long to name in 14 words, counted
     expect(rulesWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('Poverty rises under every displacement rule');
-    expect(rulesTieWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('Ages 16 to 24 and Uniform are within 0.08pp of the main rule on poverty.');
+    expect(rulesTieWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('The younger workers and uniform rules are within 0.08pp of the main rule on poverty.');
     expect(rulesWords([r('exposure', 2), r('junior', 1.9), r('uniform', 2.5)])).toBe('Poverty rises under every displacement rule; 1 of the other 2 raise it at least as much as the main rule');
     expect(rulesTieWords([r('exposure', 2), r('junior', 1.9), r('uniform', 2.5)])).toBeNull();
   });
@@ -61,7 +61,9 @@ describe('households wording follows the data', () => {
     const neg = all.filter((d) => at(d).every((v) => v < 0));
     const w = rankingsWords(D.rankings);
     if (!flips.length && !neg.length) expect(w).toMatch(/Every decile/);
-    for (const d of flips) expect(w).toMatch(new RegExp(`decile ${d} changes sign|deciles .*\\b${d}\\b.* change sign`));
+    // a decile that changes sign is never named among the losers
+    const named = [...w.matchAll(/(\d+) to (\d+)/g)].flatMap(([, a, b]) => all.filter((d) => d >= a && d <= b));
+    for (const d of flips) expect(named).not.toContain(d);
     if (neg.length) expect(w).toMatch(/^Deciles? .* lose|^Decile \d+ loses/);
     // a decile positive under all three: "moves by less than 0.2%" when small in every ranking, never "gains"
     const pos = all.filter((d) => at(d).every((v) => v > 0));
@@ -77,22 +79,23 @@ describe('households wording follows the data', () => {
     const t = L('takeup');
     const j = L('takeup_jsa');
     const ok = c.cost_bn < t.cost_bn && t.cost_bn < j.cost_bn && c.poverty_pp > t.poverty_pp && t.poverty_pp > j.poverty_pp;
-    expect(takeupWords().includes('cost more and raise poverty less than the main case')).toBe(ok);
+    expect(takeupWords().includes('costs more and raises poverty less')).toBe(ok);
     // push D, Q8.4: the lead supports the title, on the same draws; no wage-cut comparison
     expect(takeupLead().includes('raises the cost and lowers the poverty rise')).toBe(ok);
     expect(takeupLead()).toContain(`same ${c.draws} draws`);
     expect(takeupLead()).not.toMatch(/[Ww]age cut/);
     const p = (id) => D.per_pound.find((r) => r.id === id).government_p;
-    expect(perPoundWords().includes('wage cuts cost the public finances more')).toBe(p('wage_cuts') > D.per_pound_20.job_loss.government_p);
+    expect(perPoundWords().includes('wage cuts costs more')).toBe(p('wage_cuts') > D.per_pound_20.job_loss.government_p);
     const main = D.policy.rows.filter((r) => r.family === 'exposure');
     expect(policyWords(main).startsWith('Each response lowers')).toBe(main.every((r) => r.poverty_pp < 0 && r.gini_pp < 0));
   });
   // Fable round 7, S6: the title leads with the entitled units' take-up
   // against the already unemployed, from the data, within 14 words
-  it('displaced: the title gives the entitled share and the already unemployed share', () => {
+  it('displaced: the title compares entitled units with the already unemployed, as the data do', () => {
     const X = D.displaced;
     const t = displacedWords();
-    expect(t).toBe(`Of entitled displaced units, ${Math.round(X.claim_uc_entitled.value)}% would claim UC; of the already unemployed, ${Math.round(X.existing_unemployed_claim.value)}%`);
+    expect(t.includes('less often')).toBe(X.claim_uc_entitled.value < X.existing_unemployed_claim.value);
+    expect(t).toMatch(/^Entitled displaced workers would claim UC/);
     expect(t.split(/\s+/).length).toBeLessThanOrEqual(14);
     expect(t).not.toContain(`${Math.round(X.claim_uc.value)}%`);
   });

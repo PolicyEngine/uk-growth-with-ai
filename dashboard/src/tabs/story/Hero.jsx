@@ -9,12 +9,13 @@ import Icon from '@/components/ab/Icon.jsx';
 import IconLine from '@/components/ui/IconLine.jsx';
 import { NavLink, useNav } from '@/lib/nav.jsx';
 import { REPO } from '@/tabs/ai/links.js';
-import { METHOD, MEASURE, PAGE_TITLE } from '@/lib/labels.js';
+import { METHOD, MEASURE } from '@/lib/labels.js';
 import { primaryClosure } from '@/tabs/ai/lines.js';
+import { iconFor } from '@/lib/concepts.js';
 import { useSvgScale } from '@/lib/svgScale.js';
 import { payCaveat, payWhy, payWords } from '@/tabs/story/part2/caveats.js';
 import { LateLine, incomeNotes, signCaveat } from '@/tabs/ai/Landing.jsx';
-import { BOUND, HEADLINE_YEAR, LATE_YEAR, S, SCENARIOS, SCENARIO_COUNT_WORD, SCEN_NAME, SURPRISE_YEAR, YEARS, fmt, gap } from '@/tabs/ai/surprise.js';
+import { BOUND, CHART_START as START_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIOS, SCENARIO_COUNT_WORD, SCEN_NAME, SURPRISE_YEAR, YEARS, fmt, gap } from '@/tabs/ai/surprise.js';
 
 // The first screen: the story's first question, then one result unit on
 // the chart's own frame (hero-redesign-fable.md; no card, border or
@@ -42,9 +43,8 @@ const BASELINE = 'OBR’s central forecast path';
 const BASELINE_SHORT = 'forecast path';
 // The first year is labelled only when it is not next to the shock year:
 // with the 2027 shock, "2026" and "2027" collide (check_fontsize, the swap).
-const TICK_YEARS = [...(YEARS.indexOf(SURPRISE_YEAR) > 1 ? [YEARS[0]] : []), SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR];
-// the first year with the extra AI: every line and the range band start here
-const I0 = YEARS.indexOf(SURPRISE_YEAR);
+const ticks0 = (wide) => [...new Set([START_YEAR, ...(wide || START_YEAR === SURPRISE_YEAR ? [SURPRISE_YEAR] : []), HEADLINE_YEAR, LATE_YEAR])];
+const I0 = YEARS.indexOf(START_YEAR);
 
 // The main arm's GDP path for each solved scenario at closure `cl`.
 export const heroSeries = (cl) =>
@@ -83,12 +83,12 @@ function spread(items, gap, lo, hi) {
 // One drawing. `wide`: a right gutter holding the end labels; otherwise
 // none (the legend row under the chart names the lines).
 function Fan({ lines, sid, wide, cl }) {
-  const W = wide ? 640 : 480;
+  const W = wide ? 1040 : 480;
   // one row of guide labels above the plot (T)
-  const H = wide ? 382 : 268;
+  const H = wide ? 420 : 350;
   // the chart type scale in user units: the viewBox is drawn scaled (about
   // 0.88 wide, 0.75 narrow), so sizes are divided by the measured scale
-  const [svgRef, sz] = useSvgScale(W, wide ? 0.884 : 0.746);
+  const [svgRef, sz] = useSvgScale(W, wide ? 1 : 0.746);
   const fs = Math.round(sz.tick * 10) / 10;
   const lfs = Math.round(sz.label * 10) / 10;
   const L = wide ? 46 : 50;
@@ -98,7 +98,7 @@ function Fan({ lines, sid, wide, cl }) {
   // the guide labels' row clears the axis title above it at any type size
   // the guide labels ("Extra AI starts", "Extra AI in full") take two rows
   // when the guides are closer than the first label is wide
-  const crowd = ((HEADLINE_YEAR - SURPRISE_YEAR) / (YEARS.length - 1)) * (R - L) < 15 * fs * 0.56 + 12;
+  const crowd = ((HEADLINE_YEAR - SURPRISE_YEAR) / (YEARS.length - 1 - I0)) * (R - L) < 15 * fs * 0.56 + 12;
   const row2 = crowd ? Math.round(fs * 1.25) : 0;
   const T = Math.max(wide ? 46 : 52, Math.round(fs * 2.3 + 14)) + row2;
   const B = H - (wide ? 36 : 40);
@@ -106,9 +106,10 @@ function Fan({ lines, sid, wide, cl }) {
   const top = Math.max(1, Math.ceil(Math.max(0, ...all)));
   const step = top > 4 ? 2 : 1;
   const hi = Math.ceil(top / step) * step;
-  const lo = -hi * 0.1;
+  // room under the zero line for its label
+  const lo = -hi * (wide ? 0.1 : 0.16);
   const last = YEARS.length - 1;
-  const X = (i) => L + (i / last) * (R - L);
+  const X = (i) => L + ((i - I0) / (last - I0)) * (R - L);
   const XY = (yr) => X(YEARS.indexOf(yr));
   const Y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
   const ticks = [];
@@ -153,12 +154,12 @@ function Fan({ lines, sid, wide, cl }) {
       className={`story-svg hf-svg ${wide ? 'is-wide' : 'is-narrow'}`}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`GDP gap against the ${BASELINE}, ${YEARS[0]} to ${YEARS[last]}, four scenarios, main version; each line starts in ${SURPRISE_YEAR}; before it every scenario is on the ${BASELINE_SHORT}`}
+      aria-label={`GDP gap against the ${BASELINE}, ${START_YEAR} to ${YEARS[last]}, four scenarios, main version; the extra AI starts in ${SURPRISE_YEAR}; before it every scenario is on the ${BASELINE_SHORT}`}
       ref={svgRef}
       style={{ '--hf-fs': `${fs}px`, '--hf-lfs': `${lfs}px` }}
     >
       <text className="hf-axis-title" data-axis-title="y" data-axis="" x={2} y={fs + 2}>
-        {HERO_AXIS_TITLE}
+        {wide ? HERO_AXIS_TITLE : 'GDP gap vs the OBR’s forecast path, %'}
       </text>
       {ticks.map((v) => (
         <g key={v} data-axis="">
@@ -171,7 +172,7 @@ function Fan({ lines, sid, wide, cl }) {
         </g>
       ))}
       <g data-axis="">
-        {TICK_YEARS.map((yr) => (
+        {ticks0(wide).map((yr) => (
           <text key={yr} className="hf-tick" x={XY(yr)} y={B + fs + 8} textAnchor={!wide && yr === YEARS[last] ? 'end' : 'middle'}>
             {yr}
           </text>
@@ -285,8 +286,15 @@ export function heroStats(sid, cl) {
 }
 
 // The landing introduction (María re-review M9).
-export const heroIntro = () =>
-  `${SCENARIO_COUNT_WORD} scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects. The change starts in ${SURPRISE_YEAR} as a surprise and is in full from ${HEADLINE_YEAR}. Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.`;
+// The introduction in two halves (Vahid, 11 Dec: "too crowded"): what the
+// scenarios are, under the question; how to read the figures, as short
+// icon lines under the chart they describe.
+export const heroIntro = () => `${SCENARIO_COUNT_WORD} scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects.`;
+export const heroRead = () => [
+  { key: 'when', concept: 'timing', text: `The change starts in ${SURPRISE_YEAR} as a surprise and is in full from ${HEADLINE_YEAR}.` },
+  { key: 'gap', concept: 'compare', text: 'Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.' },
+];
+const STAT_ICON = { gdp: 'gdp', pay: 'pay', nni: 'gni' };
 
 export default function Hero() {
   const { st } = useNav();
@@ -300,10 +308,8 @@ export default function Hero() {
     <section id="story-hero" className="story-hero hf" aria-labelledby="story-q">
       <div className="story-hero-text">
         <div className="hero">
-          {/* the series name, small and quiet, above the question; then
-              the question in two sentences: a lighter lead-in, then the
-              question, which carries the weight */}
-          <p className="hero-series">{PAGE_TITLE}</p>
+          {/* the question alone: the page header above already carries
+              the dashboard's name */}
           <h2 id="story-q" className="hero-q">
             <span className="hero-q-main">How could AI affect the UK economy?</span>
           </h2>
@@ -372,6 +378,7 @@ export default function Hero() {
               {stats.map((m) => (
                 <div key={m.id} className={`hf-stat is-${m.id}`}>
                   <dt className="hf-stat-name">
+                    <Icon name={iconFor(STAT_ICON[m.id])} size={18} />
                     <TipTarget label={`What is ${m.name}?`} tip={<span>{m.tip}</span>}>
                       {m.name}
                     </TipTarget>
@@ -406,6 +413,7 @@ export default function Hero() {
               best and pay's worst in the main case) */}
           {stats ? <LateLine sid={sid} cl={cl} className="hf-late" /> : null}
         </div>
+        <div className="hf-chart">
         <Fan lines={lines} sid={sid} cl={cl} wide />
         <Fan lines={lines} sid={sid} cl={cl} wide={false} />
         <ul className="hf-legend" aria-label={`The four scenarios, GDP gap in ${HEADLINE_YEAR}`}>
@@ -416,6 +424,14 @@ export default function Hero() {
             </li>
           ))}
         </ul>
+          <div className="hf-read">
+            {heroRead().map((r) => (
+              <IconLine key={r.key} concept={r.concept} tier="ui">
+                {r.text}
+              </IconLine>
+            ))}
+          </div>
+        </div>
       </figure>
     </section>
   );

@@ -4,15 +4,16 @@ import { sourcesItems } from './sources.jsx';
 import Card from '@/components/ui/Card.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
-import { MEASURE, ruleLabel } from '@/lib/labels.js';
-import { useNav } from '@/lib/nav.jsx';
-import { HEADLINE_YEAR, CENTRAL, BOUND, CLOSURE_SHORT, ZETA, ARMS, SCEN_NAME, gap, fmt, holeText, ruleSolved, storedAt } from '@/tabs/ai/surprise.js';
+import { MEASURE, METHOD, ruleLabel, UNIT } from '@/lib/labels.js';
+import { NavLink, useNav } from '@/lib/nav.jsx';
+import { HEADLINE_YEAR, CENTRAL, BOUND, ZETA, ARMS, SCEN_NAME, gap, fmt, holeText, ruleSolved, storedAt } from '@/tabs/ai/surprise.js';
 import { NEGLIGIBLE } from '@/tabs/explore/cells.js';
-import { VERSION_TEXT_COLOR as ARM_TEXT_COLOR, VERSION_MAIN, VERSION_TOKEN, versionName } from '@/lib/versionColors.js';
+import { VERSION_CONCEPT, VERSION_TEXT_COLOR as ARM_TEXT_COLOR, VERSION_MAIN, VERSION_TOKEN, versionName } from '@/lib/versionColors.js';
 import Legend from '@/components/ui/Legend.jsx';
 import { side, ruleGapText } from '@/tabs/ai/lines.js';
 import { sentenceItems } from '@/tabs/explore/direction.jsx';
 import IconLine from '@/components/ui/IconLine.jsx';
+import Icon from '@/components/ab/Icon.jsx';
 import { TipTarget } from '@/components/ab/Tip.jsx';
 import { DotTip } from '@/tabs/ai/Headline.jsx';
 
@@ -118,7 +119,9 @@ function Row({ m, r, pct, sel }) {
       data-overlap={overlap ? '' : undefined}
       style={on ? { '--arm': VERSION_TOKEN[r.arm.id] } : undefined}
     >
-      <span className="ex-fc-rlabel">{name}</span>{' '}
+      <span className="ex-fc-rlabel">
+        <Icon name={iconFor(VERSION_CONCEPT[r.arm.id])} size={14} /> {name}
+      </span>{' '}
       <div className="ex-fc-track" role="group" aria-label={said}>
         <span className="ex-fc-zero" style={{ left: pct(0) }} aria-hidden="true" />
         {r.c == null ? (
@@ -181,7 +184,7 @@ function Group({ m, rows, pct, sel }) {
   return (
     <div className="ex-fc-group" role="group" aria-labelledby={`ex-fc-t-${m.v}`} data-measure={m.v}>
       <div className="ex-fc-title" id={`ex-fc-t-${m.v}`} data-panel-title="">
-        {m.label}
+        <Icon name={iconFor(m.concept)} size={18} /> {m.label}
       </div>
       {rows.map((r) => (
         <Row key={r.arm.id} m={m} r={r} pct={pct} sel={sel} />
@@ -225,7 +228,7 @@ export default function ClosureSlope({ sid }) {
       sources={sourcesItems({ sid, method: 'closures' })}
       icon={iconFor('closure')}
       title="Some foreign capital to no foreign capital"
-      unit={<span className="ex-fc-unit" data-axis-title="y">{`% gap vs forecast path, ${HEADLINE_YEAR}`}</span>}
+      unit={<span className="ex-fc-unit" data-axis-title="y">{UNIT.pct(HEADLINE_YEAR)}</span>}
       // the key to the two dots, above the rows (the rows name the versions)
       legend={
         solved ? (
@@ -233,13 +236,20 @@ export default function ClosureSlope({ sid }) {
             className="ex-fc-legend"
             label="Foreign capital"
             items={[
-              { key: 'some', label: `${CLOSURE_SHORT[CENTRAL]} (main case)`, kind: 'dot' },
-              { key: 'none', label: CLOSURE_SHORT[BOUND], kind: 'ring' },
+              { key: 'some', label: 'Some foreign capital (main case)', kind: 'dot' },
+              { key: 'none', label: 'No foreign capital', kind: 'ring' },
             ]}
           />
         ) : null
       }
+      explain={{
+        what: 'The same result worked out twice: once with some foreign money paying for new capital, once with none.',
+        from: 'Two separate runs of the macro model for each version.',
+        why: 'Profits on foreign-owned capital leave the UK, so this choice decides how much of the gain stays here.',
+        more: <NavLink tab="method" anchor={METHOD.closures.id}>Method: {METHOD.closures.label}</NavLink>,
+      }}
       more={[
+        { label: 'How it is drawn', text: `Each row shows one version’s ${HEADLINE_YEAR} result with some and with no foreign capital; the bar’s length shows how much the assumption matters.` },
         { label: 'Foreign capital', text: `Some (main case), ζK = ${ZETA[CENTRAL]}: foreign investors supply ${Math.round(ZETA[CENTRAL] * 100)}% of the extra capital firms want. None, ζK = ${ZETA[BOUND]}: ${ZETA[BOUND] === 0 ? 'none of it, so all of it is funded at home' : `they supply ${Math.round(ZETA[BOUND] * 100)}%`}. Only these two cases are solved, so a bar joins two results; it is not a range between them.` },
         { label: 'Compared with', text: 'The OBR’s central forecast path (the 0 line), for each foreign-capital case.' },
         { label: 'Settings', text: `${ruleLabel(rule)}.` },
@@ -276,7 +286,6 @@ export default function ClosureSlope({ sid }) {
               ))}
             </div>
           </div>
-          <p className="ex-fc-foot">{`Each row shows one version’s ${HEADLINE_YEAR} result with some and with no foreign capital; the bar’s length shows how much the assumption matters.`}</p>
         </div>
       ) : (
         <div className="unpublished-plot">

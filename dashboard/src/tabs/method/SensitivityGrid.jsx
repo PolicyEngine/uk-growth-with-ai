@@ -5,7 +5,7 @@ import IconLine from '@/components/ui/IconLine.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import { NavLink } from '@/lib/nav.jsx';
-import { RULES } from '@/lib/labels.js';
+import { RULES, UNIT } from '@/lib/labels.js';
 import { S, ARMS, BOUND, CENTRAL, HEADLINE_YEAR, YEARS, ZETA, fmt, scenarioById } from '@/tabs/ai/surprise.js';
 import { SLOPE_MEASURES } from '@/tabs/explore/ClosureSlope.jsx';
 import { SENS, flipOf, held } from '@/tabs/explore/SensitivityTable.jsx';
@@ -97,7 +97,7 @@ export default function SensitivityGrid() {
       id="sens-grid"
       icon={iconFor('compare')}
       title="One setting changed at a time"
-      unit={`% gap against the OBR’s central forecast path, ${HEADLINE_YEAR}`}
+      unit={UNIT.pct(HEADLINE_YEAR)}
       sources={sourcesItems({ sid: SID, closures: ['zk0.1', 'zk0', SENS] })}
       download={{ title: 'One setting changed at a time', context: `${scenarioById(SID).label}, % gap against the OBR’s central forecast path, ${HEADLINE_YEAR}`, table: sensTable }}
       foot={

@@ -11,7 +11,7 @@ import { MINUS, fmtBn, fmtBn2, fmtDecilePct, fmtGbp, fmtMillions, fmtPct1, fmtPc
 // the plane's direct label.
 export const RULE_NAMES = {
   uniform: { plain: 'Uniform', short: 'Uniform', study: null },
-  junior: { plain: 'Ages 16 to 24', short: 'Ages 16 to 24', study: 'junior-tilted' },
+  junior: { plain: 'Younger workers', short: 'Younger workers', study: 'junior-tilted' },
   exposure: { plain: 'By AI exposure', short: 'By AI exposure (main case)', study: 'exposure-proportional' },
   compression: { plain: 'Exposed higher earners', short: 'Exposed higher earners', study: 'expertise compression' },
   klein_top_loaded: { plain: 'Top-loaded extreme case', short: 'Top-loaded', study: null },
@@ -95,11 +95,6 @@ export function storyFigures() {
 // A decile that gains under every ranking by less than this, in %, is
 // said to move "by less than 0.2%" (review round 1, R1-03; item 24).
 export const SMALL_DECILE_PCT = 0.2;
-const smallGain = () => {
-  const R = D.rankings;
-  const gain = [...Array(10).keys()].filter((i) => R.every((r) => r.values[i] > 0));
-  return gain.length > 0 && gain.every((i) => R.every((r) => Math.abs(r.values[i]) < SMALL_DECILE_PCT));
-};
 
 export function householdsFigures() {
   const X = D.displaced;
@@ -108,6 +103,8 @@ export function householdsFigures() {
   return [
     // 1 the cost lines (the net: the Story's, restated)
     ...D.cost_components.rows.map((r) => small(r.cost_bn)),
+    // and how far it moves with dividends scaled to HMRC's figures, rounded
+    `£${Math.abs(Math.round(D.cost_components.dividends_scaled.difference_bn))}bn`,
     // 2 per pound: the wage cuts' household part (the totals and the 20-draw
     // job loss: the Story's), and the three seed-0 rows
     fmtPence(pp('wage_cuts').household_p),
@@ -125,8 +122,6 @@ export function householdsFigures() {
     // 5 who the displaced are
     ...['claim_uc', 'claim_uc_entitled', 'existing_unemployed_claim', 'capital_over_limit', 'other_earner', 'homeowner'].map((k) => fmtShare(X[k].value)),
     ...['uc_per_displaced', 'uc_per_displaced_takeup', 'uc_per_existing_unemployed'].map((k) => fmtGbp(X[k].value)),
-    // 6 the rankings' threshold, not a result (rankingsLead)
-    ...(smallGain() ? [`${SMALL_DECILE_PCT}%`] : []),
     // 7 the policy responses
     ...D.policy.rows.flatMap((r) => [fmtBn(r.cost_bn), fmtPp(r.poverty_pp), fmtGiniPts(r.gini_pp)]),
   ];

@@ -1,7 +1,6 @@
 'use client';
 
 import Icon from '@/components/ab/Icon.jsx';
-import IconLine from '@/components/ui/IconLine.jsx';
 import { SET, DATA_FILE } from '@/lib/dataKeys.js';
 import { SURPRISE_YEAR } from '@/tabs/ai/surprise.js';
 import CopyBlock from '@/components/ab/CopyBlock.jsx';
@@ -9,6 +8,7 @@ import Disclosure from '@/components/ab/Disclosure.jsx';
 import { REPO, URLS, issue } from '@/tabs/ai/links.js';
 import { ext } from '../shared/ui.jsx';
 import Card, { InfoCard, SectionHeading } from '@/components/ui/Card.jsx';
+import Points from '@/components/ui/Points.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import { MACRO_ABOUT } from '@/lib/labels.js';
 import CHANGELOG from '@/data/site-changelog.json';
@@ -20,6 +20,7 @@ import OnThisPage from '@/components/ui/OnThisPage.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import IconText from '@/tabs/method/IconText.jsx';
+import { SubHead } from '@/tabs/method/ScenariosSection.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { REF, DASH_REF, SP_HELPER, STEPS } from './pipeline.js';
 import HouseholdsDetail from '@/tabs/households/HouseholdsDetail.jsx';
@@ -44,7 +45,6 @@ const SECTIONS = [
   { id: 'changelog', title: 'Changelog and revisions', icon: iconFor('revision') },
   { id: 'cite', title: 'Cite this work', icon: iconFor('source') },
 ];
-const firstCommand = (code) => code.split('\n').find((l) => l.trim() && !l.trim().startsWith('#')).replace(/\s+#.*$/, '').replace(/\s*\\$/, '');
 // dashboard files at the dashboard branch; the run's files at the set's ref
 const refFor = (p) => (p.startsWith('dashboard/') ? DASH_REF : REF);
 const blob = (p) => `${REPO}/blob/${refFor(p)}/${p}`;
@@ -119,13 +119,13 @@ function StartLink({ anchor, children }) {
 function BeforeYouStart() {
   return (
     <InfoCard
+      icon={iconFor('prerequisite')}
       title="Before you start"
       className="mx-before"
       foot={
         <>
-          {/* one More info, its four parts as bold row heads (review round 3,
-              R3-13; preview allowed, C0 ruling 2) */}
-          <Disclosure inCard title="More info" preview="Install, patch, environment and the sp helper">
+          {/* one More info, its four parts as bold row heads (review round 3, R3-13) */}
+          <Disclosure inCard title="More info">
             <div className="mx-before-part">
               <p className="mx-before-head">
                 <b>Install the model.</b> Clone, <span data-package="">OG-Core 0.17.0, OG-UK d0e6ae5</span>.
@@ -217,7 +217,6 @@ function PipelineSteps() {
           </span>
           <InfoCard
             title={s.title}
-            morePreview={`Commands · ${firstCommand(s.code)}`}
             more={
               <>
                 <Items items={s.more.map((m) => ({ key: m, icon: 'caveat', text: m }))} />
@@ -287,14 +286,12 @@ function UseOguk() {
         { icon: 'version', text: 'It needs Python 3.11 or later.' },
       ],
       code: OG_INSTALL,
-      preview: 'git clone, uv sync, token',
     },
     {
       icon: 'scenario',
       title: 'Define a reform',
       line: [{ icon: 'rule', text: 'A PolicyEngine policy: a parameter, a value and a start date.' }],
       code: REFORM_PY,
-      preview: 'reform.py',
       lang: 'py',
     },
     {
@@ -305,7 +302,6 @@ function UseOguk() {
         { icon: 'compare', text: 'Then compare the long run.' },
       ],
       code: SS_PY,
-      preview: 'steady_state.py, a few minutes',
       lang: 'py',
     },
     {
@@ -316,7 +312,6 @@ function UseOguk() {
         { icon: 'generations', text: 'Dask spreads the cohorts across cores.' },
       ],
       code: TPI_PY,
-      preview: 'transition.py',
       lang: 'py',
     },
     {
@@ -324,7 +319,6 @@ function UseOguk() {
       title: 'More sectors',
       line: [{ icon: 'code', text: 'Pass multi_sector=True for the eight-sector build.' }],
       code: MULTI_PY,
-      preview: 'multi_sector.py',
       lang: 'py',
     },
   ];
@@ -334,14 +328,14 @@ function UseOguk() {
         {cards.map((c) => (
           <InfoCard
             key={c.title}
+            icon={iconFor(c.icon)}
             title={c.title}
             more={<CopyBlock code={c.code} lang={c.lang || 'bash'} />}
-            morePreview={`Code · ${c.preview}`}
           >
             <Items items={c.line} />
           </InfoCard>
         ))}
-        <InfoCard title="Documentation">
+        <InfoCard icon={iconFor('source')} title="Documentation">
           <Items
             items={[
               { icon: 'link', text: <>Theory and API: {ext(URLS.ogCoreDocs, 'OG-Core')} and {ext('https://pslmodels.github.io/OG-UK', 'OG-UK')} documentation.</> },
@@ -366,7 +360,7 @@ function ModelCell({ m }) {
 function Vintages() {
   return (
     <div className="cards-stack">
-      <InfoCard title="Data files and builds" id="data-files">
+      <InfoCard icon={iconFor('data')} title="Data files and builds" id="data-files">
         <div className="table-wrap">
           <table className="data-table ledger-table">
             <caption className="visually-hidden">Each data file or build, its model, what it feeds, its vintage, its release date and the code that reproduces it</caption>
@@ -418,7 +412,7 @@ function Vintages() {
       {/* one column: the versions table needs the width, and the two cards
           differ in height by hundreds of pixels */}
       <div className="cards-grid mx-stack-grid">
-      <InfoCard title="Model versions" id="model-versions">
+      <InfoCard icon={iconFor('version')} title="Model versions" id="model-versions">
         <div className="table-wrap">
           <table className="data-table ledger-table" data-reference="">
             <caption className="visually-hidden">Software versions, by model</caption>
@@ -446,7 +440,7 @@ function Vintages() {
           </table>
         </div>
       </InfoCard>
-      <InfoCard title="Official releases (ONS, OBR, DSIT)" id="releases">
+      <InfoCard icon={iconFor('period')} title="Official releases (ONS, OBR, DSIT)" id="releases">
         <ul className="ledger-releases" data-reference="">
           {RELEASES.map((r) => (
             <li key={r.id}>
@@ -560,13 +554,13 @@ function Ledger() {
 function Cite() {
   return (
     <div className="cards-grid mx-cite-grid">
-      <InfoCard title="Citation" id="citation">
+      <InfoCard icon={iconFor('source')} title="Citation" id="citation">
         <p className="cite-text">
           <IconText icon="source">{CITE_TEXT}</IconText>
         </p>
         <CopyBlock code={CITE_BIB} lang="text" />
       </InfoCard>
-      <InfoCard title="Known limitations" id="known-limits">
+      <InfoCard icon={iconFor('limit')} title="Known limitations" id="known-limits">
         <Items
           items={[
             {
@@ -666,11 +660,16 @@ export default function CodeTab() {
     <div className="page-with-contents mx-tab mx-code">
       <OnThisPage tab="method" sub="code" sections={SECTIONS} label="Code contents" />
       <div className="page-body">
-        <PageIntro icon={iconFor('code')} question="Can I check and reproduce these results?" answer={<IconText icon="check">Yes. The solves, the data files and the scripts that build every page are committed.</IconText>}>
-          <IconLine icon="calendar" className="updated-stamp">
-            Data last updated <time dateTime={LAST_UPDATED}>{longDate(LAST_UPDATED)}</time>
-          </IconLine>
-        </PageIntro>
+        <PageIntro icon={iconFor('code')} question="Can I check and reproduce these results?" answer={
+            <Points
+              boxed
+              items={[
+                ['canSay', 'Yes: the model runs, the data files and the scripts behind every page are public'],
+                ['period', <span key="d" className="updated-stamp">Data last updated <time dateTime={LAST_UPDATED}>{longDate(LAST_UPDATED)}</time></span>],
+              ]}
+            />
+          }
+        />
         <section>
           <SectionHeading id="start" icon={iconFor('code')} title="Start here" />
           <StartCards />
@@ -680,26 +679,16 @@ export default function CodeTab() {
             <IconText icon="code">Everything here comes from {ext(REPO, 'uk-growth-with-ai')}. The macro model is {MACRO_ABOUT}; its solves are committed, so pages rebuild without it.</IconText>
           </SectionHeading>
           <BeforeYouStart />
-          <div className="section-heading mx-subhead" id="pipeline" tabIndex={-1}>
-            <div className="section-heading-text">
-              <h3>Run it step by step</h3>
-              <p>
-                <IconText icon="stages">Each step has its file, one sentence and its commands.</IconText>
-              </p>
-            </div>
-          </div>
+          <SubHead id="pipeline" icon="stages" title="Run it step by step">
+            <IconText icon="stages">Each step has its file, one sentence and its commands.</IconText>
+          </SubHead>
           <PipelineSteps />
-          <div className="section-heading mx-subhead" id="outputs" tabIndex={-1}>
-            <div className="section-heading-text">
-              <h3>Outputs and checks</h3>
-              <p>
-                <IconText icon="measure">What the numbers are in, and how they are checked.</IconText>
-              </p>
-            </div>
-          </div>
-          <Items className="mx-pipe-items" items={OUTPUT_LINES} />
+          <SubHead id="outputs" icon="check" title="Outputs and checks">
+            <IconText icon="measure">What the numbers are in, and how they are checked.</IconText>
+          </SubHead>
+          <Points boxed className="mx-pipe-items" items={OUTPUT_LINES.map((x) => [x.icon, x.text])} />
           <div className="cards-grid">
-            <InfoCard title="Model units, not pounds" id="units">
+            <InfoCard icon={iconFor('measure')} title="Model units, not pounds" id="units">
               <Items
                 items={[
                   { icon: 'measure', text: 'Solver outputs are in model units.' },
@@ -708,7 +697,7 @@ export default function CodeTab() {
                 ]}
               />
             </InfoCard>
-            <InfoCard title="Check the numbers">
+            <InfoCard icon={iconFor('check')} title="Check the numbers">
               <Items
                 items={[
                   { icon: 'check', text: <>Every finished gap is checked against its raw solve: {ext(blob('dashboard/scripts/check_numbers.py'), 'check_numbers.py')}.</> },

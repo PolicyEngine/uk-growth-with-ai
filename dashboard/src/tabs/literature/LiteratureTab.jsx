@@ -16,6 +16,7 @@ import RelatedWork from './RelatedWork.jsx';
 import IMF from './imfGap.json';
 import GrowthCheck from './GrowthCheck.jsx';
 import EvidenceMap from './EvidenceMap.jsx';
+import Points from '@/components/ui/Points.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import OnThisPage from '@/components/ui/OnThisPage.jsx';
 import { Items } from '@/components/story/Items.jsx';
@@ -93,12 +94,11 @@ function ImfGap() {
               </>
             ),
           },
-          { icon: 'capital', text: 'If capital came in at an unchanged return:' },
           {
             icon: 'arithmetic',
             text: (
               <>
-                GDP would be about <span data-path="imfGap.unchanged_return_gdp_pct">{pct1(BOUND_GDP.lo)} to {pct1(BOUND_GDP.hi)}</span> (arithmetic, not a solve{boundNote()}).
+                If capital came in at an unchanged return, GDP would be about <span data-path="imfGap.unchanged_return_gdp_pct">{pct1(BOUND_GDP.lo)} to {pct1(BOUND_GDP.hi)}</span> (arithmetic, not a solve{boundNote()}).
               </>
             ),
           },
@@ -249,7 +249,6 @@ function Matrix() {
       }}
     >
       <div ref={ref}>
-      <Legend />
       <div className="mx-matrix" data-no-axes="A table of channels by source" role="table" aria-label="Channels by source">
         <div className="mx-mrow mx-mhead" role="row">
           <span className="mx-mch" role="columnheader">
@@ -278,6 +277,7 @@ function Matrix() {
           </div>
         ))}
       </div>
+      <Legend />
       </div>
     </Card>
   );
@@ -346,8 +346,18 @@ export default function StudiesTab() {
       <div className="page-body">
         <PageIntro
           icon={iconFor('source')}
-          question="How do the macro model’s results compare with other work on AI and the UK economy?"
-          answer={<IconText icon="compare">The macro model is {MACRO_ABOUT}. {MACRO_FOLLOWS}. The sources model different channels, from households by age to jobs, tasks or the world economy. Each published figure keeps its own baseline.</IconText>}
+          question="How do the results compare with other studies?"
+          answer={
+            <Points
+              boxed
+              items={[
+                ['model', <>The macro model is {MACRO_ABOUT}</>],
+                ['households', <>{MACRO_FOLLOWS}</>],
+                ['coverage', 'Other sources model different things: jobs, tasks or the world economy'],
+                ['caveat', 'Each published figure keeps its own baseline'],
+              ]}
+            />
+          }
         />
         <SectionHeading id="coverage" icon={iconFor('coverage')} title="What each source can represent">
             <IconText icon="coverage">Nine channels against five sources. The macro model is the first column.</IconText>

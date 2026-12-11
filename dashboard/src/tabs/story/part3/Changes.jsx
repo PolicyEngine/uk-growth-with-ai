@@ -35,7 +35,7 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // rule assumes, and its citation, is in the figure's notes (rulesNotes).
 const RULES = [
   { id: 'uniform', label: 'Uniform', place: { side: 'below', anchor: 'start', lead: 16 }, beat: 100 },
-  { id: 'junior', label: 'Ages 16 to 24', place: { side: 'below', anchor: 'end', lead: 58 }, beat: 200 },
+  { id: 'junior', label: 'Younger workers', place: { side: 'below', anchor: 'end', lead: 58 }, beat: 200 },
   { id: 'exposure', label: 'Main: by AI exposure', short: 'Main: AI exposure', central: true, place: { side: 'below', anchor: 'start', lead: 16 }, beat: 0 },
   { id: 'compression', label: 'Exposed higher earners', place: { side: 'above', anchor: 'end', lead: 16 }, beat: 300 },
 ];
@@ -431,7 +431,7 @@ const rulesNotes = () => [
   // the figure's year: on phones its unit line is hidden while one panel shows
   { icon: 'timing', text: `All three tests: ${MODEL_YEAR}, the household study` },
   { icon: 'scenario', text: 'Uniform: every employee equally likely' },
-  { icon: 'scenario', text: <>Ages 16 to 24: tilted to them, after <Ref id="klein">Klein Teeselink (2025)</Ref></> },
+  { icon: 'scenario', text: <>Younger workers: higher odds under 25, after <Ref id="klein">Klein Teeselink (2025)</Ref></> },
   { icon: 'scenario', text: 'Main: in proportion to AI exposure' },
   { icon: 'scenario', text: <>Exposed higher earners: expertise compression, after <Ref id="autor">Autor (2024)</Ref></> },
   { icon: 'draws', text: `${rule('uniform').draws} paired draws per rule` },

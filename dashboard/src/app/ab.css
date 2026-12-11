@@ -3724,11 +3724,11 @@ ul.disclosure-text {
 
 /* the version colours: lib/versionColors.js VERSION_HEX */
 .mx-arm-tz {
-  border-top-color: #b8860b;
+  border-top-color: var(--version-tz);
 }
 
 .mx-arm-ss {
-  border-top-color: #4338ca;
+  border-top-color: var(--version-ss);
 }
 
 .mx-fixed {

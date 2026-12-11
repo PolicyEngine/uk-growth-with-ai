@@ -243,6 +243,14 @@ export default function QStage({ id, question, hint, icon, keyWord, part, recap,
           <QVisual question={question} hint={hint} icon={icon} keyWord={keyWord} />
         </div>
       </div>
+      {/* the topic's own icon, large and faint at the band's edge: its
+          strokes draw with the scroll (--qa, polish.css); the question does
+          not move (11 Dec design pass) */}
+      {icon ? (
+        <span className="q-stage-art" aria-hidden="true" data-axis="">
+          <Icon name={iconFor(icon)} size={320} strokeWidth={0.28} />
+        </span>
+      ) : null}
     </div>
   );
 }
