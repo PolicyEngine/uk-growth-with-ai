@@ -600,7 +600,8 @@ export default function OutputSplit({ sid, closure }) {
                 <h4 className="visually-hidden">{s.title}</h4>
                 <div className="scrolly-body p2-output-text-body">
                   {s.icon ? <Icon name={iconFor(s.icon)} size={18} className="scrolly-title-icon" /> : null}
-                  {s.body}
+                  {/* one column: the body can hold several paragraphs */}
+                  <div className="p2-output-text-copy">{s.body}</div>
                 </div>
               </li>
             ))}
