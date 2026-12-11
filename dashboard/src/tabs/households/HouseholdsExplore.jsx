@@ -175,7 +175,7 @@ export function rulesTieFinding(rules, central = 'exposure') {
   const others = rules.filter((r) => r.id !== central);
   if (!c || others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP) || others.some((r) => r.poverty_pp < c.poverty_pp)) return null;
   const near = nearRules(rules, central);
-  const names = near.map((r) => ruleName(r.id).replace(/^Younger/, 'younger'));
+  const names = near.map((r) => `the ${ruleName(r.id).toLowerCase()} rule`);
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   const figs = [c, ...near].map((r) => fmtPp(r.poverty_pp));
   // one sentence of at most 25 words (push D, Q8.2: one short lead line)
@@ -189,9 +189,9 @@ export function rulesTieWords(rules, central = 'exposure') {
   const c = rules.find((r) => r.id === central);
   const others = rules.filter((r) => r.id !== central);
   if (others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP) || others.some((r) => r.poverty_pp < c.poverty_pp)) return null;
-  const near = nearRules(rules, central).map((r) => ruleName(r.id));
+  const near = nearRules(rules, central).map((r) => ruleName(r.id).toLowerCase());
   const list = near.length > 1 ? `${near.slice(0, -1).join(', ')} and ${near[near.length - 1]}` : near[0];
-  return `${list} ${near.length > 1 ? 'are' : 'is'} within ${rulesGap(rules, central)} of the main rule on poverty.`;
+  return `The ${list} ${near.length > 1 ? 'rules are' : 'rule is'} within ${rulesGap(rules, central)} of the main rule on poverty.`;
 }
 // The runs outside the study's rebuild: a caveat line while the data file
 // lists any (method.outside_rebuild).

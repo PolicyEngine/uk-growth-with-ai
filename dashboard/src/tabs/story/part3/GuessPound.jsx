@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import IconLine from '@/components/ui/IconLine.jsx';
 import { D } from './shared.jsx';
 
 // "Take a guess first" (design pass, 11 Dec 2026; Fable 5.2 ruling for
@@ -35,7 +36,7 @@ export default function GuessPound() {
   const side = guessSide(p);
   return (
     <section className="p3-guess" aria-labelledby={`${id}-h`} data-no-axes="A question for the reader, not a result">
-      <h3 className="p3-guess-h" id={`${id}-h`}>Take a guess first</h3>
+      <IconLine as="h3" concept="question" tier="body" className="p3-guess-h" id={`${id}-h`}>Take a guess first</IconLine>
       <label className="p3-guess-q" htmlFor={`${id}-r`}>
         When a pound of earnings is lost, how much do lower tax and higher benefits absorb, before employers’ NI?
       </label>
