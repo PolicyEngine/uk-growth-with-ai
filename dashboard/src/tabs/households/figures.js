@@ -103,6 +103,8 @@ export function householdsFigures() {
   return [
     // 1 the cost lines (the net: the Story's, restated)
     ...D.cost_components.rows.map((r) => small(r.cost_bn)),
+    // and how far it moves with dividends scaled to HMRC's figures, rounded
+    `£${Math.abs(Math.round(D.cost_components.dividends_scaled.difference_bn))}bn`,
     // 2 per pound: the wage cuts' household part (the totals and the 20-draw
     // job loss: the Story's), and the three seed-0 rows
     fmtPence(pp('wage_cuts').household_p),

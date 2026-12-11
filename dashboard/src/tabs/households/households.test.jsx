@@ -299,6 +299,15 @@ describe('HouseholdsExplore', () => {
     expect([...container.querySelectorAll('#hh-rules [data-axis-title]')].map((t) => t.textContent)).toEqual(['Rise in absolute poverty', 'Cost to the public finances']);
   });
 
+  it('says how far the cost moves with the dividend data, from the study’s file', () => {
+    const d = D.cost_components.dividends_scaled;
+    expect(Math.abs(d.scaled_bn - d.main_bn - d.difference_bn)).toBeLessThan(0.001);
+    const { container } = render(<HouseholdsExplore />);
+    const card = container.querySelector('#hh-cost-lines');
+    expect(card.querySelector('[data-caveat="dividends"]').textContent).toContain(`about £${Math.round(d.difference_bn)}bn a year higher`);
+    for (const v of [d.scaled_bn, d.main_bn, d.data_taxpayers_bn, d.hmrc_bn]) expect(card.textContent).toContain(`£${v.toFixed(1)}bn`);
+  });
+
   it('prints every figure at its home exactly once', () => {
     const { container } = render(<HouseholdsExplore />);
     const got = counts(text(container).match(FIG) ?? []);

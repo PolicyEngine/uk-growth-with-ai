@@ -237,6 +237,12 @@ export function costSteps() {
 // a line under £0.05bn in size prints two decimals, not a phrase
 const bnLine = (v) => (Math.abs(v) < 0.05 ? fmtBn2(v) : fmtBn(v));
 
+// The cost with dividends scaled to HMRC's figures (Vahid, 11 Dec 2026): in
+// view as a round difference, since its 20-draw pair (£9.3bn against £7.2bn)
+// would not match the 50-draw net above it; the pair is in More info.
+export const DIV = D.cost_components.dividends_scaled;
+export const divNote = `Depends on the dividend data: about £${Math.abs(Math.round(DIV.difference_bn))}bn a year ${DIV.difference_bn > 0 ? 'higher' : 'lower'} if dividends are scaled to HMRC’s figures.`;
+
 function CostByTax() {
   const C = D.cost_components;
   const [ref, e] = useSeenBeat();
@@ -279,8 +285,16 @@ function CostByTax() {
             Tax on dividends and savings rises because the main case raises interest and dividend income by <span data-input="">{fmtInputPct(D.method.capital_uplift_pct)}</span>.
           </>,
         ],
-        caveats: ['The cost counts income tax, NI and benefits; it counts no corporation tax.'],
-        sources: [`${C.file}: ${C.key}`],
+        caveats: [
+          'The cost counts income tax, NI and benefits; it counts no corporation tax.',
+          <>
+            Dividends: among people with income of <Ax>£12,570</Ax> or more, the study’s data hold <Ax>{fmtBn(DIV.data_taxpayers_bn)}</Ax>; HMRC’s survey, projected to the same year, gives <Ax>{fmtBn(DIV.hmrc_bn)}</Ax>.
+          </>,
+          <>
+            With dividends scaled to HMRC’s figures, the net cost is <Ax>{fmtBn(DIV.scaled_bn)}</Ax>, against <Ax>{fmtBn(DIV.main_bn)}</Ax> on the same {DIV.draws} draws.
+          </>,
+        ],
+        sources: [`${C.file}: ${C.key}`, `Dividends: ${DIV.file}`],
       })}
       story={STEP.central}
     >
@@ -305,6 +319,9 @@ function CostByTax() {
             { id: 'net', main: true, label: 'Net cost (main case)', bar: bar(net.from, net.to, 'is-net', rows.length), cells: [<Ax key="n">{fmtBn(net.to)}</Ax>] },
           ]}
         />
+        <IconLine concept="caveat" className="hh-note" data-caveat="dividends">
+          {divNote}
+        </IconLine>
       </div>
     </Card>
   );

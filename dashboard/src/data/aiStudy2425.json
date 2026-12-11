@@ -551,7 +551,18 @@
         "sd_bn": 0.1238
       }
     ],
-    "total_bn": 7.3422
+    "total_bn": 7.3422,
+    "dividends_scaled": {
+      "draws": 20,
+      "file": "results/robustness/dividend_coverage.json",
+      "key": "central, div_uniform and their paired difference: exchequer_cost_bn.mean; coverage.dividend_income",
+      "main_bn": 7.1784,
+      "scaled_bn": 9.3435,
+      "difference_bn": 2.165,
+      "data_taxpayers_bn": 95.6488,
+      "hmrc_bn": 82.5521,
+      "note": "HMRC Survey of Personal Incomes 2023-24, projected to the model year; people with income of £12,570 or more."
+    }
   },
   "breakeven": {
     "wage": {
