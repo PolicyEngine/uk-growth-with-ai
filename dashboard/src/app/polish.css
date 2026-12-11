@@ -395,10 +395,11 @@ p.hero-sub {
   .ledger-wrap .ledger-table th:nth-child(4) { width: 34%; }
   #data-files .ledger-table { table-layout: fixed; }
   #data-files .ledger-table td { overflow-wrap: anywhere; }
-  #data-files .ledger-table th:nth-child(1) { width: 11%; }
+  #data-files .ledger-table .mx-model-cell { display: inline; white-space: normal; }
+  #data-files .ledger-table th:nth-child(1) { width: 13%; }
   #data-files .ledger-table th:nth-child(2) { width: 15%; }
-  #data-files .ledger-table th:nth-child(3) { width: 17%; }
-  #data-files .ledger-table th:nth-child(4) { width: 19%; }
+  #data-files .ledger-table th:nth-child(3) { width: 16%; }
+  #data-files .ledger-table th:nth-child(4) { width: 18%; }
   #data-files .ledger-table th:nth-child(5),
   #data-files .ledger-table th:nth-child(6) { width: 11.5%; }
   #data-files .ledger-table th:nth-child(7) { width: 15%; }
