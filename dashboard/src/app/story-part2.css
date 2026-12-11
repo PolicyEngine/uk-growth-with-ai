@@ -1432,6 +1432,10 @@
   gap: 8px;
   align-items: baseline;
 }
+.p2-output-text-copy {
+  flex: 1;
+  min-width: 0;
+}
 
 /* The headline tiles' names open their definitions (Landing.jsx): no icon,
    no underline (only links are underlined) */
