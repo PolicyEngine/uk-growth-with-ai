@@ -399,3 +399,21 @@ p.hero-sub {
   #data-files .ledger-table th:nth-child(6) { width: 11.5%; }
   #data-files .ledger-table th:nth-child(7) { width: 15%; }
 }
+
+/* ---- 21. Who gains: each note is one running sentence (its link split it
+   into columns on phones), and the grid's headings stand up on phones
+   instead of running into each other ---- */
+.ex-who-chips > .ex-mchip { display: block; }
+@media (max-width: 600px) {
+  .ex-hm thead th:not(.ex-hm-corner) {
+    height: 76px;
+    padding: 0 0 4px;
+    vertical-align: bottom;
+    text-align: left;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .ex-hm-corner { vertical-align: bottom; }
+}
+.hh-tbl thead .hh-tbl-num { vertical-align: bottom; }
