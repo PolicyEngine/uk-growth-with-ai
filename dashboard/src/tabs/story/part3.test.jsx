@@ -18,7 +18,7 @@ import { BREAKS, CHANGES_STEPS, PANEL_OF, changesSub, marginClaims, rulesClaims 
 import { CHANNEL_STEPS, effectWords, fillFor } from './part3/Channels.jsx';
 import { stepsWithoutHighlight } from '@/components/story/highlight.jsx';
 import { DECILES_SUB, bottomDecileRankings, decileShape } from './part3/Deciles.jsx';
-import Closing, { CLOSING_SUB, LEFT_OUT, OUT_GROUPS } from './part3/Closing.jsx';
+import Closing, { CLOSING_SUB, LEFT_OUT } from './part3/Closing.jsx';
 import StoryTab from './StoryTab.jsx';
 import { NavProvider } from '@/lib/nav.jsx';
 import { MODEL_YEAR, PROVISIONAL, ladder, rule } from './part3/shared.jsx';
@@ -309,7 +309,7 @@ describe('Part3', () => {
     expect(sec.nextElementSibling.id).toBe('story-close');
   });
 
-  it('ends with what the study leaves out as three labelled groups, and no band: the close carries the links', () => {
+  it('ends with what the study leaves out as eight tiles and one line, and no band: the close carries the links', () => {
     const { container } = render(
       <>
         <Part3 part={PART} />
@@ -318,24 +318,22 @@ describe('Part3', () => {
     );
     const close = container.querySelector('.p3-close');
     expect(close.closest('.scrolly')).toBeNull();
-    // item 33 and dc-B: one h3 (the title said once, no caption), one lead, the two column heads once,
-    // three labelled group sections (an h4 with one icon each), a row per item (the item, then its assumption), one foot line
+    // one heading, one lead, a tile per item with one icon, and the picked tile's assumption below
     expect(close.querySelectorAll('h2')).toHaveLength(1);
     expect(close.querySelectorAll('h3')).toHaveLength(0);
     expect(close.querySelector('caption, table')).toBeNull();
     expect(close.textContent.split(CLOSING_SUB.title).length - 1).toBe(1);
     expect(close.querySelectorAll('.p3-close-lead')).toHaveLength(1);
-    const list = close.querySelector('.p3-out[aria-labelledby="p3-close-h"]');
-    expect([...list.querySelectorAll('.p3-out-heads > span')].map((t) => t.textContent)).toEqual(['Left out', 'What the study assumes']);
-    const groups = [...list.querySelectorAll('section.p3-out-group')];
-    expect(groups.map((g) => g.querySelector('h4').textContent)).toEqual(OUT_GROUPS.map((g) => g.title));
-    for (const g of groups) {
-      expect(g.getAttribute('aria-labelledby')).toBe(g.querySelector('h4').id);
-      expect(g.querySelector('h4').querySelectorAll('svg')).toHaveLength(1);
-      expect(g.querySelectorAll('svg')).toHaveLength(1);
-    }
-    const rows = [...list.querySelectorAll('dl .p3-out-row[data-item]')];
-    expect(rows.map((r) => `${r.querySelector('dt').textContent}: ${r.querySelector('dd').textContent}`)).toEqual(LEFT_OUT.map((t) => t.text));
+    const tiles = [...close.querySelectorAll('.p3-gaps[aria-labelledby="p3-close-h"] > button.p3-gap')];
+    expect(tiles.map((b) => b.textContent)).toEqual(LEFT_OUT.map((t) => t.left));
+    for (const b of tiles) expect(b.querySelectorAll('svg')).toHaveLength(1);
+    const says = [...close.querySelectorAll('.p3-gap-say[data-item]')];
+    expect(says.map((r) => r.querySelector('.p3-gap-text').textContent)).toEqual(LEFT_OUT.map((t) => t.assumes));
+    const on = () => [tiles.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent), says.filter((r) => r.classList.contains('is-on')).map((r) => r.dataset.item)];
+    expect(on()).toEqual([[LEFT_OUT[0].left], [LEFT_OUT[0].id]]);
+    fireEvent.click(tiles[4]);
+    expect(on()).toEqual([[LEFT_OUT[4].left], [LEFT_OUT[4].id]]);
+    expect(says.filter((r) => r.getAttribute('aria-hidden') !== 'true')).toHaveLength(1);
     for (const t of LEFT_OUT) expect(t.text.split(/\s+/).length, t.id).toBeLessThanOrEqual(16);
     expect(close.textContent).not.toMatch(/\d/);
     // reported JSA awards are paid; only the newly jobless get none
@@ -351,10 +349,10 @@ describe('Part3', () => {
     const title = close.querySelector('.p3-close-head h2#p3-close-h');
     expect(title.classList.contains('icon-line')).toBe(true);
     expect(title.querySelectorAll('svg')).toHaveLength(1);
-    expect(close.querySelector('.p3-close-lead').textContent).toBe('The first year after the job loss, before households or employers respond. A test, not a forecast.');
+    expect(close.querySelector('.p3-close-lead').textContent).toBe('The first year only, before anyone adapts. Pick a gap to see what the study assumes instead.');
     expect(close.querySelectorAll('.p3-close-lead svg')).toHaveLength(0);
     expect(close.querySelector('.p3-close-foot').classList.contains('p3-close-panel-foot')).toBe(true);
-    expect(close.querySelector('.p3-close-chip, .story-panel, button, .p3-chip-frame')).toBeNull();
+    expect(close.querySelector('.p3-close-chip, .story-panel, .p3-chip-frame')).toBeNull();
     expect(container.textContent).not.toContain('None in the main case');
     expect(container.textContent).not.toContain('A one-year test, not a forecast');
     expect(container.querySelector('.story-next')).toBeNull();

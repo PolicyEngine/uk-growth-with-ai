@@ -128,6 +128,10 @@ describe('story part 2', () => {
         expect(text).toContain(`output is ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path`);
         expect(text).toContain(`labour income ends ${Math.abs(li).toFixed(1)}% below it`);
         if (w < 0) expect(text).toContain(`pay rate ends ${Math.abs(w).toFixed(1)}% below`);
+        // the card's short rows carry the same figures
+        const rows = t.rows.map(([, x]) => x).join(' ');
+        for (const x of [need, y, li]) expect(rows).toContain(`${Math.abs(x).toFixed(1)}%`);
+        if (w < 0) expect(rows).toContain(`pay rate ${Math.abs(w).toFixed(1)}% below`);
       }
   });
 

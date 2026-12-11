@@ -104,7 +104,7 @@ describe('the CSS: entrance fades only behind is-swap', () => {
     for (const sel of ['.scrolly-takeaway', '.scrolly-takeaway-note']) expect(story).toMatch(new RegExp(`\\n${sel.replace('.', '\\.')} \\{[^}]*transition: opacity 300ms`));
     expect(css('story-part3.css')).toMatch(/\.p3-close-panel \{\s*transition: opacity 300ms ease;/);
     const noJs = story.match(/@media \(scripting: none\) \{([\s\S]*?)\n\}/)[1];
-    for (const sel of ['.p3-close-panel', '.p3-close-card .p3-out-group', '.scrolly-takeaway', '.scrolly-takeaway-note', '.fade-g', '.lens-fig']) expect(noJs).toContain(sel);
+    for (const sel of ['.p3-close-panel', '.scrolly-takeaway', '.scrolly-takeaway-note', '.fade-g', '.lens-fig']) expect(noJs).toContain(sel);
     const list = css('story-part3.css').match(/@media print, \(scripting: none\) \{([\s\S]*?)opacity: 1 !important/)[1];
     for (const sel of ['.p3-plane-stress', '.p3-plane-link', '.p3-plane-label']) expect(list).toContain(sel);
     expect(story).not.toMatch(/(^|[\s,])\.reveal\b/);
