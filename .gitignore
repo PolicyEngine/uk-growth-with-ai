@@ -8,7 +8,7 @@ build/
 .pytest_cache/
 
 # Node / Next
-node_modules/
+node_modules
 .next/
 out/
 *.tsbuildinfo
@@ -24,3 +24,6 @@ results/
 
 # OG-Core writes the UN API token it prompts for here
 un_api_token.txt
+.dashboard-4320.*
+.dashboard-*.pid
+.dashboard-*.log

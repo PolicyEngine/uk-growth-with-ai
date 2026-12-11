@@ -301,7 +301,8 @@ def _same(a, b) -> bool:
 
 
 def stale(out_dir=DASHBOARD_DATA, results=None, oguk_dir=None) -> list[str]:
-    """Names of dashboard files that differ from what the results produce."""
+    """Names of dashboard files that differ from what the results produce
+    (floats compared to STALE_TOL; see _same)."""
     out = Path(out_dir)
     bad = []
     for name, text in build(results, oguk_dir).items():
