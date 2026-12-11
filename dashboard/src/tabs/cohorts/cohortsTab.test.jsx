@@ -59,8 +59,9 @@ describe('Who gains tab', () => {
     expect(container.querySelector('.stat-row').textContent).not.toContain('Top 1%');
     // its caveat: one click away, in the closed More info disclosure
     const more = container.querySelector('#who-model-households');
-    expect(more.querySelector('.disclosure-toggle').getAttribute('aria-expanded')).toBe('false');
-    expect(more.textContent).toContain('a property of the model, not a finding about the UK');
+    expect(more.closest('.disclosure-content').hidden).toBe(true);
+    // and on the face of the row that makes the claim
+    expect(container.querySelectorAll('.why-row')[1].textContent).toContain('A property of the model, not a finding about the UK');
   });
 
   it('stress test: the share losing and the young who all lose', () => {
@@ -265,12 +266,12 @@ describe('Who gains finding box', () => {
 
 describe('the welfare breakdown lead', () => {
   it('four forms from the signs, lists largest first, the verb agreeing', () => {
-    expect(byFormLead({ consumption: 0.07, leisure: 0.2, bequests: 0.52 }, 0.79)).toBe('Most of the average gain is the value of leaving bigger bequests.');
-    expect(byFormLead({ consumption: 0.3, leisure: 0.2, bequests: 0.25 }, 0.7)).toBe('The largest part of the average gain is more spending.');
+    expect(byFormLead({ consumption: 0.07, leisure: 0.2, bequests: 0.52 }, 0.79)).toBe('Most of the average gain is bigger bequests.');
+    expect(byFormLead({ consumption: 0.3, leisure: 0.2, bequests: 0.25 }, 0.7)).toBe('The largest part of the gain is more spending.');
     expect(byFormLead({ consumption: -0.2, leisure: 0.1, bequests: 0.37 }, 0.27)).toBe('Bigger bequests and more free time outweigh less spending.');
-    expect(byFormLead({ consumption: -0.5, leisure: 0.1, bequests: 0.3 }, -0.07)).toBe('Less spending outweighs bigger bequests and more free time: on average adults lose.');
+    expect(byFormLead({ consumption: -0.5, leisure: 0.1, bequests: 0.3 }, -0.07)).toBe('On average adults lose: losses outweigh gains.');
     // a part that rounds to 0.00 is left out
-    expect(byFormLead({ consumption: -0.2, leisure: 0.004, bequests: 0.37 }, 0.17)).toBe('Bigger bequests outweighs less spending.');
+    expect(byFormLead({ consumption: -0.2, leisure: 0.004, bequests: 0.37 }, 0.17)).toBe('Bigger bequests outweigh less spending.');
   });
 
   it('on the 2028 data: "most of" in 4 cells, "outweigh" in 7, a loss in 1', () => {
@@ -280,10 +281,10 @@ describe('the welfare breakdown lead', () => {
         for (const a of ['tfp', 'zfixed', 'stress']) {
           const c = cell(cl, r, a);
           const t = byFormLead(c.parts_alive, c.alive_avg);
-          n[t.startsWith('Most') ? 'most' : t.startsWith('The largest') ? 'largest' : t.endsWith('adults lose.') ? 'lose' : 'outweigh'] += 1;
+          n[t.startsWith('Most') ? 'most' : t.startsWith('The largest') ? 'largest' : t.startsWith('On average adults lose') ? 'lose' : 'outweigh'] += 1;
           // "most of" only where bequests exceed the other two together
           if (t.startsWith('Most')) expect(c.parts_alive.bequests).toBeGreaterThan(c.parts_alive.consumption + c.parts_alive.leisure);
-          if (t.endsWith('adults lose.')) expect(c.alive_avg).toBeLessThanOrEqual(0);
+          if (t.startsWith('On average adults lose')) expect(c.alive_avg).toBeLessThanOrEqual(0);
         }
     if (D.shock_year === 2028) expect(n).toEqual({ most: 4, largest: 0, outweigh: 7, lose: 1 });
   });
@@ -416,16 +417,16 @@ describe('What drives the result', () => {
           const u = consumptionUnit(cl, rule, arm);
           const st = consumptionStats(cl, rule, arm);
           if (t.cAboveYear != null) {
-            expect(u).toBe(`Consumption gap vs forecast path in ${t.shockYear}, %; 0 is the path`);
+            expect(u).toBe(`Household spending in ${t.shockYear}, % above (+) or below (−) the forecast path`);
             expect(st[1]).toMatchObject({ key: 'cross', label: 'First year above the path', text: String(t.cAboveYear), value: null });
           } else {
             // the fact the dropped second line carried (Who cards)
-            expect(u).toBe(cell(cl, rule, arm).c_gap[String(t.shockYear)] < 0 ? `Consumption gap vs forecast path, %; still below it in ${HORIZON_YEAR}, the last year in the data` : 'Consumption gap vs forecast path, %; 0 is the path');
+            expect(u).toBe(cell(cl, rule, arm).c_gap[String(t.shockYear)] < 0 ? `Household spending, % above (+) or below (−) the path; still below in ${HORIZON_YEAR}, the last year` : 'Household spending, % above (+) or below (−) the forecast path');
             expect(st.some((x) => x.key === 'cross')).toBe(false);
           }
         }
     expect(whyTokens('zk0.1', 'dn', 'stress').cAboveYear).toBeNull();
-    expect(consumptionUnit('zk0.1', 'dn', 'stress')).toBe(`Consumption gap vs forecast path, %; still below it in ${HORIZON_YEAR}, the last year in the data`);
+    expect(consumptionUnit('zk0.1', 'dn', 'stress')).toBe(`Household spending, % above (+) or below (−) the path; still below in ${HORIZON_YEAR}, the last year`);
     const shock = whyTokens('zk0.1', 'dn', 'tfp');
     if (shock.cAboveYear != null) expect(consumptionUnit('zk0.1', 'dn', 'tfp')).toContain(`in ${shock.shockYear},`);
     for (const q of ['tab=who', 'tab=who&arm=stress']) {
@@ -442,8 +443,8 @@ describe('What drives the result', () => {
       // the crossing year: shown as a year, with no tone; the unit names the shock year
       if (year) {
         expect(year.querySelector('dd').className, q).toBe('why-stat-value');
-        expect(unit, q).toMatch(/^Consumption gap vs forecast path in \d{4}, %; 0 is the path$/);
-      } else expect(unit, q).toBe(`Consumption gap vs forecast path, %; still below it in ${HORIZON_YEAR}, the last year in the data`);
+        expect(unit, q).toMatch(/^Household spending in \d{4}, % above \(\+\) or below \(−\) the forecast path$/);
+      } else expect(unit, q).toBe(`Household spending, % above (+) or below (−) the path; still below in ${HORIZON_YEAR}, the last year`);
       unmount();
     }
   });
@@ -492,20 +493,22 @@ describe('What drives the result', () => {
     expect(tip.textContent).toBe('% of remaining-lifetime consumption and bequests');
     expect(tip.getAttribute('aria-label')).toBe('What does this measure mean?');
     // "as modelled" hedges stay
-    expect(cards[1].querySelector('.finding-lead').textContent).toMatch(/^(As modelled|By lifetime earnings)/);
+    expect(cards[1].querySelector('.finding-lead').textContent).toMatch(/^(As modelled|Bottom 25% and)/);
     // card 3's lead under the common rule is the model's, not a fact about
     // the UK (push E, N11); the debt-neutral titles stay
     for (const arm of ['tfp', 'zfixed', 'stress']) expect(payWords('zk0.1', 'common', arm).lead).toMatch(/^As modelled, /);
     const more = container.querySelector('#who-model-households');
-    expect(more.querySelector('.disclosure-content').hidden).toBe(true);
+    expect(more.closest('.disclosure-content').hidden).toBe(true);
+    expect(more.closest('article.card').id).toBe('who-why-card');
     // the transfer pair is on card 3 now, not in More info
     expect(more.textContent).not.toContain(`${Math.abs(tr[0]).toFixed(1)}%`);
-    // More info: one lead callout, then four reasons of one shape (heading,
+    // More info: a heading, then four reasons of one shape (heading,
     // one pair, one unit, at most one takeaway of 15 words or fewer)
-    const mi = more.querySelector('.ex-mi');
-    expect(mi.firstElementChild.classList.contains('ex-mi-callout')).toBe(true);
-    expect(mi.firstElementChild.textContent).toBe('The ranking by earnings group is a property of the model, not a finding about the UK.');
-    expect(mi.querySelectorAll('.ex-mi-callout')).toHaveLength(1);
+    const mi = more;
+    expect(mi.firstElementChild.textContent).toBe('How the model’s households compare with the UK');
+    expect(mi.querySelectorAll('.ex-mi-callout')).toHaveLength(0);
+    // each row: one small picture, hidden from readers (its two figures are printed)
+    for (const c of cards) expect(c.querySelectorAll('.why-pic[aria-hidden="true"]')).toHaveLength(1);
     expect(mi.querySelector('.ex-mi-sub')).toBeNull();
     const mcards = [...mi.querySelectorAll('.ex-mi-grid > .ex-mi-card')];
     expect(mcards).toHaveLength(4);

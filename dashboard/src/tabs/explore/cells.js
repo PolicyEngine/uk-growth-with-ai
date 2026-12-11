@@ -2,7 +2,8 @@
 // year: the data behind Explore > All scenarios (its panels, table and
 // downloads). Values come from surprise2028.json through resultAt(); a cell
 // that is not solved is { value: null, status: 'pending' }.
-import { PENDING, HEADLINE_YEAR, YEARS, SCENARIOS, CENTRAL, BOUND, CLOSURE_LABEL, resultAt } from '@/tabs/ai/surprise.js';
+import { PENDING, HEADLINE_YEAR, YEARS, SCENARIOS, CENTRAL, BOUND, CLOSURE_LABEL, SCEN_NAME, resultAt, holeText, storedAt } from '@/tabs/ai/surprise.js';
+import { primaryClosure, side } from '@/tabs/ai/lines.js';
 import { MEASURE, RULES } from '@/lib/labels.js';
 import { iconFor } from '@/lib/concepts.js';
 
@@ -137,4 +138,36 @@ export function drivers(arm, vs = ['Y', 'NNI', 'GNI', 'w']) {
             : `${ms} barely ${g.vs.length > 1 ? 'move' : 'moves'} with any choice`;
     return { choice: g.kind === 'lead' ? g.factors[0] : g.kind, kind: g.kind, measures: g.vs, text: cap(phrase) };
   });
+}
+
+// The scenarios one budget rule is solved for, by name; null when all are.
+export function solvedNames(arm, v, rule) {
+  const on = SCENARIOS.filter((s) => CLS.some((cl) => cellValue(s.id, arm, cl, rule, v) != null));
+  return on.length === SCENARIOS.length ? null : on.map((s) => SCEN_NAME[s.id]);
+}
+// Debt-neutral transfers hold debt/GDP on the path: true only when every
+// solved cell of the rule is on it, so the band is drawn from the data.
+export function heldByDesign(arm, v, rule) {
+  if (v !== 'debt_gdp_pp' || rule !== 'dn') return false;
+  const xs = SCENARIOS.flatMap((s) => CLS.map((cl) => cellValue(s.id, arm, cl, rule, v))).filter((x) => x != null);
+  return xs.length > 0 && xs.every((x) => side(x) === 'on');
+}
+// Both inputs rise across the scenarios in display order, so the header may
+// say "smaller AI effect to larger".
+export const scenariosRise = (xs = SCENARIOS) => xs.every((s, i) => i === 0 || (s.labour_share_fall_pp > xs[i - 1].labour_share_fall_pp && s.tfp_gain_pct > xs[i - 1].tfp_gain_pct));
+
+// The case in view, in words (Vahid, 11 Dec 2026: "how read this"): the
+// line above the table, read from the same cell. { text, x }: x null when
+// the line carries no figure.
+export function readCell(st, arm, m) {
+  const cl = primaryClosure(st.closure);
+  const rule = RULES.find((r) => r.id === st.rule) ?? RULES[0];
+  const x = cellValue(st.s, arm, cl, rule.id, m.v);
+  if (x == null) return { x: null, text: `${SCEN_NAME[st.s]} is ${holeText(storedAt(st.s, arm, cl, rule.id))} under ${rule.label.toLowerCase()}. Pick a filled cell.` };
+  if (heldByDesign(arm, m.v, rule.id)) return { x: null, text: 'Under debt-neutral transfers, debt/GDP is held on the forecast path by design, so every gap is zero.' };
+  const lead = `In ${SCEN_NAME[st.s]}, with ${rule.withPlain} and ${CLOSURE_LABEL[cl]}, ${NAME[m.v]} in ${HEADLINE_YEAR} is`;
+  const s = side(x);
+  if (s === 'on') return { x: null, text: `${lead} on the forecast path.` };
+  const amount = m.unit === 'pp' ? `${Math.abs(x).toFixed(2)} points of GDP` : `${Math.abs(x).toFixed(2)}%`;
+  return { x, lead, amount, tail: `${s} the forecast path${st.closure === 'both' ? ' (the upper outlined cell)' : ''}.`, text: `${lead} ${amount} ${s} the forecast path${st.closure === 'both' ? ' (the upper outlined cell)' : ''}.` };
 }

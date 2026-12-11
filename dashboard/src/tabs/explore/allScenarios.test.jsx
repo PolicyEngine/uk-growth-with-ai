@@ -35,6 +35,11 @@ const at = (query) => {
   );
 };
 
+const S_SCEN = ['uk_low', 'uk_central', 'uk_high', 'korinek'].map((id) => ({ id }));
+// a hole may span both foreign-capital rows: counted as the cases it covers
+const holeCases = (root, id) => [...root.querySelectorAll(`${id} .ex-mx-cell.is-hole`)].reduce((n, td) => n + td.rowSpan, 0);
+const spanned = (root, id) => [...root.querySelectorAll(`${id} .ex-mx-cell`)].reduce((n, td) => n + td.rowSpan, 0);
+
 describe('All scenarios', () => {
   it('draws every cell: solved ones print their value, pending ones are holes, the cell in view links', () => {
     const { container } = at('tab=explore');
@@ -45,11 +50,15 @@ describe('All scenarios', () => {
       expect(w.getAttribute('aria-label')).toBeTruthy();
     }
     const cells = container.querySelectorAll('#all-scenarios .ex-mx-cell');
-    // 4 scenarios x 3 rules x 2 closures
-    expect(cells).toHaveLength(4 * 6);
+    // every solved cell once, and one block over the two foreign-capital
+    // rows where neither is solved
+    expect(container.querySelectorAll('#all-scenarios .ex-mx-cell:not(.is-hole)')).toHaveLength(4 * 6 - holes());
+    expect(spanned(container, '#all-scenarios')).toBe(4 * 6);
+    expect(cells.length).toBeGreaterThan(0);
     // the cells not solved are holes (2028: debt-neutral and fixed
     // spending for UK low and UK high, both foreign-capital cases)
-    expect(container.querySelectorAll('#all-scenarios .ex-mx-cell.is-hole')).toHaveLength(holes());
+    expect(holeCases(container, '#all-scenarios')).toBe(holes());
+    for (const h of container.querySelectorAll('#all-scenarios .ex-mx-cell.is-hole')) expect(h.textContent).toBe('Not solved');
     if (PINNED) expect(holes()).toBe(2 * 2 * 2);
     // the cell in view (UK central, some foreign capital, common rule) prints its
     // figure as a muted reference (its home: the story's headline) and a marker
@@ -104,7 +113,13 @@ describe('All scenarios', () => {
     const txt = container.querySelector('#debt-cells .ex-mx').textContent;
     expect(container.querySelector('#fin-across')).not.toBeNull();
     expect(txt).toContain(fmt(cellValue('uk_central', 'tfp', 'zk0.1', 'common', 'debt_gdp_pp'), 2, 'pp'));
-    expect(container.querySelectorAll('#debt-cells .ex-mx-cell.is-hole')).toHaveLength(holes('debt_gdp_pp'));
+    // debt-neutral transfers hold debt/GDP on the path by design: one line
+    // for the rule, not six zeros and their holes
+    const band = container.querySelector('#debt-cells .ex-mx-band');
+    expect(band.textContent).toContain('by design');
+    const dn = S_SCEN.flatMap((s) => ['zk0.1', 'zk0'].map((cl) => cellValue(s.id, 'tfp', cl, 'dn', 'debt_gdp_pp')));
+    for (const x of dn) if (x != null) expect(Math.abs(x)).toBeLessThan(0.005);
+    expect(holeCases(container, '#debt-cells')).toBe(holes('debt_gdp_pp') - dn.filter((x) => x == null).length);
     if (PINNED) expect(holes('debt_gdp_pp')).toBe(8);
   });
 
@@ -262,6 +277,11 @@ describe('the zeta_K 0.5 card’s More info fold', () => {
     expect(t).not.toMatch(/[Ii]mplausible/);
     // no row marks: the failing groups carry the link (UK high, Korinek et al.)
     expect(card.querySelectorAll('.ex-sd-flag')).toHaveLength(0);
+    // the scenario in view first (UK central passes); all four on request
+    expect(card.querySelectorAll('.ex-sg-group')).toHaveLength(1);
+    expect(card.querySelectorAll('a.ex-sg-implaus')).toHaveLength(0);
+    fireEvent.click([...card.querySelectorAll('button')].find((b) => b.textContent === 'All scenarios'));
+    expect(card.querySelectorAll('.ex-sg-group')).toHaveLength(4);
     expect(card.querySelectorAll('a.ex-sg-implaus')).toHaveLength(2);
     expect(body.querySelectorAll('#sens-flag a')).toHaveLength(2);
     // the comparison and settings rows last under How to read (item 36,
@@ -270,27 +290,27 @@ describe('the zeta_K 0.5 card’s More info fold', () => {
     expect(read.querySelector('.ex-fin-more-head').textContent).toBe('How to read');
     expect(read.lastElementChild.textContent).toBe('Settings Spending follows GDP.');
     expect(body.querySelector('[data-group="caveats"] #sens-flag')).not.toBeNull();
-    expect(card.querySelector('.card-unit [data-axis-title="y"]').textContent).toBe(`ζK = ${S.sensitivity['zk0.5'].zeta_K}, ${HEADLINE_YEAR}, % gap vs forecast path`);
+    expect(card.querySelector('.card-unit [data-axis-title="y"]').textContent).toBe(`% above (+) or below (−) the forecast path, ${HEADLINE_YEAR}`);
     // results review F4: a neutral title; the pay rate's side is a claim in
     // the fold, gated on PAY_EDGE
-    expect(card.querySelector('.card-head h3').textContent).toBe('If much more capital came from abroad: a sensitivity');
+    expect(card.querySelector('.card-head h3').textContent).toBe('With much more foreign capital: a sensitivity');
     expect(t).toContain('The pay rate is about on the forecast path in UK low and UK central, and above it in UK high and Korinek et al.');
     // item 39: the key line under the grid, visible with the fold closed
     // push D, Q6d: the comparison named once, as a lead-in, with ζK from
     // the data; then the outline and the arrows, no bare "/" between icons
     const key = card.querySelector('.ex-sg-keyline');
     const zk = S.closures['zk0.1'].zeta_K;
-    expect(key.querySelector('.ex-sg-keylead').textContent).toBe(`Compared with some foreign capital (ζK = ${zk}):`);
-    expect(key.textContent.match(/some foreign capital/g)).toHaveLength(1);
+    // plain words, one job each; ζK is named in More info only
+    expect(key.textContent).not.toContain('ζ');
     const items = [...key.querySelectorAll('.ex-sg-keyitem')].map((i) => i.textContent.replace(/\s+/g, ' ').trim());
-    expect(items.at(-1)).toBe('higher / lower');
-    if (items.length > 1) expect(items[0]).toBe('sign differs');
-    const arrows = key.querySelector('.ex-sg-keyitem:last-child');
-    expect(arrows.querySelectorAll('svg')).toHaveLength(2);
-    expect([...arrows.childNodes].map((n) => n.textContent.trim()).filter(Boolean)).toEqual(['higher /', 'lower']);
+    expect(items[0]).toBe('was = with some foreign capital');
+    expect(items.at(-1)).toBe('held = fixed on the path by design');
+    if (items.length > 2) expect(items[1]).toBe('changes side of the path');
+    // "was" prints the some-foreign-capital figure in the same cell
+    expect([...card.querySelectorAll('.ex-sg-was')].length).toBeGreaterThan(0);
     // the More info key, in the same words
     expect(t).toContain(`Arrows: higher or lower than with some foreign capital (ζK = ${zk})`);
-    if (items.length > 1) expect(t).toMatch(new RegExp(`Dashed outline: the sign differs from some foreign capital \\(ζK = ${zk}\\) \\(\\d+ cells\\)`));
+    if (items.length > 2) expect(t).toMatch(new RegExp(`Dashed outline: the sign differs from some foreign capital \\(ζK = ${zk}\\) \\(\\d+ cells\\)`));
   });
 
   it('fracWord says "about all" within 0.02 of one, only when asked', async () => {

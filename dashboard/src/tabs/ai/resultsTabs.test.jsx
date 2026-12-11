@@ -83,7 +83,14 @@ describe('Results follows the data file', () => {
       unmount();
     }
     expect(income).toContain('no foreign capital not yet solved');
-    expect(text('sub=economy')).toContain('+4.44%');
+    // one chart, its measure picked (consumption here)
+    {
+      const { container, unmount } = at('sub=economy');
+      if (!container.querySelector('[data-measure="C"]')) fireEvent.click(container.querySelector('.ex-pick-btn'));
+      fireEvent.click(container.querySelector('[data-measure="C"]'));
+      expect(container.textContent).toContain('+4.44%');
+      unmount();
+    }
     expect(text('sub=finances')).toContain('+7.78pp');
   });
 });

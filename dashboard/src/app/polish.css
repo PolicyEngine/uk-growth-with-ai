@@ -724,3 +724,114 @@ p.hero-sub {
 .mx-setting-name.has-icon > :first-child { height: 1lh; display: inline-flex; align-items: center; color: var(--c-gain-text); }
 .mx-setting-heads > :first-child { padding-left: 26px; }
 .ex-who-scope.points.points.is-boxed { margin: 0 0 24px; }
+
+/* ---- 38. Every-case tables (Fable 5.2's plan, section 1): the case in
+   view in words, the scenarios' inputs in the header, one hatched block
+   per unsolved case, one band for a rule that is zero by design ---- */
+.ex-mx-read { margin: 12px 0 14px; padding: 12px 16px; background: var(--panel-tint); border-radius: 10px; font-size: var(--t-body, 1rem); line-height: 1.5; color: var(--pe-gray-800); }
+.ex-mx-read .icon-line-icon { color: var(--c-gain-text); }
+.ex-mx-sub { display: block; margin-top: 2px; font-size: var(--fs-micro, 12px); font-weight: 400; line-height: 1.35; color: var(--pe-gray-500); }
+.ex-mx-tier th { padding-bottom: 4px; font-size: var(--chart-fs-tick) !important; font-weight: 500; color: var(--pe-gray-500); }
+.ex-mx thead .ex-mx-corner { text-align: left; vertical-align: bottom; }
+.ex-mx thead th { vertical-align: top; }
+.ex-mx-group th { padding-top: 16px; }
+.ex-mx-for { float: right; font-size: var(--chart-fs-tick); font-weight: 400; color: var(--pe-gray-500); }
+.ex-mx-rowhead.is-current { font-weight: 600 !important; color: var(--pe-gray-900) !important; }
+.ex-mx-btn { justify-content: center; gap: 6px; min-height: 40px; }
+.ex-mx .ex-mx-val { animation: none; }
+.ex-mx-group .ex-mx-solved { margin-left: 6px; }
+.ex-mx-arrow { display: inline-flex; opacity: 0.75; }
+.ex-mx-btn .ex-mx-here { margin-left: 2px; }
+.ex-mx-hole { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 40px; border-radius: 6px; font-size: var(--chart-fs-tick); color: var(--pe-gray-500); background: repeating-linear-gradient(135deg, var(--pe-gray-50) 0 6px, var(--pe-gray-100) 6px 12px); }
+.ex-mx-cell.is-hole[rowspan] { height: 84px; }
+.ex-mx-key-cell.is-hole { background: repeating-linear-gradient(135deg, var(--pe-gray-50) 0 4px, var(--pe-gray-200) 4px 8px); }
+.ex-mx-band td { padding: 12px 0 4px; }
+.ex-mx-band-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: 8px; background: var(--pe-gray-50); font-size: var(--chart-fs-label); line-height: 1.45; text-align: left; }
+.ex-mx-band .is-current .ex-mx-band-in { border: 2px solid var(--pe-gray-800); }
+.ex-mx-band-in p { margin: 0; }
+.ex-mx-show, .ex-mx-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 14px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--pe-surface); font: inherit; font-size: var(--chart-fs-tick); color: var(--pe-gray-700); cursor: pointer; }
+.ex-mx-show:hover, .ex-mx-chip:hover { border-color: var(--pe-gray-400); }
+.ex-mx-show:disabled { color: var(--pe-gray-400); cursor: not-allowed; }
+.ex-mx-chip[aria-pressed='true'] { border-color: var(--c-gain-text); background: var(--panel-tint); font-weight: 600; color: var(--c-gain-text); }
+.ex-mx-chips { display: none; }
+.ex-sg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ex-sg-what { margin: 8px 0 0; font-size: var(--chart-fs-label); color: var(--pe-gray-700); }
+.ex-sg-was { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 2px; font-size: var(--fs-micro, 12px); font-weight: 400; color: var(--pe-gray-500); white-space: nowrap; }
+.ex-sg-was svg { margin: 0; }
+@media (max-width: 600px) {
+  .ex-mx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .ex-mx-chip { min-height: 44px; }
+  .ex-mx tr.ex-mx-tier { display: none; }
+  .ex-mx { display: block; }
+  .ex-mx thead, .ex-mx tbody { display: block; }
+  .ex-mx tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; margin-bottom: 4px; align-items: center; }
+  .ex-mx tr.ex-mx-group, .ex-mx tr.ex-mx-band { display: block; }
+  .ex-mx tr.ex-mx-group th, .ex-mx tr.ex-mx-band td { display: block; width: 100%; }
+  .ex-mx-wrap[data-view='uk_low'] [data-sid]:not([data-sid='uk_low']),
+  .ex-mx-wrap[data-view='uk_central'] [data-sid]:not([data-sid='uk_central']),
+  .ex-mx-wrap[data-view='uk_high'] [data-sid]:not([data-sid='uk_high']),
+  .ex-mx-wrap[data-view='korinek'] [data-sid]:not([data-sid='korinek']) { display: none; }
+  .ex-mx thead .ex-mx-corner { width: auto; font-size: var(--chart-fs-tick) !important; }
+  .ex-mx-rowhead { white-space: normal; font-size: var(--chart-fs-tick) !important; }
+  .ex-mx-cell, .ex-mx-cell.is-hole[rowspan] { height: 44px; }
+  .ex-mx-btn { flex-direction: row; justify-content: center; min-height: 44px; padding: 4px 8px; }
+  .ex-mx-group th .ex-mx-solved, .ex-mx-for { display: block; float: none; margin: 2px 0 0 22px; }
+  .ex-mx-rowhead { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; line-height: 1.3; }
+  .ex-mx-band-in { display: block; }
+  .ex-mx-show { min-height: 44px; margin: 10px 0 0 24px; }
+  .ex-sg-chips .is-all { display: none; }
+  .ex-sg thead { display: none; }
+  .ex-sg, .ex-sg tbody { display: block; }
+  .ex-sg tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
+  .ex-sg tr > th { grid-column: 1 / -1; width: auto; text-align: left; }
+  .ex-sg td[data-measure]::before { content: attr(data-measure); display: block; font-size: var(--fs-micro, 12px); font-weight: 400; color: var(--pe-gray-600); }
+}
+
+/* ---- 39. Public finances answer: the headline beside one row per version ---- */
+.fin-box { display: grid; gap: 20px 40px; }
+.fin-headline { margin: 0 0 12px; font-size: 1.25rem; font-weight: 600; line-height: 1.35; color: var(--pe-gray-900); text-wrap: balance; }
+.fin-strip { display: grid; gap: 0; margin: 0; padding: 4px 16px; list-style: none; background: var(--pe-surface); border: 1px solid var(--c-gain-line, var(--card-border)); border-radius: 10px; }
+.fin-strip > li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; margin: 0; padding: 0; font-size: var(--chart-fs-label); color: var(--pe-gray-800); }
+.fin-strip > li + li { border-top: 1px solid var(--card-border); }
+.fin-strip-side { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--pe-gray-900); }
+.fin-also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--card-border); font-size: var(--chart-fs-label); color: var(--pe-gray-600); }
+.fin-also .summary-link { margin: 0; padding: 0; border: 0; }
+@media (min-width: 900px) { .fin-box { grid-template-columns: minmax(0, 1fr) minmax(340px, 0.8fr); align-items: center; } }
+@media (max-width: 600px) { .fin-also { display: grid; } .fin-also a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 600px) { .ex-sg .ex-mx-long { display: inline; } .ex-sg .ex-mx-short { display: none; } }
+
+/* ---- 40. What drives the result: one card, four rows of claim, evidence
+   and reason (Fable 5.2's plan, section 2) ---- */
+.ex-why2 { display: block; }
+.why-heads { display: none; }
+.why-row.why-card.finding { display: grid; gap: 14px; margin: 0; padding: 20px 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.why-row + .why-row { border-top: 1px solid var(--card-border) !important; }
+.why-claim .finding-lead { margin: 0; font-size: var(--t-body, 1rem); font-weight: 600; line-height: 1.4; color: var(--pe-gray-900); }
+.why-tag { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 6px; padding: 2px 10px; border-radius: 999px; background: var(--pe-gray-100); font-size: var(--fs-micro, 12px); color: var(--pe-gray-700); }
+.why-note { margin: 10px 0 0; font-size: var(--chart-fs-tick); line-height: 1.45; color: var(--pe-gray-600); }
+.why-pic { position: relative; height: 72px; }
+.why-pic svg { display: block; width: 100%; height: 100%; }
+.why-pic-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--pe-surface); border-radius: 50%; box-sizing: content-box; }
+.why-pic-zero { position: absolute; right: 0; padding-left: 4px; transform: translateY(-105%); font-size: 11px; line-height: 1.2; color: var(--pe-gray-500); background: color-mix(in srgb, var(--pe-surface) 80%, transparent); }
+.why-row .why-stats { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0 0; padding: 0; border: 0; }
+.why-row .why-stat { display: flex; flex-direction: column-reverse; min-width: 0; padding: 0; border: 0; }
+.why-row .why-stat + .why-stat { text-align: right; }
+.why-row .why-stat-value { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.why-row .why-stat-label { font-size: var(--fs-micro, 12px); line-height: 1.3; color: var(--pe-gray-600); }
+.why-row .why-unit, .why-then { margin: 6px 0 0; font-size: var(--fs-micro, 12px) !important; line-height: 1.4; color: var(--pe-gray-500); }
+.why-reason { display: grid; align-content: space-between; gap: 12px; }
+.why-row .why-bullets { margin: 0; padding: 0; list-style: none; }
+.why-row .why-bullets li { font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-700); }
+.why-row .why-link { margin: 0; padding: 0; border: 0; }
+.ex-mi-title { margin: 0 0 12px; font-size: var(--chart-fs-label); font-weight: 600; color: var(--pe-gray-900); }
+@media (min-width: 860px) {
+  .why-heads, .why-row.why-card.finding { display: grid; grid-template-columns: minmax(0, 4fr) minmax(250px, 3.4fr) minmax(0, 4.4fr); gap: 36px; align-items: start; }
+  .why-heads { padding: 4px 0 10px; font-size: var(--chart-fs-tick); color: var(--pe-gray-500); border-bottom: 1px solid var(--card-border); }
+}
+@media (max-width: 600px) { .why-row .why-link .ex-jump { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* ---- 41. Who gains tiles: the age ruler sits under its sentence, and its
+   unit clears the ticks ---- */
+.ex-who-tiles .stat-extra:has(> .ex-ruler) { margin-top: 14px; align-content: start; justify-content: flex-start; }
+.ex-ruler:has(.ex-ruler-unit) { margin-bottom: 26px; }
+.ex-ruler-unit { bottom: -22px; }

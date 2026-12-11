@@ -159,9 +159,9 @@ export const closureLabel = (id) => CLOSURES.find((c) => c.id === id)?.label ?? 
 // LATE_YEAR; the rule moves government consumption towards OG-UK's
 // long-run debt ratio (debt_ratio_ss), under every rule.
 export const RULES = [
-  { id: 'common', label: 'Common fiscal rule', short: 'Common rule', note: `Spending follows GDP until ${LATE_YEAR}. From ${LATE_YEAR} a debt rule adjusts spending to steer debt/GDP towards the model’s long-run ratio`, plain: 'spending follows GDP' },
-  { id: 'fixed', label: 'Fixed spending', short: 'Fixed spending', note: `Spending stays at its baseline level, whatever GDP does. From ${LATE_YEAR} the same debt rule applies`, plain: 'spending held fixed' },
-  { id: 'dn', label: 'Debt-neutral transfers', short: 'Debt-neutral', note: `Transfers adjust from ${SURPRISE_YEAR} to ${LATE_YEAR - 1} so debt/GDP is on the forecast path from ${SURPRISE_YEAR + 1} to ${LATE_YEAR}; from ${LATE_YEAR} the debt rule sets spending`, plain: 'debt held steady by transfers to households' },
+  { id: 'common', label: 'Common fiscal rule', short: 'Common rule', note: `Spending follows GDP until ${LATE_YEAR}. From ${LATE_YEAR} a debt rule adjusts spending to steer debt/GDP towards the model’s long-run ratio`, plain: 'spending follows GDP', withPlain: 'spending following GDP' },
+  { id: 'fixed', label: 'Fixed spending', short: 'Fixed spending', note: `Spending stays at its baseline level, whatever GDP does. From ${LATE_YEAR} the same debt rule applies`, plain: 'spending held fixed', withPlain: 'spending held fixed' },
+  { id: 'dn', label: 'Debt-neutral transfers', short: 'Debt-neutral', note: `Transfers adjust from ${SURPRISE_YEAR} to ${LATE_YEAR - 1} so debt/GDP is on the forecast path from ${SURPRISE_YEAR + 1} to ${LATE_YEAR}; from ${LATE_YEAR} the debt rule sets spending`, plain: 'debt held steady by transfers to households', withPlain: 'transfers holding debt steady' },
 ];
 export const ruleLabel = (id) => RULES.find((r) => r.id === id)?.label ?? id;
 // The budget assumption in plain words, for figure subtitles.
@@ -176,4 +176,13 @@ export const METHOD = {
   welfare: { id: 'm-generations', label: 'Many generations at once' },
   limits: { id: 'm-limits', label: 'Limitations' },
   history: { id: 'm-history', label: 'Revision history' },
+};
+
+// The unit line of every chart of gaps, in plain words, one wording each
+// (Vahid, 11 Dec 2026: "what is this Debt/GDP: pp gap vs forecast path").
+const inYear = (text) => (year) => (year ? `${text}, ${year}` : text);
+export const UNIT = {
+  pct: inYear('% above (+) or below (−) the forecast path'),
+  gdp: inYear('Points of GDP above (+) or below (−) the forecast path'),
+  pp: inYear('Percentage points above (+) or below (−) the forecast path'),
 };

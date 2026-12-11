@@ -145,9 +145,9 @@ describe('the cards’ inline arrows', () => {
           else {
             const cls = closure === 'both' ? ['zk0.1', 'zk0'] : [cl];
             const sides = new Set(cls.flatMap((c) => ['tfp', 'tz', 'ss'].map((arm) => dataDir(val(sid, arm, c, 'debt_gdp_pp', rule, L)))));
-            if (rule === 'dn' && sides.size === 1 && sides.has('on')) expect(title).toContain('stays on the forecast path');
+            if (rule === 'dn' && sides.size === 1 && sides.has('on')) expect(title).toContain('is on the path from');
             else if (sides.size === 1) expect(title).toContain(`is ${[...sides][0]} the path`);
-            else expect(title).toMatch(/except in|depends on/);
+            else expect(title).toMatch(/in (one|two) of three versions|varies/);
             // at the OBR's repricing speed: the arrow follows that value's sign
             const obr = raw(sid, 'tfp', cl, 'common')?.debt_gdp_pp_obr_repricing_late;
             if (p?.obr != null) expect(p.obr).toBe(obr);
@@ -209,8 +209,8 @@ describe('Who gains: what drives the result, every claim from the signs', () => 
           expect(boxes).toHaveLength(4);
           const [A, , , Dbox] = boxes;
           const lead = A.querySelector('.finding-lead').textContent;
-          if (c0 < 0) expect(lead).toMatch(c.first_year_c_above ? /falls below the forecast path first, then rises above it/ : /stays below the forecast path/);
-          else expect(lead).toContain('starts above the forecast path');
+          if (c0 < 0) expect(lead).toMatch(c.first_year_c_above ? /is below the path first, then above it/ : /stays below the path/);
+          else expect(lead).toContain('starts above the path');
           // the year it first rises above the path is the card's second stat (push D, Q7a), below
           // the stat pair (push D, Q7a): the shock year's gap, then the year
           // consumption first rises above the path (from the data, which can

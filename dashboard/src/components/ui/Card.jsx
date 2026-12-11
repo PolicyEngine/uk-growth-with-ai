@@ -10,6 +10,7 @@ import { METHOD } from '@/lib/labels.js';
 import { iconFor } from '@/lib/concepts.js';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import MoreInfo, { HEADS, asLines, explainLines } from '@/components/ui/MoreInfo.jsx';
+import { EXPLAIN } from '@/components/ui/explain.jsx';
 import ModelLine from '@/components/ui/ModelLine.jsx';
 import StoryLink from '@/components/ui/StoryLink.jsx';
 import { Items } from '@/components/story/Items.jsx';
@@ -157,7 +158,8 @@ export function cardMore({ explain, numbers, more, about, read, notes, essential
 //     Vahid: "integrate More info / See this in the story"), else last in
 //     the card.
 // The unit line sits above the chart. `explain` ({ what, from, why, more })
-// opens More info with four plain answers; `numbers` (a table) holds the
+// opens More info with four plain answers (by default the ones
+// components/ui/explain.jsx keeps for the card's id); `numbers` (a table) holds the
 // chart's figures there, so the card's face is one picture. `foot` (a node after the chart) is
 // kept for the Households flags until item 24 rebuilds them.
 export default function Card({
@@ -166,7 +168,7 @@ export default function Card({
   const ref = useRef(null);
   const links = cardLinks({ method, replication, sources });
   const words = about?.sources ? [{ title: 'Sources', notes: asItems(about.sources) }] : [];
-  const groups = cardMore({ explain, numbers, more, about, read, notes, essential });
+  const groups = cardMore({ explain: explain ?? EXPLAIN[id], numbers, more, about, read, notes, essential });
   const said = lead ?? finding;
   const hasSources = links.length > 0 || words.length > 0;
   const storyIn = Boolean(story?.anchor) && groups.some((g) => g.items?.length);

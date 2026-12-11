@@ -4,7 +4,7 @@ import { sourcesItems } from './sources.jsx';
 import Card from '@/components/ui/Card.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
-import { MEASURE, METHOD, ruleLabel } from '@/lib/labels.js';
+import { MEASURE, METHOD, ruleLabel, UNIT } from '@/lib/labels.js';
 import { NavLink, useNav } from '@/lib/nav.jsx';
 import { HEADLINE_YEAR, CENTRAL, BOUND, CLOSURE_SHORT, ZETA, ARMS, SCEN_NAME, gap, fmt, holeText, ruleSolved, storedAt } from '@/tabs/ai/surprise.js';
 import { NEGLIGIBLE } from '@/tabs/explore/cells.js';
@@ -228,7 +228,7 @@ export default function ClosureSlope({ sid }) {
       sources={sourcesItems({ sid, method: 'closures' })}
       icon={iconFor('closure')}
       title="Some foreign capital to no foreign capital"
-      unit={<span className="ex-fc-unit" data-axis-title="y">{`% gap vs forecast path, ${HEADLINE_YEAR}`}</span>}
+      unit={<span className="ex-fc-unit" data-axis-title="y">{UNIT.pct(HEADLINE_YEAR)}</span>}
       // the key to the two dots, above the rows (the rows name the versions)
       legend={
         solved ? (

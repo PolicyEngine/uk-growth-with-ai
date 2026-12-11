@@ -8,8 +8,6 @@ import LineChart from '@/components/LineChart.jsx';
 import Card, { SectionHeading, StatTile } from '@/components/ui/Card.jsx';
 import Finding, { noStop } from '@/components/ui/Finding.jsx';
 import Points from '@/components/ui/Points.jsx';
-import Disclosure from '@/components/ab/Disclosure.jsx';
-import Callout from '@/components/story/Callout.jsx';
 import { profileOf, windowIncomeOf, windowIncomeAge, wealthRatioAt } from '@/lib/dataKeys.js';
 import { revealAnchor } from '@/lib/scroll.js';
 import { Items } from '@/components/story/Items.jsx';
@@ -17,11 +15,12 @@ import { iconFor } from '@/lib/concepts.js';
 import { cohortGap as gap } from '@/lib/dataKeys.js';
 import { Lead } from '@/tabs/explore/direction.jsx';
 import Pill from '@/components/ui/Pill.jsx';
-import { useNav, WG_GROUPS, NavLink } from '@/lib/nav.jsx';
+import { useNav, WG_GROUPS } from '@/lib/nav.jsx';
 import { ruleLabel, rulePlain } from '@/lib/labels.js';
 import { GROUP_RAMP, ALL_GROUPS_COLOUR } from '@/lib/chartTheme.js';
 import { COHORTS as D } from '@/lib/dataKeys.js';
 import WhoHeatmap, { cohortSources } from '@/tabs/cohorts/WhoHeatmap.jsx';
+import WhyPicture from '@/tabs/cohorts/WhyPicture.jsx';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import { ext } from '@/tabs/shared/ui.jsx';
 import { REPO } from '@/tabs/ai/links.js';
@@ -211,6 +210,8 @@ export function whoAnswer(closure, rule, arm) {
 
 // The box itself: the Finding, with the hooks the claims probe reads
 // (data-finding, data-state, data-claim on each claim).
+// each line's icon, by the claim that opens it
+const LINE_ICON = { return: 'capital', least: 'young', birth: 'age', more: 'caveat' };
 export function WhoFinding({ closure, rule, arm }) {
   const f = whoAnswer(closure, rule, arm);
   return (
@@ -218,7 +219,9 @@ export function WhoFinding({ closure, rule, arm }) {
       <Finding
         icon={f.icon}
         lead={<span data-claim="lead">{f.lead}</span>}
-        lines={f.lines.map((parts, i) => (
+        lines={f.lines.map((parts, i) => ({
+          icon: LINE_ICON[parts[0].claim],
+          text: (
           <span key={i}>
             {parts.map((p, k) =>
               p.claim ? (
@@ -230,7 +233,8 @@ export function WhoFinding({ closure, rule, arm }) {
               ),
             )}
           </span>
-        ))}
+          ),
+        }))}
       />
     </div>
   );
@@ -563,7 +567,7 @@ export function consumptionWords(cl, rule, arm, o = {}) {
   const cAboveYear = 'cAbove' in o ? o.cAbove : t.cAboveYear;
   const inv = o.inv ?? gap('uk_central', SURPRISE_ARM[arm], cl, 'I', rule, t.shockYear);
   const below = x.c0 < 0;
-  const lead = below ? (cAboveYear ? 'Consumption falls below the forecast path first, then rises above it.' : 'Consumption stays below the forecast path.') : 'Consumption starts above the forecast path.';
+  const lead = below ? (cAboveYear ? 'Spending is below the path first, then above it.' : 'Spending stays below the path.') : 'Spending starts above the path.';
   // "at first" only where consumption later rises above the path (review
   // round 2, R2-11)
   const first = cAboveYear ? ' at first' : '';
@@ -591,8 +595,8 @@ export function consumptionStats(cl, rule, arm) {
 // horizon (the fact the dropped second line carried), where it is below.
 export function consumptionUnit(cl, rule, arm) {
   const t = whyTokens(cl, rule, arm);
-  if (t.cAboveYear != null) return `Consumption gap vs forecast path in ${t.shockYear}, %; 0 is the path`;
-  return whySigns(cl, rule, arm).c0 < 0 ? `Consumption gap vs forecast path, %; still below it in ${HORIZON_YEAR}, the last year in the data` : 'Consumption gap vs forecast path, %; 0 is the path';
+  if (t.cAboveYear != null) return `Household spending in ${t.shockYear}, % above (+) or below (−) the forecast path`;
+  return whySigns(cl, rule, arm).c0 < 0 ? `Household spending, % above (+) or below (−) the path; still below in ${HORIZON_YEAR}, the last year` : 'Household spending, % above (+) or below (−) the forecast path';
 }
 
 // B. Who gains, by earnings: the bottom 25% against the top 1%. Why-line
@@ -604,7 +608,7 @@ export function earningsWords(cl, rule, arm, o = {}) {
   const x = { ...whySigns(cl, rule, arm), ...o };
   const [bot, top] = [c.alive_by_group[0], c.alive_by_group[6]];
   const [b, t] = [tone(bot), tone(top)];
-  const who = `the ${GROUP_LABELS[0].toLowerCase()} of lifetime earners`;
+  const who = `the ${GROUP_LABELS[0].toLowerCase()}`;
   const top1 = `the ${GROUP_LABELS[6].toLowerCase()}`;
   let lead = null;
   if (bot > top) {
@@ -620,7 +624,7 @@ export function earningsWords(cl, rule, arm, o = {}) {
     ranked && labour[0] < labour[6] && rising(labour) && pr.wealth_share[0] > pr.earnings_share[0] && x.r > 0 && x.w < 0
       ? 'In the model, lower earners rely less on pay, and the higher return on capital reaches them too.'
       : null;
-  return { lead: lead ?? `By lifetime earnings: the ${GROUP_LABELS[0].toLowerCase()} and the ${GROUP_LABELS[6].toLowerCase()}.`, why, bot, top };
+  return { lead: lead ?? `${GROUP_LABELS[0]} and ${GROUP_LABELS[6].toLowerCase()} of lifetime earners.`, why, bot, top, ranked };
 }
 
 // C. Who pays the fiscal cost. Title unchanged; why-line C1 to C3; the
@@ -643,7 +647,9 @@ export function payWords(cl, rule, arm, o = {}) {
     const why = gain || fall ? (held ? `Transfers ${dir} to keep public debt on its forecast path; ${NO_VALUE}` : `Transfers ${dir} to ${t.lastFlowYear}; ${NO_VALUE}`) : null;
     const age = windowIncomeAge(c);
     return {
-      lead: gain ? `Households get the fiscal gain to ${t.lastFlowYear}; after that it goes to government consumption.` : `Households pay the fiscal cost to ${t.lastFlowYear}; after that it falls on government consumption.`,
+      lead: gain ? `Households get the fiscal gain to ${t.lastFlowYear}.` : `Households pay the fiscal cost to ${t.lastFlowYear}.`,
+      then: `From ${t.debtRuleYear} it ${gain ? 'goes to' : 'falls on'} government consumption`,
+      pic: { kind: 'bars', ys: tr, marks: [0, tr.length - 1] },
       why,
       stats: [
         { key: 'bot', label: GROUP_LABELS[0], value: tr[0] },
@@ -655,17 +661,21 @@ export function payWords(cl, rule, arm, o = {}) {
   }
   const later = gap('uk_central', SURPRISE_ARM[arm], cl, 'debt_gdp_pp', 'common', t.debtRuleYear);
   const cost = later != null && later > 0;
+  const debtYears = flowYears(c).filter((y) => y >= t.shockYear).sort((x, y) => x - y);
+  const debtPath = debtYears.map((y) => gap('uk_central', SURPRISE_ARM[arm], cl, 'debt_gdp_pp', 'common', y));
   const d0 = gap('uk_central', SURPRISE_ARM[arm], cl, 'debt_gdp_pp', 'common', t.shockYear);
   const d1 = gap('uk_central', SURPRISE_ARM[arm], cl, 'debt_gdp_pp', 'common', t.lastFlowYear);
   return {
-    lead: cost ? 'As modelled, no household pays the fiscal cost: public debt takes it, then government consumption.' : 'As modelled, no household is charged: public debt takes the fiscal effect, then government consumption.',
+    lead: cost ? 'As modelled, no household pays the fiscal cost.' : 'As modelled, no household is charged.',
+    then: `Public debt takes ${cost ? 'it' : 'the fiscal effect'}, then government consumption`,
+    pic: { kind: 'line', xs: debtYears, ys: debtPath, marks: [0, debtYears.length - 1], zero: 'path' },
     why: `Under the common fiscal rule, spending follows GDP; ${NO_VALUE}`,
     // more debt is not a gain: no tone
     stats: [
       { key: 'start', label: String(t.shockYear), value: d0, text: ppText(d0) },
       { key: 'last', label: String(t.lastFlowYear), value: d1, text: ppText(d1) },
     ],
-    unit: 'Public debt gap vs forecast path, pp of GDP; 0 is the path',
+    unit: 'Public debt, points of GDP above (+) or below (−) the forecast path',
     signed: false,
   };
 }
@@ -677,7 +687,7 @@ export function stressWords(cl, rule, arm, o = {}) {
   const x = { ...whySigns(cl, rule, arm), ...o };
   const l = leastOf(s);
   const lead =
-    l.who === 'youngest' ? `In the stress test, the youngest adults ${l.verb}.` : l.who === 'working' ? `In the stress test, the youngest working-age adults ${l.verb}.` : `In the stress test, adults around age ${l.age} ${l.verb}.`;
+    l.who === 'youngest' ? `In the stress test, the youngest adults ${l.verb}.` : l.who === 'working' ? `Stress test: the youngest working-age adults ${l.verb}.` : `In the stress test, adults around age ${l.age} ${l.verb}.`;
   const wealth = 'wealthYoung' in o ? o.wealthYoung : wealthRatioAt(D.closures[cl], FIRST_AGE);
   const who = o.who ?? l.who;
   const d1 = who !== 'age' && x.stressW != null && x.stressW < 0 && wealth != null && wealth <= 0.25;
@@ -690,7 +700,9 @@ export function stressWords(cl, rule, arm, o = {}) {
       : null;
   const xs = D.closures[cl].birth_year;
   const at = (age) => s.cev_all[xs.indexOf(D.shock_year - age)];
-  return { lead, why, young: at(FIRST_AGE), old: at(RULER_AGE) };
+  // every adult age alive in the shock year, for the row's picture
+  const ages = xs.map((y) => D.shock_year - y).filter((a) => a >= FIRST_AGE).sort((a, b) => a - b);
+  return { lead, why, young: at(FIRST_AGE), old: at(RULER_AGE), pic: { kind: 'line', xs: ages, ys: ages.map(at), marks: [ages.indexOf(FIRST_AGE), ages.indexOf(RULER_AGE)], zero: '0' } };
 }
 
 // Open the OG-UK settings pill (components/ui/Pill.jsx) at its Budget
@@ -756,13 +768,14 @@ export function byFormLead(p, total) {
   const pos = parts.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const neg = parts.filter((x) => x.v < 0).sort((a, b) => a.v - b.v);
   const list = (xs) => andList(xs.map((x) => partWords(x.q, x.v)));
-  const verb = (xs) => (xs.length > 1 ? 'outweigh' : 'outweighs');
+  // "bigger bequests" is plural; spending and free time are not
+  const verb = (xs) => (xs.length > 1 || xs[0].q.k === 'bequests' ? 'outweigh' : 'outweighs');
   if (total > 0 && !neg.length) {
-    if (p.bequests > p.consumption + p.leisure) return 'Most of the average gain is the value of leaving bigger bequests.';
-    if (pos.length) return `The largest part of the average gain is ${list(pos.slice(0, 1))}.`;
+    if (p.bequests > p.consumption + p.leisure) return 'Most of the average gain is bigger bequests.';
+    if (pos.length) return `The largest part of the gain is ${list(pos.slice(0, 1))}.`;
   }
   if (total > 0 && pos.length) return `${capFirst(list(pos))} ${verb(pos)} ${list(neg)}.`;
-  if (total <= 0 && neg.length && pos.length) return `${capFirst(list(neg))} ${verb(neg)} ${list(pos)}: on average adults lose.`;
+  if (total <= 0 && neg.length && pos.length) return 'On average adults lose: losses outweigh gains.';
   // guards, not reached on the 2028 data
   return total > 0 ? 'On average adults gain.' : 'On average adults lose.';
 }
@@ -806,12 +819,6 @@ function PartBars({ c }) {
       <p className="finding-note">Each part is measured on its own, so the three do not add up exactly to the total.</p>
     </div>
   );
-}
-
-// A Finding box that draws a figure carries the card-level Sources and
-// notes button its figure reads from (one per card: check_sources.mjs).
-function WhoSources() {
-  return <SourceLine items={cohortSources()} record={false} />;
 }
 
 // The breakdown is the one Card (components/ui/Card.jsx; task 19, "box ui"):
@@ -863,36 +870,49 @@ function StatPair({ stats = [], signed = true }) {
   );
 }
 
-// One "what drives the result" card (push D, Q7a; Who cards, Fable 5.2
-// ruling for Vahid): the finding title (as modelled, no full stop), one
-// why-line led by an icon (none in the branches with no line), a stat pair
-// of two big numbers with small labels, one unit line, and one link row
-// ending in an arrow at the card's foot, so cards in a row line up.
-// `signed` (default on) tones the pair's values by sign; off where more is
-// not a gain (card 3's public debt).
-function WhyCard({ icon, lead, why, stats = [], unit, link, actions, signed = true }) {
+// One row of "What drives the result" (Fable 5.2's plan, 11 Dec 2026): the
+// claim, a small picture of it with its two marked figures, and the
+// reason. `note` sits under the claim, `then` under the picture. `signed`
+// (default on) tones the figures by sign; off where more is not a gain
+// (public debt).
+function WhyRow({ icon, tag, lead, why, note, stats = [], unit, then, pic, link, signed = true }) {
   return (
-    <section className="finding why-card">
-      <div className="finding-head">
-        <IconLine concept={icon} tier="body" className="finding-lead" iconClassName="finding-icon">
+    <section className="finding why-card why-row">
+      <div className="why-claim">
+        {tag ? (
+          <span className="why-tag">
+            <Icon name={iconFor('check')} size={12} /> {tag}
+          </span>
+        ) : null}
+        <IconLine as="h4" concept={icon} tier="body" className="finding-lead" iconClassName="finding-icon">
           {noStop(lead)}
         </IconLine>
-        {actions ? <div className="finding-actions">{actions}</div> : null}
-      </div>
-      {why ? (
-        <ul className="why-bullets">
-          <IconLine as="li" concept={why.icon} iconClassName="why-bullet-icon">
-            {why.text}
+        {note ? (
+          <IconLine concept="model" className="why-note">
+            {note}
           </IconLine>
-        </ul>
-      ) : null}
-      <StatPair stats={stats} signed={signed} />
-      {unit ? (
-        <p className="why-unit" data-axis-title="y">
-          {unit}
-        </p>
-      ) : null}
-      {link ? <p className="why-link">{link}</p> : null}
+        ) : null}
+      </div>
+      <div className="why-evidence">
+        {pic ? <WhyPicture signed={signed} {...pic} /> : null}
+        <StatPair stats={stats} signed={signed} />
+        {unit ? (
+          <p className="why-unit" data-axis-title="y">
+            {unit}
+          </p>
+        ) : null}
+        {then ? <p className="why-then">{then}</p> : null}
+      </div>
+      <div className="why-reason">
+        {why ? (
+          <ul className="why-bullets">
+            <IconLine as="li" concept={why.icon} iconClassName="why-bullet-icon">
+              {why.text}
+            </IconLine>
+          </ul>
+        ) : null}
+        {link ? <p className="why-link">{link}</p> : null}
+      </div>
     </section>
   );
 }
@@ -972,78 +992,15 @@ function Why({ cl, rule, arm }) {
   const top = GROUP_LABELS[6];
   const wc = C.wealth_concentration.top_tenth_pct;
   const R = Object.fromEntries(moreInfoReasons(cl, rule, arm).map((r) => [r.key, r]));
-  return (
-    <div className="ex-stack">
-      <div className="ex-why2">
-        <WhyCard
-          actions={<WhoSources />}
-          icon="consumption"
-          lead={A.lead}
-          why={whyOf(A.why, 'savings')}
-          stats={consumptionStats(cl, rule, arm)}
-          unit={consumptionUnit(cl, rule, arm)}
-          link={
-            <JumpLink to="welfare-breakdown">
-              See the average, split by what changes <Arrow />
-            </JumpLink>
-          }
-        />
-        <WhyCard
-          actions={<WhoSources />}
-          icon="lifetimeEarnings"
-          lead={B.lead}
-          why={whyOf(B.why, 'capital')}
-          stats={[
-            { key: 'bot', label: bot, value: B.bot },
-            { key: 'top', label: top, value: B.top },
-          ]}
-          unit={<MeasureUnit />}
-          link={
-            <JumpLink to="who-model-households">
-              Why this ranking depends on the model <Arrow />
-            </JumpLink>
-          }
-        />
-        <WhyCard
-          icon="finances"
-          lead={Cw.lead}
-          why={whyOf(Cw.why, 'rule')}
-          stats={Cw.stats}
-          unit={Cw.unit}
-          signed={Cw.signed}
-          link={
-            <button type="button" className="ex-jump" onClick={openBudget}>
-              Change the budget assumption <Arrow />
-            </button>
-          }
-        />
-        <WhyCard
-          actions={<WhoSources />}
-          icon="young"
-          lead={Dw.lead}
-          why={whyOf(Dw.why, Dw.why?.startsWith('With no output gain') ? 'pay' : 'young')}
-          stats={[
-            { key: 'young', label: `Age ${FIRST_AGE} in ${t.shockYear}`, value: Dw.young },
-            { key: 'old', label: `Age ${RULER_AGE} in ${t.shockYear}`, value: Dw.old },
-          ]}
-          unit={<MeasureUnit />}
-          // the chart shows the version in view: a link to it reads as the
-          // stress test only when that is the version in view
-          link={
-            arm === 'stress' ? (
-              <JumpLink to="welfare-chart">
-                See every age in the chart <Arrow />
-              </JumpLink>
-            ) : null
-          }
-        />
-      </div>
-      <div className="ex-mi-box">
-        <Disclosure id="who-model-households" title="More info" preview="How the model’s households compare with the UK: pay, transfers and wealth by earnings group">
-          <div className="ex-mi">
-            <Callout as="div" icon="model" className="ex-mi-callout">
-              <p>The ranking by earnings group is a property of the model, not a finding about the UK.</p>
-            </Callout>
+  const c = cell(cl, rule, arm);
+  // spending against the path, every year the file holds
+  const cYears = Object.keys(c.c_gap).map(Number).filter((y) => y >= t.shockYear).sort((x, y) => x - y);
+  const cPic = { kind: 'line', xs: cYears, ys: cYears.map((y) => c.c_gap[String(y)]), marks: t.cAboveYear != null ? [0] : [0, cYears.length - 1], zero: 'path' };
+  const grid = (
+    <div id="who-model-households" className="ex-mi" tabIndex={-1}>
+      <IconLine as="h4" concept="inequality" className="ex-mi-title">
+        How the model’s households compare with the UK
+      </IconLine>
             <div className="ex-mi-grid">
               <section className="ex-mi-card">
                 <MiHead r={R.pay} />
@@ -1102,10 +1059,84 @@ function Why({ cl, rule, arm }) {
                 <MiTake r={R.ons} />
               </section>
             </div>
-          </div>
-        </Disclosure>
-      </div>
     </div>
+  );
+  return (
+    <Card id="who-why-card" icon={iconFor('why')} title="Four reasons for the result" sources={cohortSources()} numbers={grid} moreId="who-why-more">
+      <div className="ex-why2">
+        <div className="why-heads" aria-hidden="true">
+          <span>What happens</span>
+          <span>The evidence</span>
+          <span>Why</span>
+        </div>
+        <WhyRow
+          icon="consumption"
+          lead={A.lead}
+          why={whyOf(A.why, 'savings')}
+          stats={consumptionStats(cl, rule, arm)}
+          unit={consumptionUnit(cl, rule, arm)}
+          pic={cPic}
+          link={
+            <JumpLink to="welfare-breakdown">
+              See the average, split by what changes <Arrow />
+            </JumpLink>
+          }
+        />
+        <WhyRow
+          icon="lifetimeEarnings"
+          lead={B.lead}
+          note={B.ranked ? 'A property of the model, not a finding about the UK' : null}
+          pic={{ kind: 'bars', ys: c.alive_by_group, marks: [0, 6] }}
+          why={whyOf(B.why, 'capital')}
+          stats={[
+            { key: 'bot', label: bot, value: B.bot },
+            { key: 'top', label: top, value: B.top },
+          ]}
+          unit={<MeasureUnit />}
+          link={
+            <JumpLink to="who-model-households">
+              Why this ranking depends on the model <Arrow />
+            </JumpLink>
+          }
+        />
+        <WhyRow
+          icon="finances"
+          lead={Cw.lead}
+          why={whyOf(Cw.why, 'rule')}
+          stats={Cw.stats}
+          unit={Cw.unit}
+          then={Cw.then}
+          pic={Cw.pic}
+          signed={Cw.signed}
+          link={
+            <button type="button" className="ex-jump" onClick={openBudget}>
+              Change the budget assumption <Arrow />
+            </button>
+          }
+        />
+        <WhyRow
+          icon="young"
+          tag="Always the stress test"
+          lead={Dw.lead}
+          pic={Dw.pic}
+          why={whyOf(Dw.why, Dw.why?.startsWith('With no output gain') ? 'pay' : 'young')}
+          stats={[
+            { key: 'young', label: `Age ${FIRST_AGE} in ${t.shockYear}`, value: Dw.young },
+            { key: 'old', label: `Age ${RULER_AGE} in ${t.shockYear}`, value: Dw.old },
+          ]}
+          unit={<MeasureUnit />}
+          // the chart shows the version in view: a link to it reads as the
+          // stress test only when that is the version in view
+          link={
+            arm === 'stress' ? (
+              <JumpLink to="welfare-chart">
+                See every age in the chart <Arrow />
+              </JumpLink>
+            ) : null
+          }
+        />
+      </div>
+    </Card>
   );
 }
 
@@ -1145,7 +1176,7 @@ export default function WhoGainsTab() {
 
   return (
     <>
-      <SectionHeading id="who-gains" icon={iconFor('age')} title="Who gains and who loses, by birth year and earnings group">
+      <SectionHeading id="who-gains" icon={iconFor('age')} title="By birth year and earnings group">
         <Lead c="measure">
           Gain or loss, as a %{' '}
           <abbr title="Consumption-equivalent: the constant % change in consumption and bequests, every remaining year, that leaves a household as well off">
@@ -1270,13 +1301,7 @@ export default function WhoGainsTab() {
             </div>
         </Card>
       </div>
-      <SectionHeading id="who-why" icon={iconFor('why')} title="What drives the result">
-        <Lead c="link">
-          <NavLink tab="method" sub="how" anchor="m-generations" className="nav-link ex-linkchip">
-            Why age matters: many generations at once →
-          </NavLink>
-        </Lead>
-      </SectionHeading>
+      <SectionHeading id="who-why" icon={iconFor('why')} title="What drives the result" />
       <Why cl={both ? 'zk0.1' : cl} rule={rule} arm={arm} />
     </>
   );

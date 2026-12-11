@@ -1,6 +1,7 @@
 'use client';
 
-import { MEASURE } from '@/lib/labels.js';
+import { useState } from 'react';
+import { MEASURE, UNIT } from '@/lib/labels.js';
 import Card from '@/components/ui/Card.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
@@ -13,10 +14,11 @@ import { sourcesItems } from './sources.jsx';
 import { docItem } from '@/lib/sourceItems.js';
 import { investmentFlags } from './caveats.js';
 import { OG_RESULT_URLS } from '@/tabs/ai/links.js';
-import { NavLink } from '@/lib/nav.jsx';
+import { NavLink, useNav } from '@/lib/nav.jsx';
+import IconLine from '@/components/ui/IconLine.jsx';
 import ChartHover from '@/components/story/chart/ChartHover.jsx';
 import { fracWord, PAY_EDGE } from '@/tabs/story/part2/caveats.js';
-import MathSym, { mathNodes, symText } from '@/components/ui/MathSym.jsx';
+import MathSym, { symText } from '@/components/ui/MathSym.jsx';
 
 // The foreign-owned share of the added capital in the headline year: the
 // data file's foreign-share key (lib/dataKeys.js) for UK central's main version, the same
@@ -53,7 +55,7 @@ function mainRows(res) {
 // closures: on a partial file (the 2027 export) no claim is made.
 const complete = (rows) => rows.length === SCENARIOS.length;
 export function sensTitle() {
-  return 'If much more capital came from abroad: a sensitivity';
+  return 'With much more foreign capital: a sensitivity';
 }
 
 // The pay rate's side at zeta_K 0.5, main version, per scenario, against
@@ -179,12 +181,12 @@ function colMax(res, v) {
   return Math.max(1e-9, ...xs.map(Math.abs));
 }
 
-function SensGrid({ res }) {
+function SensGrid({ res, shown }) {
   const max = Object.fromEntries(VARS.map((c) => [c.v, colMax(res, c.v)]));
   // hover (M4): each cell's scenario, version, foreign capital, rule, value
   // (from the data, with its path) and the comparison with ζK 0.1
   const zk = S.sensitivity?.[SENS]?.zeta_K;
-  const order = SCENARIOS.flatMap((s) => ARMS.flatMap((a) => VARS.map((c) => ({ s, a, c }))));
+  const order = shown.flatMap((s) => ARMS.flatMap((a) => VARS.map((c) => ({ s, a, c }))));
   const tipAt = (sid, arm, v) => order.findIndex((o) => o.s.id === sid && o.a.id === arm && o.c.v === v);
   const tips = order.map(({ s, a, c }) => {
     const x = at(res[s.id]?.[a.id], c.v);
@@ -223,12 +225,11 @@ function SensGrid({ res }) {
                 ) : (
                   c.label
                 )}
-                <span className="ex-sg-unit">% gap</span>
               </th>
             ))}
           </tr>
         </thead>
-        {SCENARIOS.map((s) => {
+        {shown.map((s) => {
           // the link sits on each group that fails the national-accounts
           // check (results review F4)
           const fl = FAILS_IDS.has(s.id) && SENS_FLAGS().length > 0;
@@ -260,7 +261,7 @@ function SensGrid({ res }) {
                       const x = at(r, c.v);
                       if (x == null)
                         return (
-                          <td key={c.v} className="ex-sg-cell is-pending" data-tip={tipAt(s.id, a.id, c.v)}>
+                          <td key={c.v} data-measure={c.label} className="ex-sg-cell is-pending" data-tip={tipAt(s.id, a.id, c.v)}>
                             not solved
                           </td>
                         );
@@ -268,7 +269,7 @@ function SensGrid({ res }) {
                       // solver stops within 0.01pp): no tint, no comparison
                       if (held(a.id, c.v))
                         return (
-                          <td key={c.v} className="ex-sg-cell is-held" data-tip={tipAt(s.id, a.id, c.v)} title={`GDP held on the forecast path in ${HEADLINE_YEAR} by design, within the solver’s 0.01pp`}>
+                          <td key={c.v} data-measure={c.label} className="ex-sg-cell is-held" data-tip={tipAt(s.id, a.id, c.v)} title={`GDP held on the forecast path in ${HEADLINE_YEAR} by design, within the solver’s 0.01pp`}>
                             <span className="ex-sd-val" data-path={`sensitivity.${SENS}.results.${s.id}.${a.id}.gaps.${c.v}[${HEADLINE_YEAR}]`}>
                               {fmt(x, 2)}
                             </span>
@@ -282,16 +283,21 @@ function SensGrid({ res }) {
                       const tone = Math.abs(x) < 0.005 ? '' : x > 0 ? ' is-gain' : ' is-loss';
                       const dirWord = d == null || Math.abs(d) < 0.005 ? null : d > 0 ? 'higher' : 'lower';
                       return (
-                        <td key={c.v} className={`ex-sg-cell${tone}${flip ? ' is-flip' : ''}`} data-tip={tipAt(s.id, a.id, c.v)} style={{ '--t': `${t}%` }} data-flip={flip ? '' : undefined}>
+                        <td key={c.v} data-measure={c.label} className={`ex-sg-cell${tone}${flip ? ' is-flip' : ''}`} data-tip={tipAt(s.id, a.id, c.v)} style={{ '--t': `${t}%` }} data-flip={flip ? '' : undefined}>
                           <span className={`ex-sd-val${cls(x)}`} data-path={`sensitivity.${SENS}.results.${s.id}.${a.id}.gaps.${c.v}[${HEADLINE_YEAR}]`}>
                             {fmt(x, 2)}
                           </span>
+                          {ce == null ? null : (
+                            <span className="ex-sg-was">
                           {dirWord ? (
                             <span className="ex-sg-dir" title={`${dirWord === 'higher' ? 'Higher' : 'Lower'} than with some foreign capital (${symText('zetaK', ZETA[CENTRAL])})${flip ? '; the sign flips' : ''}`}>
                               <Icon name={iconFor(dirWord === 'higher' ? 'gapUp' : 'gapDown')} size={12} />
                               <span className="visually-hidden">{`, ${dirWord} than with some foreign capital${flip ? ', sign flips' : ''}`}</span>
                             </span>
-                          ) : null}
+                          ) : null}{' '}
+                              was <span data-axis="">{fmt(ce, 2)}</span>
+                            </span>
+                          )}
                         </td>
                       );
                     })}
@@ -311,29 +317,37 @@ function SensGrid({ res }) {
 // some foreign capital, with its zeta_K from the data.
 export const CMP_NAME = `some foreign capital (${symText('zetaK', ZETA[CENTRAL])})`;
 
-// Item 39 (wording for Fable): the grid's always-visible key line, right
-// under it, centred (push D, Q6d): a lead-in naming the comparison once,
-// then two evenly spaced items, the dashed outline with "sign differs" and
-// the two arrows with "higher / lower" (icons at the text size, no bare "/"
-// between them). The longer key (counts, the held stress-test GDP, why the
-// flips) stays in More info, in the same words.
+// The key under the grid, one short item per mark (Fable 5.2, 11 Dec).
 function GridKeyLine({ res }) {
   // no key while every cell of the grid is pending (R3-14)
   if (!SCENARIOS.some((sc) => ARMS.some((a) => res?.[sc.id]?.[a.id]?.status === 'done'))) return null;
   const flips = gridKey(res).some((k) => k.key === 'flip');
   return (
-    <p className="ex-sg-keyline" data-fable="item 39 wording">
-      <span className="ex-sg-keylead">Compared with {mathNodes(CMP_NAME)}:</span>
+    <p className="ex-sg-keyline">
+      <span className="ex-sg-keyitem">
+        <Icon name={iconFor('compare')} size={14} /> was = with some foreign capital
+      </span>
       {flips ? (
         <span className="ex-sg-keyitem">
-          <span className="ex-sg-keyswatch" aria-hidden="true" data-icon="" /> sign differs
+          <span className="ex-sg-keyswatch" aria-hidden="true" data-icon="" /> changes side of the path
         </span>
       ) : null}
       <span className="ex-sg-keyitem">
-        <Icon name={iconFor('gapUp')} size={14} /> higher / <Icon name={iconFor('gapDown')} size={14} /> lower
+        <Icon name={iconFor('onPath')} size={14} /> held = fixed on the path by design
       </span>
     </p>
   );
+}
+
+// GDP in the scenario shown, main version, against the same version with
+// some foreign capital, in words. Null while either is not solved.
+export function sensRead(res, sid) {
+  const x = at(res?.[sid]?.tfp, 'Y');
+  const ce = centralAt(sid, 'tfp', 'Y');
+  if (x == null || ce == null || side(x) === 'on' || side(ce) === 'on') return null;
+  const arm = ARMS.find((a) => a.id === 'tfp');
+  const say = (v) => `${Math.abs(v).toFixed(2)}% ${side(v)}`;
+  return { lead: `In ${SCEN_NAME[sid]}, ${(arm.short || arm.label).toLowerCase()}, GDP is`, now: say(x), was: say(ce) };
 }
 
 // The grid's key: what the arrow and the outline mean, and how many cells
@@ -351,15 +365,23 @@ export function gridKey(res) {
 }
 
 export default function SensitivityTable() {
+  const { st } = useNav();
+  // the scenario shown: the page's, until one is picked here (local, so the
+  // card reads without moving the charts above); 'all' shows all four
+  const [picked, setPicked] = useState(null);
   const sens = S.sensitivity?.[SENS];
   if (!sens) return null;
   const res = sens.results;
+  const sid = picked ?? st.s;
+  const shown = sid === 'all' ? SCENARIOS : SCENARIOS.filter((s) => s.id === sid);
+  const read = sensRead(res, shown[0].id);
+  const pct = (z) => `${Math.round(z * 100)}%`;
   return (
     <Card
       id="closure-sensitivity"
       icon={iconFor('foreign')}
       title={sensTitle()}
-      unit={<span data-axis-title="y">{mathNodes(`ζK = ${sens.zeta_K}, ${HEADLINE_YEAR}, % gap vs forecast path`)}</span>}
+      unit={<span data-axis-title="y">{UNIT.pct(HEADLINE_YEAR)}</span>}
       // the definition, the claims, the grid's key, the flag and the
       // settings, in the card's one closed More info (item 14; item 36:
       // Card.jsx cardMore puts the rows under How to read, the flag under
@@ -408,7 +430,23 @@ export default function SensitivityTable() {
         }),
       }}
     >
-      <SensGrid res={res} />
+      <IconLine concept="foreign" tier="ui" className="ex-sg-what">
+        Foreign investors supply {sens.zeta_K === 0.5 ? 'half' : pct(sens.zeta_K)} of the extra capital firms want, not {pct(ZETA[CENTRAL])}
+      </IconLine>
+      <div className="ex-sg-chips" role="group" aria-label="Scenario shown in this table">
+        {[...SCENARIOS.map((s) => ({ id: s.id, label: s.short ?? s.label })), { id: 'all', label: 'All scenarios' }].map((o) => (
+          <button key={o.id} type="button" className={`ex-mx-chip${o.id === 'all' ? ' is-all' : ''}`} aria-pressed={o.id === sid} onClick={() => setPicked(o.id)}>
+            {o.label}
+            {FAILS_IDS.has(o.id) && SENS_FLAGS().length ? <Icon name={iconFor('limit')} size={12} /> : null}
+          </button>
+        ))}
+      </div>
+      {read ? (
+        <IconLine concept="reading" tier="ui" className="ex-mx-read" aria-live="polite">
+          {read.lead} <b data-axis="">{read.now}</b> the forecast path; with some foreign capital it was <b data-axis="">{read.was}</b>.
+        </IconLine>
+      ) : null}
+      <SensGrid res={res} shown={shown} />
       <GridKeyLine res={res} />
     </Card>
   );

@@ -228,10 +228,10 @@ describe('Public finances on the shell (c0-rulings-opus.md rulings 3 and 5)', ()
       const { container, unmount } = page(<ResultsTab sub="finances" />, `tab=explore&sub=finances&s=uk_central&rule=${rule}`);
       const debt = container.querySelector('#debt-gdp');
       // its about.caveats and notes add Caveats after them
-      expect(heads(debt).slice(0, 2), rule).toEqual(['How to read', 'How it’s calculated']);
+      expect(heads(debt).slice(0, 3), rule).toEqual(['In short', 'How to read', 'How it’s calculated']);
       expect(flat(debt.querySelector('[data-group="read"] .ex-fin-more-line b'))).toBe('Measure');
       expect([...debt.querySelectorAll('[data-group="how"] b')].map(flat)).toContain('The debt rule’s start year.');
-      expect(heads(container.querySelector('#tax-gdp'))[0]).toBe('How to read');
+      expect(heads(container.querySelector('#tax-gdp')).slice(0, 2)).toEqual(['In short', 'How to read']);
       unmount();
     }
   });
@@ -242,9 +242,9 @@ describe('Public finances on the shell (c0-rulings-opus.md rulings 3 and 5)', ()
     expect(lines).toHaveLength(1);
     expect(flat(lines[0])).toContain('Some foreign capital');
     expect(flat(lines[0])).toContain('main version');
-    const y = flat(card.querySelector('[data-axis-title="y"]'));
-    expect(y.length).toBeLessThanOrEqual(60);
-    expect(y).not.toMatch(/foreign capital|Both/i);
+    // how it is drawn is in More info, not a loose line above the rows
+    expect(card.querySelector('[data-axis-title="y"]')).toBeNull();
+    expect(flat(card.querySelector('[data-more-info]'))).toContain('Each row has its own scale');
     unmount();
     const { container: c2 } = page(<ResultsTab sub="finances" />, 'tab=explore&sub=finances&closure=central');
     expect(c2.querySelector('#tax-gap .model-line')).toBeNull();

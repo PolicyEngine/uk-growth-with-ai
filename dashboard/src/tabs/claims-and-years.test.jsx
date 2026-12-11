@@ -61,6 +61,7 @@ const ALLOW = [
   ['tabs/method/ScenarioMap.jsx', '(FRS 2026, Box 4.1)', 'a publication'],
   ['tabs/method/sources.js', 'surpriseYear: DATA_SET === 2028 ?', 'the 2028 set names its year in surprise.py; another set in driver.sh (R3-16)'],
   ['tabs/story/TwoLenses.jsx', 'Doorley et al. (2026)', 'a citation'],
+  ['tabs/story/Hero.jsx', 'FIRST_YEAR >= 2027', 'the first year the charts may draw: earlier years are past (Vahid, 11 Dec 2026)'],
   ['lib/obrOverlap.js', 'export const OBR_YEAR_ONE = 2026;', 'the OBR’s year 1 in BP9 Chart B.4: a property of the source (M1, overlap)'],
 ];
 
@@ -203,7 +204,7 @@ for (const [name, D] of Object.entries(FILES)) {
       part[D.scenarios[0].id].tfp = { status: 'pending' };
       expect(sensClaims(part)).toEqual([]);
       // results review F4: one neutral title, never a finding
-      expect(sensTitle()).toBe('If much more capital came from abroad: a sensitivity');
+      expect(sensTitle()).toBe('With much more foreign capital: a sensitivity');
     });
     it('the wage-sign lines appear only when the sign differs across closures', async () => {
       await pickFile(D);

@@ -14,7 +14,7 @@ import {
   S as SUR, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, WINDOW_YEARS, FIRST_YEAR, ARMS, resultAt, path, gap, fmt, signed, SCEN_NAME, ruleSolved, solvedUnder, heldAtHeadline,
 } from '@/tabs/ai/surprise.js';
 import { seriesFor, closuresFor, boundPending, emptyText, primaryClosure, closureWords, contextLine, seriesTable, legendOf, side, ruleGapText } from '@/tabs/ai/lines.js';
-import { MEASURE, ruleLabel, rulePlain } from '@/lib/labels.js';
+import { MEASURE, ruleLabel, rulePlain, UNIT } from '@/lib/labels.js';
 import { Dumbbells, HeadlineNote, stressItems, dumbbellTable, dumbbellSvg, dumbbellLegend } from '@/tabs/ai/Headline.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
@@ -128,7 +128,7 @@ export function PathCard({
   // so the card prints no second unit line; a tidy card, whose SVG draws
   // none, prints `unitLine` as its one unit line.
   const ofGdp = v === 'debt_gdp_pp' || v === 'tax_gdp_pp';
-  const yTitle = `Gap vs forecast path, ${unit === '%' ? '%' : ofGdp ? 'pp of GDP' : 'pp'}`;
+  const yTitle = unit === '%' ? UNIT.pct() : ofGdp ? UNIT.gdp() : UNIT.pp();
   const unitLine = unitText ?? yTitle;
   // item 36's rows (Card.jsx cardMore); a tidy card's own groups (item 17's
   // Units) already say them
@@ -391,7 +391,7 @@ function IncomePanel({ sid }) {
           finding={ruleSolved(st.rule, sid) ? <MeasuresFinding sid={sid} arms={st.arms} closure={st.closure} rule={st.rule} /> : null}
           // the sentence runs the card's full width (push D, Q6b)
           leadFull
-          unit={<span data-axis-title="y">{`% gap vs forecast path, ${HEADLINE_YEAR}`}</span>}
+          unit={<span data-axis-title="y">{UNIT.pct(HEADLINE_YEAR)}</span>}
           controls={<Pill className="is-card" title="Options for this chart" name={MEASURES_TITLE} sections={[versionsShownSection(st, set)]} />}
           legend={
             st.closure === 'both' ? (
