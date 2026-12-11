@@ -835,3 +835,79 @@ p.hero-sub {
 .ex-who-tiles .stat-extra:has(> .ex-ruler) { margin-top: 14px; align-content: start; justify-content: flex-start; }
 .ex-ruler:has(.ex-ruler-unit) { margin-bottom: 26px; }
 .ex-ruler-unit { bottom: -22px; }
+
+/* ---- 42. Method pages: limits, sub-headings, keys under their charts,
+   space between cards ---- */
+.section-heading.mx-subhead { display: flex; gap: 10px; align-items: flex-start; }
+.section-heading.mx-subhead h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--pe-gray-900); }
+.section-heading.mx-subhead .section-icon { margin-top: 3px; }
+.caution-panel > .section-heading.section-heading { margin: 0 0 16px; padding-top: 0; border-top: 0; }
+.mx-limit-groups { gap: 24px 40px; }
+.mx-limit-head { gap: 8px; margin: 0 0 10px; }
+.mx-limit-head svg { color: var(--c-notice-text, #7a5a1f); }
+.mx-limit-list, .mx-limit-para { max-width: none; font-size: var(--chart-fs-label); }
+.mx-limit-list { columns: auto; padding: 0 0 0 20px; list-style: disc; }
+.mx-limit-list li::marker { color: var(--pe-gray-400); }
+.mx-limit-group:has(> .mx-limit-list) > .mx-limit-para, .mx-limit-para { position: relative; padding-left: 20px; margin-top: 6px; }
+.mx-limit-para::before { content: ''; position: absolute; left: 6px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--pe-gray-400); }
+.hm-out-grid.hm-out-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin: 0; padding: 0; list-style: none; }
+.hm-out-grid .hm-out-tile { margin: 0; font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-800); }
+.hm-out-grid .hm-out-tile svg { color: var(--c-notice-text, #7a5a1f); }
+.hm-out-link { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--c-notice-text, #7a5a1f) 18%, transparent); font-size: var(--chart-fs-label); }
+.story-items.has-icons { gap: 8px; }
+.story-items.has-icons > li.icon-line { display: grid; grid-template-columns: var(--il-icon) minmax(0, 1fr); gap: 0 var(--il-gap); }
+.mx-legend, .ev-kpi-key { justify-content: center; margin: 16px 0 0; }
+.ev-kpi-key { font-size: var(--chart-fs-tick); }
+.mx-kpi-body { grid-template-columns: minmax(220px, 0.6fr) minmax(0, 1.4fr); gap: 40px; align-items: center; }
+.mx-kpi-figs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ev-near-note { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; background: var(--panel-tint); border-radius: 10px; }
+.ev-near-note .points { margin: 0; }
+.mx-related { margin-top: var(--gap-block); }
+.mx-matrix-card + .cards-grid { margin-top: var(--gap-card); }
+.hh-files.hh-files { display: grid; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; }
+.hh-files > li { display: grid; grid-template-columns: minmax(150px, 0.5fr) minmax(0, 1.5fr); gap: 4px 20px; margin: 0; padding: 8px 0; border-top: 1px solid var(--card-border); font-size: var(--chart-fs-tick); overflow-wrap: anywhere; }
+.mx-ov-dl dd ul { padding-left: 24px; }
+.ex-fc-val { z-index: 1; padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--pe-surface) 88%, transparent); }
+@media (max-width: 700px) {
+  .hm-out-grid.hm-out-grid, .mx-kpi-body, .hh-files > li { grid-template-columns: minmax(0, 1fr); }
+  .mx-kpi-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* icon lists in a card start at the card's own left edge, under its title */
+.card.info .card-body ul.story-items.has-icons, .card.info .card-body ul.points, .card.info .card-body ul.hh-files, .card.info .card-body ul.mx-history-list { padding-left: 0; }
+.card.info .card-body ul.hh-files { margin-top: 16px; }
+.hh-detail-foot { display: grid; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); font-size: var(--chart-fs-label); }
+.points .updated-stamp { font-size: inherit; color: inherit; }
+.section-heading.mx-subhead .section-icon { margin-top: 2px; }
+.mx-related-grid { gap: var(--gap-card); }
+.mx-related-card { padding: 18px 20px; background: var(--pe-surface); }
+/* GDP around the headline year: five columns that share the card's width */
+.ev-near-table.ev-near-table { min-width: 0; }
+.ev-near-table.ev-near-table .ev-value { display: block; min-width: 0; max-width: none; white-space: normal; }
+.ev-near-table.ev-near-table .ev-measure { font-weight: 400; color: var(--pe-gray-600); }
+@media (min-width: 761px) {
+  .ev-near-table.ev-near-table { width: 100%; table-layout: fixed; }
+  .ev-near-table.ev-near-table tr > :nth-child(n) { min-width: 0; white-space: normal; overflow-wrap: break-word; }
+  .ev-near-table.ev-near-table thead th:nth-child(1) { width: 21%; }
+  .ev-near-table.ev-near-table thead th:nth-child(2) { width: 27%; }
+  .ev-near-table.ev-near-table thead th:nth-child(3) { width: 18%; }
+  .ev-near-table.ev-near-table thead th:nth-child(4) { width: 15%; }
+}
+.hflow-box-head.icon-line { --il-icon: 16px; --il-gap: 6px; font-size: 0.8125rem; }
+@media (min-width: 761px) { .hflow-box { padding-inline: 10px; } }
+/* one label lifted clear of the markers either side of it */
+.hh-pt-lab.is-th { transform: translate(-50%, calc(-100% - 16px)); }
+.points code { overflow-wrap: anywhere; }
+.mx-tab .info-card-body ul.story-items.has-icons, .hm-page .info-card-body ul.story-items.has-icons { padding-left: 0; }
+.mx-related-card.mx-related-card { padding: 18px 20px; }
+.mx-related-title svg { flex: none; margin-top: 3px; }
+@media (max-width: 760px) {
+  #tax-gap .cause-see { inset: auto auto 0 50%; transform: translateX(-50%); z-index: 1; }
+}
+@media (max-width: 480px) { .app .cause-mark-label.ph-start { left: -24px; transform: none; } }
+/* the tiles' names under the tiles, as every other legend */
+.p2-tiles.p2-shock-overview { display: flex; flex-direction: column; }
+.p2-shock-overview > .p2-tile-heads.p2-tile-heads { order: 2; display: flex; justify-content: center; gap: 16px; margin: 8px 0 0; white-space: nowrap; }
+/* a figure's run name starts on its title's left edge */
+.ch-badge.ch-badge[data-model] { padding-inline: 0; }
+.p2-output-title svg { flex: none; }
+.p3-figure > .ch-legend { margin-top: 12px; }

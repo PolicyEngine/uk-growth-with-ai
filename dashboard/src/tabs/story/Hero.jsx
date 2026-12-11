@@ -15,7 +15,7 @@ import { iconFor } from '@/lib/concepts.js';
 import { useSvgScale } from '@/lib/svgScale.js';
 import { payCaveat, payWhy, payWords } from '@/tabs/story/part2/caveats.js';
 import { LateLine, incomeNotes, signCaveat } from '@/tabs/ai/Landing.jsx';
-import { BOUND, FIRST_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIOS, SCENARIO_COUNT_WORD, SCEN_NAME, SURPRISE_YEAR, YEARS, fmt, gap } from '@/tabs/ai/surprise.js';
+import { BOUND, CHART_START as START_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIOS, SCENARIO_COUNT_WORD, SCEN_NAME, SURPRISE_YEAR, YEARS, fmt, gap } from '@/tabs/ai/surprise.js';
 
 // The first screen: the story's first question, then one result unit on
 // the chart's own frame (hero-redesign-fable.md; no card, border or
@@ -43,10 +43,6 @@ const BASELINE = 'OBR’s central forecast path';
 const BASELINE_SHORT = 'forecast path';
 // The first year is labelled only when it is not next to the shock year:
 // with the 2027 shock, "2026" and "2027" collide (check_fontsize, the swap).
-// The chart starts in the last year before the extra AI, where every line is
-// on the path, once that year is 2027 or later (a past year is not drawn:
-// Vahid, 11 Dec); else in the shock year itself.
-const START_YEAR = FIRST_YEAR >= 2027 ? FIRST_YEAR : SURPRISE_YEAR;
 const ticks0 = (wide) => [...new Set([START_YEAR, ...(wide || START_YEAR === SURPRISE_YEAR ? [SURPRISE_YEAR] : []), HEADLINE_YEAR, LATE_YEAR])];
 const I0 = YEARS.indexOf(START_YEAR);
 

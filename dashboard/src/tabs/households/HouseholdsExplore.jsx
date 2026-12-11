@@ -442,8 +442,8 @@ function PerPound() {
 // their own group and colour. Arrows: main case to full take-up to JSA,
 // within each group; none joins the groups.
 const VARIANTS = [
-  { id: 'central_20', n: 1, label: 'Job loss (main case)', main: true, story: true, lab: 'Main case', pos: 'l' },
-  { id: 'takeup', n: 2, label: 'Full Universal Credit (UC) take-up for the displaced', lab: 'Full take-up', pos: 'b' },
+  { id: 'central_20', n: 1, label: 'Job loss (main case)', main: true, story: true, lab: 'Main case', pos: 'l', npos: 't' },
+  { id: 'takeup', n: 2, label: 'Full Universal Credit (UC) take-up for the displaced', lab: 'Full take-up', pos: 't', npos: 't' },
   { id: 'takeup_jsa', n: 3, label: 'Full take-up and 26 weeks of Jobseeker’s Allowance (JSA)', lab: 'Plus JSA', pos: 'r' },
   { id: 'wage_cuts', n: 4, label: 'Wage cuts of the same gross size', story: true, lab: 'Wage cuts', pos: 'tl' },
   { id: 'obr', n: 5, label: 'Job loss alone', group: 'b', npos: 'l' },
@@ -577,8 +577,8 @@ function Variants() {
 // Younger workers and By AI exposure sit almost on one point: their labels
 // go to opposite sides.
 const RULES = [
-  { id: 'uniform', n: 1, pos: 'b' },
-  { id: 'junior', n: 2, pos: 't', npos: 'l' },
+  { id: 'uniform', n: 1, pos: 'br' },
+  { id: 'junior', n: 2, pos: 'th', npos: 'l' },
   { id: 'exposure', n: 3, main: true, pos: 'br', npos: 'r' },
   { id: 'compression', n: 4, pos: 'r' },
   { id: 'klein_top_loaded', n: 5, own: true, pos: 'l', npos: 'l' },
@@ -1070,11 +1070,13 @@ function Policy() {
 // sources > Detail and sources (item 23), one line here.
 function DetailLink() {
   return (
-    <p className="hh-detail-link mx-src-more">
-      <NavLink tab="method" sub="code" anchor="detail-sources">
-        Detail and sources: result files, commit, how the page is built
-      </NavLink>
-    </p>
+    <div className="hh-detail-link mx-src-more">
+      <IconLine concept="source">
+        <NavLink tab="method" sub="code" anchor="detail-sources">
+          Detail and sources: result files, commit, how the page is built
+        </NavLink>
+      </IconLine>
+    </div>
   );
 }
 

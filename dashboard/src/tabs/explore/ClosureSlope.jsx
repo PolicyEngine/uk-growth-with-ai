@@ -6,7 +6,7 @@ import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import { MEASURE, METHOD, ruleLabel, UNIT } from '@/lib/labels.js';
 import { NavLink, useNav } from '@/lib/nav.jsx';
-import { HEADLINE_YEAR, CENTRAL, BOUND, CLOSURE_SHORT, ZETA, ARMS, SCEN_NAME, gap, fmt, holeText, ruleSolved, storedAt } from '@/tabs/ai/surprise.js';
+import { HEADLINE_YEAR, CENTRAL, BOUND, ZETA, ARMS, SCEN_NAME, gap, fmt, holeText, ruleSolved, storedAt } from '@/tabs/ai/surprise.js';
 import { NEGLIGIBLE } from '@/tabs/explore/cells.js';
 import { VERSION_CONCEPT, VERSION_TEXT_COLOR as ARM_TEXT_COLOR, VERSION_MAIN, VERSION_TOKEN, versionName } from '@/lib/versionColors.js';
 import Legend from '@/components/ui/Legend.jsx';
@@ -236,8 +236,8 @@ export default function ClosureSlope({ sid }) {
             className="ex-fc-legend"
             label="Foreign capital"
             items={[
-              { key: 'some', label: `${CLOSURE_SHORT[CENTRAL]} (main case)`, kind: 'dot' },
-              { key: 'none', label: CLOSURE_SHORT[BOUND], kind: 'ring' },
+              { key: 'some', label: 'Some foreign capital (main case)', kind: 'dot' },
+              { key: 'none', label: 'No foreign capital', kind: 'ring' },
             ]}
           />
         ) : null

@@ -374,21 +374,18 @@ export default function HouseholdsMethod() {
               ['age', 'No reduced hiring of young workers.'],
               ['interest', 'No feedback to prices, interest rates or output.'],
             ].map(([icon, text]) => (
-              <li key={text} className="mx-limit-tile hm-out-tile">
-                <Icon name={iconFor(icon)} size={16} />
-                <span>{text}</span>
-              </li>
+              <IconLine as="li" key={text} concept={icon} className="mx-limit-tile hm-out-tile">
+                {text}
+              </IconLine>
             ))}
           </ul>
-          <p className="hm-text">
-            <IconText icon="link">
+          <IconLine concept="link" className="mx-sources-line hm-out-link">
               For the wider economy, see{' '}
               <NavLink tab="method" sub="how" anchor="m-limits">
                 The macro model&rsquo;s limitations
               </NavLink>
               ; the macro model, {MACRO_ABOUT}, has no unemployment.
-            </IconText>
-          </p>
+          </IconLine>
         </CautionPanel>
 
         <section>
@@ -401,28 +398,23 @@ export default function HouseholdsMethod() {
               Evidence, sources
             </NavLink>
           </IconLine>
-          <p className="mx-moved" id="hm-vintage" tabIndex={-1}>
-            <IconText icon="revision">
-              Vintages: which study commit and data build the dashboard reads, on{' '}
+          <IconLine concept="revision" className="mx-sources-line" id="hm-vintage" tabIndex={-1}>
+              Which study commit and data build the dashboard reads:{' '}
               <NavLink tab="method" sub="code" anchor="vintages">
                 Data and code
               </NavLink>
-              .
-            </IconText>
-          </p>
-          <ul className="p3-close-links">
-            {/* a citation (check_text exempts [data-cite]) */}
-            <li data-cite="">
-              <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer">
-                <Icon name="arrowRight" size={16} strokeWidth={2} /> {REFS.ahmadi.title} (PDF)
-              </a>
-            </li>
-            <li>
-              <NavLink tab="explore" sub="households" className="p3-close-link">
-                <Icon name="arrowRight" size={16} strokeWidth={2} /> Explore: households
-              </NavLink>
-            </li>
-          </ul>
+          </IconLine>
+          {/* a citation (check_text exempts [data-cite]) */}
+          <IconLine concept="source" className="mx-sources-line" data-cite="">
+            <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer">
+              {REFS.ahmadi.title} (PDF)
+            </a>
+          </IconLine>
+          <IconLine concept="households" className="mx-sources-line">
+            <NavLink tab="explore" sub="households">
+              Explore: households
+            </NavLink>
+          </IconLine>
           </div>
           <CiteFoot />
         </section>

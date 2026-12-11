@@ -20,6 +20,7 @@ import OnThisPage from '@/components/ui/OnThisPage.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import IconText from '@/tabs/method/IconText.jsx';
+import { SubHead } from '@/tabs/method/ScenariosSection.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { REF, DASH_REF, SP_HELPER, STEPS } from './pipeline.js';
 import HouseholdsDetail from '@/tabs/households/HouseholdsDetail.jsx';
@@ -123,9 +124,8 @@ function BeforeYouStart() {
       className="mx-before"
       foot={
         <>
-          {/* one More info, its four parts as bold row heads (review round 3,
-              R3-13; preview allowed, C0 ruling 2) */}
-          <Disclosure inCard title="More info" preview="Install, patch, environment and the sp helper">
+          {/* one More info, its four parts as bold row heads (review round 3, R3-13) */}
+          <Disclosure inCard title="More info">
             <div className="mx-before-part">
               <p className="mx-before-head">
                 <b>Install the model.</b> Clone, <span data-package="">OG-Core 0.17.0, OG-UK d0e6ae5</span>.
@@ -328,13 +328,14 @@ function UseOguk() {
         {cards.map((c) => (
           <InfoCard
             key={c.title}
+            icon={iconFor(c.icon)}
             title={c.title}
             more={<CopyBlock code={c.code} lang={c.lang || 'bash'} />}
           >
             <Items items={c.line} />
           </InfoCard>
         ))}
-        <InfoCard title="Documentation">
+        <InfoCard icon={iconFor('source')} title="Documentation">
           <Items
             items={[
               { icon: 'link', text: <>Theory and API: {ext(URLS.ogCoreDocs, 'OG-Core')} and {ext('https://pslmodels.github.io/OG-UK', 'OG-UK')} documentation.</> },
@@ -359,7 +360,7 @@ function ModelCell({ m }) {
 function Vintages() {
   return (
     <div className="cards-stack">
-      <InfoCard title="Data files and builds" id="data-files">
+      <InfoCard icon={iconFor('data')} title="Data files and builds" id="data-files">
         <div className="table-wrap">
           <table className="data-table ledger-table">
             <caption className="visually-hidden">Each data file or build, its model, what it feeds, its vintage, its release date and the code that reproduces it</caption>
@@ -439,7 +440,7 @@ function Vintages() {
           </table>
         </div>
       </InfoCard>
-      <InfoCard title="Official releases (ONS, OBR, DSIT)" id="releases">
+      <InfoCard icon={iconFor('period')} title="Official releases (ONS, OBR, DSIT)" id="releases">
         <ul className="ledger-releases" data-reference="">
           {RELEASES.map((r) => (
             <li key={r.id}>
@@ -553,13 +554,13 @@ function Ledger() {
 function Cite() {
   return (
     <div className="cards-grid mx-cite-grid">
-      <InfoCard title="Citation" id="citation">
+      <InfoCard icon={iconFor('source')} title="Citation" id="citation">
         <p className="cite-text">
           <IconText icon="source">{CITE_TEXT}</IconText>
         </p>
         <CopyBlock code={CITE_BIB} lang="text" />
       </InfoCard>
-      <InfoCard title="Known limitations" id="known-limits">
+      <InfoCard icon={iconFor('limit')} title="Known limitations" id="known-limits">
         <Items
           items={[
             {
@@ -678,26 +679,16 @@ export default function CodeTab() {
             <IconText icon="code">Everything here comes from {ext(REPO, 'uk-growth-with-ai')}. The macro model is {MACRO_ABOUT}; its solves are committed, so pages rebuild without it.</IconText>
           </SectionHeading>
           <BeforeYouStart />
-          <div className="section-heading mx-subhead" id="pipeline" tabIndex={-1}>
-            <div className="section-heading-text">
-              <h3>Run it step by step</h3>
-              <p>
-                <IconText icon="stages">Each step has its file, one sentence and its commands.</IconText>
-              </p>
-            </div>
-          </div>
+          <SubHead id="pipeline" icon="stages" title="Run it step by step">
+            <IconText icon="stages">Each step has its file, one sentence and its commands.</IconText>
+          </SubHead>
           <PipelineSteps />
-          <div className="section-heading mx-subhead" id="outputs" tabIndex={-1}>
-            <div className="section-heading-text">
-              <h3>Outputs and checks</h3>
-              <p>
-                <IconText icon="measure">What the numbers are in, and how they are checked.</IconText>
-              </p>
-            </div>
-          </div>
-          <Items className="mx-pipe-items" items={OUTPUT_LINES} />
+          <SubHead id="outputs" icon="check" title="Outputs and checks">
+            <IconText icon="measure">What the numbers are in, and how they are checked.</IconText>
+          </SubHead>
+          <Points boxed className="mx-pipe-items" items={OUTPUT_LINES.map((x) => [x.icon, x.text])} />
           <div className="cards-grid">
-            <InfoCard title="Model units, not pounds" id="units">
+            <InfoCard icon={iconFor('measure')} title="Model units, not pounds" id="units">
               <Items
                 items={[
                   { icon: 'measure', text: 'Solver outputs are in model units.' },
@@ -706,7 +697,7 @@ export default function CodeTab() {
                 ]}
               />
             </InfoCard>
-            <InfoCard title="Check the numbers">
+            <InfoCard icon={iconFor('check')} title="Check the numbers">
               <Items
                 items={[
                   { icon: 'check', text: <>Every finished gap is checked against its raw solve: {ext(blob('dashboard/scripts/check_numbers.py'), 'check_numbers.py')}.</> },

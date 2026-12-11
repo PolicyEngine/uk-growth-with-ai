@@ -430,14 +430,15 @@ describe('from the record to the model', () => {
     expect(gs[1].gap).toEqual(gs[1].obr);
     expect(gs[2].obr.every(([, y]) => y === gs[2].zeroY)).toBe(true);
     expect(gs[2].gap.some(([, y]) => y < gs[2].zeroY - 1)).toBe(true);
-    // form (b), as the hero: in the gap state the line starts in the surprise
-    // year; every earlier point sits on that first point (no 2027-28 segment)
-    const i0 = real.years.indexOf(real.surprise_year);
+    // form (b), as the hero: in the gap state the line starts in the chart's
+    // first year, on the path; every earlier point sits on that first point
+    const i0 = real.years.indexOf((await import('@/tabs/ai/surprise.js')).CHART_START);
+    if (i0 < real.years.indexOf(real.surprise_year)) expect(gs[2].gap[i0][1]).toBeCloseTo(gs[2].zeroY, 1);
     for (let i = 0; i < i0; i++) expect(gs[2].gap[i]).toEqual(gs[2].gap[i0]);
     expect(gs[2].gap[i0 + 1][0]).toBeGreaterThan(gs[2].gap[i0][0]);
   });
 
-  it('the other scenarios and the UK range start in the surprise year too', async () => {
+  it('the other scenarios and the UK range start in the same year', async () => {
     const { MorphChart } = await import('@/tabs/story/part2/Morph.jsx');
     const { container } = render(
       <NavProvider>
@@ -445,7 +446,7 @@ describe('from the record to the model', () => {
       </NavProvider>,
     );
     const pts = (d) => d.match(/[ML]-?[\d.]+,-?[\d.]+/g).map((p) => p.slice(1).split(',').map(Number));
-    const i0 = real.years.indexOf(real.surprise_year);
+    const i0 = real.years.indexOf((await import('@/tabs/ai/surprise.js')).CHART_START);
     const scen = [...container.querySelectorAll('.p2-mo-scen')];
     expect(scen.length).toBeGreaterThan(0);
     for (const p of scen) {

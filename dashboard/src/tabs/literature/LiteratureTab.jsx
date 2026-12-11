@@ -94,12 +94,11 @@ function ImfGap() {
               </>
             ),
           },
-          { icon: 'capital', text: 'If capital came in at an unchanged return:' },
           {
             icon: 'arithmetic',
             text: (
               <>
-                GDP would be about <span data-path="imfGap.unchanged_return_gdp_pct">{pct1(BOUND_GDP.lo)} to {pct1(BOUND_GDP.hi)}</span> (arithmetic, not a solve{boundNote()}).
+                If capital came in at an unchanged return, GDP would be about <span data-path="imfGap.unchanged_return_gdp_pct">{pct1(BOUND_GDP.lo)} to {pct1(BOUND_GDP.hi)}</span> (arithmetic, not a solve{boundNote()}).
               </>
             ),
           },
@@ -250,7 +249,6 @@ function Matrix() {
       }}
     >
       <div ref={ref}>
-      <Legend />
       <div className="mx-matrix" data-no-axes="A table of channels by source" role="table" aria-label="Channels by source">
         <div className="mx-mrow mx-mhead" role="row">
           <span className="mx-mch" role="columnheader">
@@ -279,6 +277,7 @@ function Matrix() {
           </div>
         ))}
       </div>
+      <Legend />
       </div>
     </Card>
   );

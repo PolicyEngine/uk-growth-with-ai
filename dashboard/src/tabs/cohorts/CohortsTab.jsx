@@ -1140,6 +1140,12 @@ function Why({ cl, rule, arm }) {
   );
 }
 
+// Every group on one chart: the two ends carry the story, so they are
+// strong and the five between them quiet (Vahid, 11 Dec 2026: "use better
+// colors for the plots"). Each is still named at its line's end.
+const ENDS = [0, GROUP_LABELS.length - 1];
+const groupLook = (j) => (ENDS.includes(j) ? { color: GROUP_RAMP[j ? 6 : 2] } : { color: '#9CA3AF', textColor: '#6B7280', light: true });
+
 const CL_WORDS = { 'zk0.1': 'some foreign capital', zk0: 'no foreign capital' };
 const CL_HEAD = { 'zk0.1': { icon: iconFor('foreign'), text: 'Some foreign capital' }, zk0: { icon: iconFor('closed'), text: 'No foreign capital' } };
 
@@ -1155,7 +1161,7 @@ export default function WhoGainsTab() {
   const c = cell(cl, rule, arm);
   const x = C.birth_year;
   const items = [
-    ...GROUP_LABELS.map((label, j) => ({ id: String(j), label, color: GROUP_RAMP[j] })),
+    ...GROUP_LABELS.map((label, j) => ({ id: String(j), label, ...groupLook(j) })),
     { id: 'all', label: 'Average, all groups', color: ALL_GROUPS_COLOUR, dashed: true },
   ];
   // Earnings group, one choice: every group, or one with the average
@@ -1164,7 +1170,7 @@ export default function WhoGainsTab() {
     const ck = cell(k, rule, arm);
     return items
       .filter((it) => st.groups.includes(it.id))
-      .map((it) => ({ ...it, key: it.id, values: it.id === 'all' ? ck.cev_all : ck.cev.map((r) => r[Number(it.id)]) }));
+      .map((it) => ({ ...it, ...(groupPick === 'all' || it.id === 'all' ? null : { color: GROUP_RAMP[6], textColor: undefined, light: false }), key: it.id, values: it.id === 'all' ? ck.cev_all : ck.cev.map((r) => r[Number(it.id)]) }));
   };
   const panels = cls.map((k) => ({ cl: k, series: seriesAt(k) }));
   const series = panels[0].series;

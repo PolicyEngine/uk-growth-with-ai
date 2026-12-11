@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/ab/Icon.jsx';
 import InfoCard from '@/components/ab/InfoCard.jsx';
 import FoldGrid from './FoldGrid.jsx';
 import Card from '@/components/ui/Card.jsx';
@@ -166,9 +167,10 @@ function ArmCards() {
 
 // A sub-section heading inside a section (h3), keeping the old anchor id
 // on the h3 (`oldId`) so links to it still land
-export function SubHead({ id, oldId, title, children }) {
+export function SubHead({ id, oldId, icon, title, children }) {
   return (
     <div className="section-heading mx-subhead" id={id} tabIndex={-1}>
+      {icon ? <Icon name={iconFor(icon)} size={18} className="section-icon" /> : null}
       <div className="section-heading-text">
         <h3 id={oldId}>{title}</h3>
         {children ? <p>{children}</p> : null}
@@ -197,7 +199,7 @@ export function ScenariosPart({ uses = null }) {
   return (
     <div className="mx-scenarios">
       {/* #m-scenarios is the Key settings row this sits in (MethodTab) */}
-      <SubHead oldId="s-scenarios" title="Scenarios">
+      <SubHead oldId="s-scenarios" icon="scenario" title="Scenarios">
         <IconText icon="source">Each is a pair of inputs reached in {HEADLINE_YEAR}, derived from OBR and IMF figures (the upper case: taken from Korinek et al.).</IconText>
       </SubHead>
       {uses}
@@ -228,7 +230,7 @@ export function ScenariosPart({ uses = null }) {
 export function ArmsPart() {
   return (
     <>
-      <SubHead id="m-arms" oldId="s-arms" title="Three versions (arms)">
+      <SubHead id="m-arms" oldId="s-arms" icon="compare" title="Three versions">
         <IconText icon="compare">The same labour-share fall in each. They differ in output at fixed inputs.</IconText>
       </SubHead>
       <ArmCards />
@@ -240,7 +242,7 @@ export function TimingPart() {
   return (
     <>
       {/* #m-timing is the Key settings row this sits in (MethodTab) */}
-      <SubHead oldId="s-timing" title="When it happens">
+      <SubHead oldId="s-timing" icon="timing" title="When it happens">
         <IconText icon="timing">One start in {FIRST_YEAR}, a surprise in {SURPRISE_YEAR}, full weight by {HEADLINE_YEAR}.</IconText>
       </SubHead>
       <Card

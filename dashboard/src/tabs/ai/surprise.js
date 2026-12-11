@@ -18,6 +18,10 @@ export const LATE_YEAR = S.late_year; // 2036
 export const SURPRISE_YEAR = S.surprise_year; // 2027 or 2028
 export const WINDOW_YEARS = YEARS.filter((y) => y >= S.window[0] && y <= S.window[1]); // 2026-2030 (2027 set)
 export const FIRST_YEAR = WINDOW_YEARS[0];
+// A path chart starts in the last year before the extra AI, where every line
+// is on the path, once that year is 2027 or later (a past year is not drawn:
+// Vahid, 11 Dec 2026); else in the shock year itself.
+export const CHART_START = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
 // The ramp, one step a year from the surprise to the headline year
 // (four steps in both data sets), as a count and a word.
 export const RAMP_STEPS = HEADLINE_YEAR - SURPRISE_YEAR + 1;

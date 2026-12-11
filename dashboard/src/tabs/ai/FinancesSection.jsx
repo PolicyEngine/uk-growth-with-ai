@@ -139,7 +139,7 @@ function Cause({ icon, title, axis, ours, theirs, effect, up, tagIcon }) {
   const edge = (x) => (at(x) > 0.8 ? ' at-end' : at(x) < 0.2 ? ' at-start' : '');
   // a lower label right of centre ends at its mark on phones (ph-end), so a
   // long name stays inside the card at the 13px floor (390px)
-  const below = (x) => `${edge(x)}${at(x) > 0.6 && at(x) <= 0.8 ? ' ph-end' : ''}`;
+  const below = (x) => `${edge(x)}${at(x) > 0.6 && at(x) <= 0.8 ? ' ph-end' : at(x) >= 0.2 && at(x) < 0.4 ? ' ph-start' : ''}`;
   return (
     <div className="cause-row">
       <div className="taxgap-label">

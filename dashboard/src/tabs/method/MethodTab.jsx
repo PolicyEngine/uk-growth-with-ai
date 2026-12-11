@@ -618,7 +618,7 @@ export default function MethodTab() {
           <div className="mx-settings">
             <SettingHeads />
             <SettingRow id="m-shock" icon="shock" setting={METHOD.shock.label} uses="Capital share γ up; productivity Z up">
-              <SubHead id="m-shock-head" title="The shock" />
+              <SubHead id="m-shock-head" icon="shock" title="The shock" />
               <ShockCards />
               <UsedBy id="m-shock" />
             </SettingRow>
@@ -718,7 +718,7 @@ export default function MethodTab() {
         <CautionPanel
           heading={
             <SectionHeading id="m-limits" icon={iconFor('limit')} title="What the model leaves out">
-              <IconText icon="excluded">What the model leaves out, each stated once.</IconText>
+              <IconText icon="excluded">Simplifications to keep in mind when reading the results.</IconText>
             </SectionHeading>
           }
         >
@@ -736,15 +736,12 @@ export default function MethodTab() {
             </NavLink>
           </IconLine>
           <UsedBy id="m-limits" />
-          <p className="mx-moved" id="m-history" tabIndex={-1}>
-            <IconText icon="revision">
+          <IconLine concept="revision" className="mx-sources-line" id="m-history" tabIndex={-1}>
               Revision history: one list with the changelog, on{' '}
               <NavLink tab="method" sub="code" anchor="changelog">
                 Data and code
               </NavLink>
-              .
-            </IconText>
-          </p>
+          </IconLine>
           </div>
           <CiteFoot />
         </section>

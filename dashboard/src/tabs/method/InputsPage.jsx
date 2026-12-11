@@ -51,6 +51,7 @@ export default function InputsPage() {
               boxed
               items={[
                 ['source', 'Each row gives one input, its value and a link to its source'],
+                ['equation', 'Open a row for its arithmetic'],
                 ['range', 'Four kinds: published, derived by this study, the macro model’s default, or a modelling choice'],
                 ['model', <>The macro model is {MACRO_ABOUT}</>],
               ]}
