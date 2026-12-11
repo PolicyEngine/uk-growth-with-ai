@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
+import Icon from '@/components/ab/Icon.jsx';
 import Pill from '@/components/ui/Pill.jsx';
 import { versionSection } from '@/components/ui/SettingsBar.jsx';
 import { NavLink, useNav } from '@/lib/nav.jsx';
@@ -164,14 +165,14 @@ export function Matrix({ arm, m, printHome = true, label }) {
           <tbody key={r.id}>
             <tr className="ex-mx-group">
               <th colSpan={SCENARIOS.length + 1} scope="colgroup">
-                {r.label}
+                <Icon name={iconFor({ common: 'rule', fixed: 'finances', dn: 'benefits' }[r.id])} size={16} /> {r.label}
                 {m.v === 'debt_gdp_pp' && r.id === 'dn' ? <span className="ex-mx-solved">{` · ${DN_DEBT}`}</span> : null}
               </th>
             </tr>
             {ROWS.filter((row) => row.rule === r.id).map((row) => (
               <tr key={row.key} className={m.v === 'debt_gdp_pp' && r.id === 'dn' ? 'is-by-design' : undefined}>
                 <th scope="row" className="ex-mx-rowhead">
-                  <span className="ex-mx-long">{clName(row.cl)}</span>
+                  <Icon name={iconFor(row.cl === BOUND ? 'closed' : 'foreign')} size={14} /> <span className="ex-mx-long">{clName(row.cl)}</span>
                   <span className="ex-mx-short" aria-hidden="true">
                     {row.cl === BOUND ? 'None' : 'Some'}
                   </span>

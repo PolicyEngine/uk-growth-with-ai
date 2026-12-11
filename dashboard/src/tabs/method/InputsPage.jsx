@@ -3,12 +3,12 @@
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
 import IconLine from '@/components/ui/IconLine.jsx';
 import OnThisPage from '@/components/ui/OnThisPage.jsx';
+import Points from '@/components/ui/Points.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import CiteFoot from '@/components/ui/CiteFoot.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import { MACRO_ABOUT } from '@/lib/labels.js';
-import IconText from './IconText.jsx';
 import InputsTable, { inputsTable } from './InputsTable.jsx';
 import UsedBy from './UsedBy.jsx';
 import { SRC } from './sources.js';
@@ -47,9 +47,14 @@ export default function InputsPage() {
         <PageIntro
           question="Where does each input come from?"
           answer={
-            <IconText icon="source">
-              Published, derived by this study, the macro model&rsquo;s default, or a modelling choice: each row says which, and links it. The macro model is {MACRO_ABOUT}.
-            </IconText>
+            <Points
+              boxed
+              items={[
+                ['source', 'Each row gives one input, its value and a link to its source'],
+                ['range', 'Four kinds: published, derived by this study, the macro model’s default, or a modelling choice'],
+                ['model', <>The macro model is {MACRO_ABOUT}</>],
+              ]}
+            />
           }
         />
         <section>
@@ -59,6 +64,7 @@ export default function InputsPage() {
         </section>
         <section>
           <SectionHeading id="in-sources" icon={iconFor('record')} title="Sources" />
+          <div className="mx-src-more">
           <IconLine concept="link" className="mx-sources-line">
             Each row links its own source. The full list, with where each figure is read, is on Evidence.{' '}
             <NavLink tab="method" sub="studies" anchor="sources">
@@ -66,6 +72,7 @@ export default function InputsPage() {
             </NavLink>
           </IconLine>
           <UsedBy id="m-inputs" />
+          </div>
           <CiteFoot />
         </section>
       </div>

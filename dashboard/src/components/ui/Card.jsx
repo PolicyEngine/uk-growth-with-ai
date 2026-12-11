@@ -9,7 +9,7 @@ import { NavLink } from '@/lib/nav.jsx';
 import { METHOD } from '@/lib/labels.js';
 import { iconFor } from '@/lib/concepts.js';
 import SourceLine from '@/components/ui/SourceLine.jsx';
-import MoreInfo, { HEADS, asLines } from '@/components/ui/MoreInfo.jsx';
+import MoreInfo, { HEADS, asLines, explainLines } from '@/components/ui/MoreInfo.jsx';
 import ModelLine from '@/components/ui/ModelLine.jsx';
 import StoryLink from '@/components/ui/StoryLink.jsx';
 import { Items } from '@/components/story/Items.jsx';
@@ -120,7 +120,7 @@ export function cardLinks({ method, replication, sources = [] }) {
 // `about.sources` is references only (c0-rulings-opus.md ruling 4): it stays
 // behind the book icon with the links (Card), so every chart card keeps its
 // one Sources and notes button; method sentences go to More info.
-export function cardMore({ more, about, read, notes, essential }) {
+export function cardMore({ explain, numbers, more, about, read, notes, essential }) {
   const list = Array.isArray(more) ? more.filter(Boolean) : more ? [more] : [];
   const keyed = list.filter((g) => g.key && Array.isArray(g.items));
   const rows = list.filter((r) => !(r.key && Array.isArray(r.items)));
@@ -128,7 +128,9 @@ export function cardMore({ more, about, read, notes, essential }) {
   for (const g of keyed) if (!heads.includes(g.key) || g.title) throw new Error(`More info: a group must be keyed to a fixed head (${heads.join(', ')}) with no title of its own: ${g.key}`);
   const own = (k) => keyed.filter((g) => g.key === k).flatMap((g) => g.items);
   const fixed = {
+    short: [...explainLines(explain), ...own('short')],
     read: [...own('read'), ...asLines(rows, 'r'), ...asLines(read, 'h'), ...asLines(about?.read, 'a'), ...asLines(about?.shows, 's'), ...asLines(about?.definitions, 'd')],
+    data: [...(numbers ? [{ key: 't', bare: true, text: numbers }] : []), ...own('data')],
     how: [...own('how'), ...asLines(about?.how, 'c')],
     caveats: [...own('caveats'), ...asLines(about?.caveats, 'v'), ...asLines(notes, 'n'), ...asLines(essential, 'e')],
   };
@@ -146,23 +148,25 @@ export function cardMore({ more, about, read, notes, essential }) {
 //   3 the lead (`lead`; `finding` is its older name): one sentence, capped
 //     at 78ch unless `leadFull` (push D, Q6b);
 //   4 the unit line (`unit`): what is plotted, its unit and span;
-//   5 the legend (`legend`): one shared row (components/ui/Legend.jsx);
-//   6 the chart (children);
+//   5 the chart (children);
+//   6 the legend (`legend`): one shared row (components/ui/Legend.jsx),
+//     centred under the chart (Vahid, 11 Dec);
 //   7 More info (`more`, `about`, `read`, `notes`, `essential`): closed;
 //   8 the story link (`story`: { anchor, name }), Explore and Method only:
 //     the last line inside More info where the card has one (push D, Q5a;
 //     Vahid: "integrate More info / See this in the story"), else last in
 //     the card.
-// The unit line and legend sit above the chart (Vahid, 18 Nov), so the
-// reader has the key before the marks. `foot` (a node after the chart) is
+// The unit line sits above the chart. `explain` ({ what, from, why, more })
+// opens More info with four plain answers; `numbers` (a table) holds the
+// chart's figures there, so the card's face is one picture. `foot` (a node after the chart) is
 // kept for the Households flags until item 24 rebuilds them.
 export default function Card({
-  id, icon, title, model, modelSettings, lead, finding, leadFull = false, unit, controls, legend, about, method, replication, download, logo = false, className = '', children, foot, sources, notes, read, essential, more, moreId, story,
+  explain, numbers, id, icon, title, model, modelSettings, lead, finding, leadFull = false, unit, controls, legend, about, method, replication, download, logo = false, className = '', children, foot, sources, notes, read, essential, more, moreId, story,
 }) {
   const ref = useRef(null);
   const links = cardLinks({ method, replication, sources });
   const words = about?.sources ? [{ title: 'Sources', notes: asItems(about.sources) }] : [];
-  const groups = cardMore({ more, about, read, notes, essential });
+  const groups = cardMore({ explain, numbers, more, about, read, notes, essential });
   const said = lead ?? finding;
   const hasSources = links.length > 0 || words.length > 0;
   const storyIn = Boolean(story?.anchor) && groups.some((g) => g.items?.length);
@@ -192,8 +196,9 @@ export default function Card({
       ) : null}
       {said ? <div className={`card-finding card-lead${leadFull ? ' is-full' : ''}`}>{said}</div> : null}
       {unit ? <p className="card-unit">{unit}</p> : null}
-      {legend ? <div className="card-legend">{legend}</div> : null}
       {children ? <div className="chart-plot">{children}</div> : null}
+      {/* the key, centred under the plot (Vahid, 11 Dec) */}
+      {legend ? <div className="card-legend">{legend}</div> : null}
       {foot}
       <MoreInfo id={moreId ?? (id ? `${id}-more` : undefined)} groups={groups} foot={storyIn ? <StoryLink {...story} /> : null} />
       {storyIn ? null : <StoryLink {...(story ?? {})} />}

@@ -58,8 +58,8 @@ export function rankingsWords(R) {
   const neg = deciles(R, (vs) => vs.every((v) => v < 0));
   const flip = deciles(R, (vs) => new Set(vs.map(sgn)).size > 1);
   if (!neg.length) return flip.length ? `${name(flip)} ${flip.length === 1 ? 'changes' : 'change'} sign across the rankings` : 'Every decile has the same sign under all three rankings';
-  const lose = `${name(neg)} ${neg.length === 1 ? 'loses' : 'lose'} income under all three rankings`;
-  return flip.length ? `${lose}; ${name(flip).toLowerCase()} ${flip.length === 1 ? 'changes' : 'change'} sign` : lose;
+  const lose = `${name(neg)} ${neg.length === 1 ? 'loses' : 'lose'} income in every ranking`;
+  return lose;
 }
 // Card 6's lead: the deciles positive under all three rankings. Under 0.2%
 // in size in every ranking they "move by less than 0.2%", never "gain"
@@ -78,14 +78,14 @@ export function costWords(rows) {
   const lost = v('other_income_tax') + v('employer_ni') + v('employee_ni');
   const gained = -(v('dividend_tax') + v('savings_tax'));
   return lost > gained
-    ? 'Lost income tax and National Insurance (NI) outweigh higher tax on dividends and savings'
-    : 'Higher tax on dividends and savings outweighs lost income tax and National Insurance (NI)';
+    ? 'Lost tax on pay exceeds extra tax on dividends and savings'
+    : 'Extra tax on dividends and savings exceeds lost tax on pay';
 }
 // Card 2: per pound of lost pay, wage cuts against job loss (20 draws).
 export function perPoundWords() {
   return perPound('wage_cuts').government_p > D.per_pound_20.job_loss.government_p
-    ? 'Per pound of lost pay, wage cuts cost the public finances more than job loss'
-    : 'Per pound of lost pay, job loss costs the public finances at least as much as wage cuts';
+    ? 'A pound lost to wage cuts costs more than one lost to job loss'
+    : 'A pound lost to job loss costs at least as much as one lost to wage cuts';
 }
 // Card 3: full take-up and JSA against the main case on the same draws.
 const L = (id) => D.ladder.find((r) => r.id === id);
@@ -95,7 +95,7 @@ export function takeupWords() {
   const steps = [c, ...vs];
   const more = steps.every((r, i) => !i || r.cost_bn > steps[i - 1].cost_bn);
   const less = steps.every((r, i) => !i || r.poverty_pp < steps[i - 1].poverty_pp);
-  return more && less ? 'Full take-up and JSA cost more and raise poverty less than the main case' : 'Full take-up and JSA change both the cost and the poverty rise';
+  return more && less ? 'Fuller benefit take-up costs more and raises poverty less' : 'Fuller benefit take-up changes both cost and poverty';
 }
 // Economics review, round 1 (words only, computed from the data): the
 // top-loaded rule's poverty rise, which the stated routes do not explain,
@@ -138,7 +138,7 @@ export function policyReachWords(rows = D.policy.rows) {
 }
 export function policyWords(main) {
   const all = main.every((r) => r.poverty_pp < 0 && r.gini_pp < 0);
-  return all ? 'Each response lowers poverty and the Gini; their costs differ' : 'The responses differ in cost and in what they do to poverty and the Gini';
+  return all ? 'Each response lowers poverty; their costs differ' : 'The responses differ in cost and in what they do to poverty and the Gini';
 }
 // Card 4's title: "displacement rule" (item 24), the conditions as before.
 export function rulesWords(rules, central = 'exposure') {
@@ -262,17 +262,11 @@ function CostByTax() {
       id="hh-cost-lines"
       icon="landmark"
       title={costWords(C.rows)}
-      lead={
-        <Lead>
-          {/* the main-case cost: its home is story step 1 */}
-          <>
-            The eight lines sum to a net cost of <Ax>{fmtBn(C.total_bn)}</Ax> a year, a {C.draws}-draw average.
-          </>
-        </Lead>
-      }
       unit={<span data-axis-title="y">Change in each line, £bn a year</span>}
       more={[
         { label: 'Measure', text: 'Positive is a cost to the public finances.' },
+        // the main-case cost: its home is story step 1
+        { label: 'The total', text: <>The eight lines sum to a net cost of <Ax>{fmtBn(C.total_bn)}</Ax> a year.</> },
         { label: 'Sample', text: `Mean of ${C.draws} draws.` },
         { label: 'How it is drawn', text: 'Each line starts where the line above ends; the net bar starts at zero. Lines that add to the cost come first.' },
       ]}
@@ -341,16 +335,9 @@ function PerPound() {
       id="hh-per-pound"
       icon="banknote"
       title={perPoundWords()}
-      lead={
-        <Lead>
-          <>
-            Per <Ax>£1</Ax> lost, wage cuts cost <Ax>{fmtPence(w.government_p)}</Ax> and job loss <Ax>{fmtPence(j20.government_p)}</Ax>, employer National Insurance (NI) included: {D.per_pound_20.draws}-draw averages.
-          </>
-        </Lead>
-      }
       unit={
         <span data-axis-title="y">
-          Pence per <Ax>£1</Ax> of gross pay removed, each margin alone
+          Pence lost to the public finances per <Ax>£1</Ax> of pay lost
         </span>
       }
       legend={
@@ -361,7 +348,21 @@ function PerPound() {
           ]}
         />
       }
-      more={[{ label: 'Sample', text: `As labelled: ${D.per_pound_20.draws} draws, or one draw (seed 0).` }]}
+      numbers={
+        <ValueTable
+          caption="Pence per pound of pay lost, with one-draw steps"
+          rowHead="Case"
+          cols={['Total', 'Tax, employee NI and benefits']}
+          rows={[
+            { id: 'g-20', group: `${D.per_pound_20.draws} draws` },
+            { id: 'ppt-job', label: 'Job loss', cells: [<Ax key="t">{fmtPence(j20.government_p)}</Ax>, <span key="o" className="hh-muted">not split</span>] },
+            { id: 'ppt-cut', label: 'Wage cuts', cells: [<Ax key="t">{fmtPence(w.government_p)}</Ax>, fmtPence(w.household_p)] },
+            { id: 'g-0', group: 'One draw (seed 0)' },
+            ...seed0.map((r) => ({ id: `pp-${r.id}`, label: PP_LABEL[r.id], cells: [fmtPence(r.government_p), fmtPence(r.household_p)] })),
+          ]}
+        />
+      }
+      more={[{ label: 'Sample', text: `The chart: ${D.per_pound_20.draws} draws. The table adds one draw (seed 0).` }]}
       download={{
         title: 'Cost per pound lost',
         context: CTX,
@@ -403,28 +404,20 @@ function PerPound() {
           bar
           caption="Pence per pound of gross pay removed"
           rowHead="Case"
-          cols={['Total', 'Of which tax, employee NI and benefits']}
+          cols={['Total']}
           rows={[
-            { id: 'g-20', group: `${D.per_pound_20.draws} draws` },
             {
               id: 'pp-job',
               label: 'Job loss',
               bar: <Bar value={j20.government_p} max={100} fill="is-ref" />,
-              cells: [<Ax key="t">{fmtPence(j20.government_p)}</Ax>, <span key="o" className="hh-muted">not split</span>],
+              cells: [<Ax key="t">{fmtPence(j20.government_p)}</Ax>],
             },
             {
               id: 'pp-cut',
               label: 'Wage cuts',
               bar: <Bar parts={split(w.household_p, w.government_p)} max={100} />,
-              cells: [<Ax key="t">{fmtPence(w.government_p)}</Ax>, fmtPence(w.household_p)],
+              cells: [<Ax key="t">{fmtPence(w.government_p)}</Ax>],
             },
-            { id: 'g-0', group: 'One draw (seed 0)' },
-            ...seed0.map((r, i) => ({
-              id: `pp-${r.id}`,
-              label: PP_LABEL[r.id],
-              bar: <Bar parts={split(r.household_p, r.government_p)} max={100} delay={i * 120} />,
-              cells: [fmtPence(r.government_p), fmtPence(r.household_p)],
-            })),
           ]}
           foot={
             <span className="hh-scale" data-axis="">
@@ -507,8 +500,26 @@ function Variants() {
       id="hh-ladder"
       icon="layers"
       title={takeupWords()}
-      lead={<Lead>{takeupLead()}</Lead>}
-      unit="Cost, £bn a year; poverty, pp; Gini, points"
+      numbers={
+        <ValueTable
+          caption="Cost, poverty and Gini change for each variant"
+          rowHead="Variant"
+          cols={COLS3}
+          rows={[
+            { id: 'g-main', group: 'Main shock' },
+            ...VARIANTS.filter((v) => !v.group).map(row),
+            {
+              id: 'g-obr',
+              group: (
+                <>
+                  OBR-sized shock, <span data-input="">{fmtInputPct(OBR_RATE)}</span> of employees displaced
+                </>
+              ),
+            },
+            ...VARIANTS.filter((v) => v.group).map(row),
+          ]}
+        />
+      }
       more={[
         { label: 'Measure', text: 'Absolute poverty before housing costs; the Gini on its 0 to 100 scale.' },
         // the count from the variants drawn, not a literal (item 36, E12)
@@ -521,6 +532,7 @@ function Variants() {
       }}
       about={about({
         how: [
+          takeupLead(),
           'Take-up, JSA and wage cuts reuse seeds 0 to 19 of the main case.',
           marginLead(),
           <>
@@ -553,24 +565,6 @@ function Variants() {
           xTitle="Cost to the public finances"
         />
       </div>
-      <ValueTable
-        caption="Cost, poverty and Gini change for each variant"
-        rowHead="Variant"
-        cols={COLS3}
-        rows={[
-          { id: 'g-main', group: 'Main shock' },
-          ...VARIANTS.filter((v) => !v.group).map(row),
-          {
-            id: 'g-obr',
-            group: (
-              <>
-                OBR-sized shock, <span data-input="">{fmtInputPct(OBR_RATE)}</span> of employees displaced
-              </>
-            ),
-          },
-          ...VARIANTS.filter((v) => v.group).map(row),
-        ]}
-      />
     </Card>
   );
 }
@@ -637,8 +631,36 @@ function Rules() {
       id="hh-rules"
       icon="users"
       title={rulesWords(D.rules)}
-      lead={<Lead>{rulesTieFinding(D.rules) ? <TieFinding f={rulesTieFinding(D.rules)} /> : rulesLead().lead}</Lead>}
-      unit="Cost, £bn a year; poverty, pp; Gini, points"
+      numbers={
+        <>
+          <ValueTable
+            caption="Cost, poverty and Gini change under each displacement rule"
+            rowHead="Displacement rule"
+            cols={COLS3}
+            rows={RULES.map((x) => {
+              const r = rule(x.id);
+              // the four stylised rules' cost and poverty, and all three of the
+              // main rule's: their home is the Story
+              const home = (v, gini = false) => (x.own || (gini && !x.main) ? v : <Ax>{v}</Ax>);
+              return {
+                id: x.id,
+                main: x.main,
+                marker: { tone: x.own ? 'off' : 'c', ring: x.main, n: x.n },
+                label: label(x),
+                cells: [home(fmtBn(r.cost_bn)), home(fmtPp(r.poverty_pp)), home(fmtGiniPts(r.gini_pp), true)],
+              };
+            })}
+          />
+          {/* what each rule does, in Household method's words (María re-review M11) */}
+          <ul className="hh-rule-defs" aria-label="What each displacement rule does">
+            {RULES.map((x) => (
+              <li key={x.id}>
+                <b>{label(x)}:</b> {RULE_DEFS[x.id]}.
+              </li>
+            ))}
+          </ul>
+        </>
+      }
       more={[
         { label: 'Measure', text: 'Absolute poverty before housing costs; the Gini on its 0 to 100 scale.' },
         { label: 'Sample', text: `${rule('uniform').draws} draws, the same seeds for every rule.` },
@@ -650,6 +672,7 @@ function Rules() {
         table: { columns: ['rule', 'draws', 'cost_bn', 'cost_sd_bn', 'poverty_bhc_pp', 'gini_points'], rows: D.rules.map((r) => [ruleName(r.id), r.draws, r.cost_bn, r.cost_sd_bn, r.poverty_pp, r.gini_pp]) },
       }}
       about={about({
+        read: [rulesTieFinding(D.rules) ? <TieFinding key="tie" f={rulesTieFinding(D.rules)} /> : rulesLead().lead],
         how: ['Every rule displaces the same expected number of employees.', 'Wage and capital-income changes are the same under every rule.', ...(rulesTieFinding(D.rules) ? [rulesLead().lead] : []), ...rulesLead().more],
         caveats: [
           'The rules are the study’s stylised designs.',
@@ -672,32 +695,6 @@ function Rules() {
           xTitle="Cost to the public finances"
         />
       </div>
-      <ValueTable
-        caption="Cost, poverty and Gini change under each displacement rule"
-        rowHead="Displacement rule"
-        cols={COLS3}
-        rows={RULES.map((x) => {
-          const r = rule(x.id);
-          // the four stylised rules' cost and poverty, and all three of the
-          // main rule's: their home is the Story
-          const home = (v, gini = false) => (x.own || (gini && !x.main) ? v : <Ax>{v}</Ax>);
-          return {
-            id: x.id,
-            main: x.main,
-            marker: { tone: x.own ? 'off' : 'c', ring: x.main, n: x.n },
-            label: label(x),
-            cells: [home(fmtBn(r.cost_bn)), home(fmtPp(r.poverty_pp)), home(fmtGiniPts(r.gini_pp), true)],
-          };
-        })}
-      />
-      {/* what each rule does, in Household method's words (María re-review M11) */}
-      <ul className="hh-rule-defs" aria-label="What each displacement rule does">
-        {RULES.map((x) => (
-          <li key={x.id}>
-            <b>{label(x)}:</b> {RULE_DEFS[x.id]}.
-          </li>
-        ))}
-      </ul>
     </Card>
   );
 }
@@ -712,7 +709,9 @@ function Rules() {
 // entitled units with someone already unemployed. Within 14 words; UC is
 // spelt out on the page above (card 3).
 export function displacedWords(X = D.displaced) {
-  return `Of entitled displaced units, ${fmtShare(X.claim_uc_entitled.value)} would claim UC; of the already unemployed, ${fmtShare(X.existing_unemployed_claim.value)}`;
+  return X.claim_uc_entitled.value < X.existing_unemployed_claim.value
+    ? 'Entitled displaced workers would claim UC less often'
+    : 'Entitled displaced workers would claim UC at least as often';
 }
 function Displaced() {
   const X = D.displaced;
@@ -743,21 +742,32 @@ function Displaced() {
     <Card
       id="hh-displaced"
       icon="usersRound"
-      title={
-        // the two shares are restated from the first bar set (their home)
-        <>
-          Of entitled displaced units, <Ax>{fmtShare(X.claim_uc_entitled.value)}</Ax> would claim UC; of the already unemployed, <Ax>{fmtShare(X.existing_unemployed_claim.value)}</Ax>
-        </>
-      }
-      lead={
-        <Lead>
-          <>
-            Counting units with no entitlement, <Ax>{fmtShare(X.claim_uc.value)}</Ax> of all units with a displaced worker would claim.
-          </>
-        </Lead>
-      }
-      unit={<span data-axis-title="y">Share of benefit units, %; Universal Credit, £ a year</span>}
+      title={displacedWords(X)}
+      numbers={set(
+          'limits',
+          'What limits entitlement, % of units',
+          [
+            [
+              'capital_over_limit',
+              <>
+                Capital above <span data-input="">{fmtGbp(limit)}</span> (no UC)
+              </>,
+            ],
+            ['other_earner', 'Another earner in the benefit unit'],
+            ['homeowner', 'Own their home (no housing element)'],
+          ],
+          100,
+          fmtShare,
+        )}
       more={[
+        {
+          label: 'Measure',
+          text: (
+            <>
+              Among entitled units with a displaced worker, <Ax>{fmtShare(X.claim_uc_entitled.value)}</Ax> would claim Universal Credit (UC), against <Ax>{fmtShare(X.existing_unemployed_claim.value)}</Ax> with someone already unemployed. Counting units with no entitlement, <Ax>{fmtShare(X.claim_uc.value)}</Ax> of all units with a displaced worker would.
+            </>
+          ),
+        },
         {
           label: 'Settings',
           text: (
@@ -791,27 +801,11 @@ function Displaced() {
       <div className={entryClass(e, 'hh-disp')} ref={ref}>
         {set(
           'claim',
-          'Share that would claim UC',
+          'Would claim Universal Credit (UC), % of units',
           [
             ['claim_uc', 'All units with a displaced worker'],
             ['claim_uc_entitled', 'Those entitled to UC once displaced'],
             ['existing_unemployed_claim', 'Entitled units with someone already unemployed', true],
-          ],
-          100,
-          fmtShare,
-        )}
-        {set(
-          'limits',
-          'What limits entitlement',
-          [
-            [
-              'capital_over_limit',
-              <>
-                Capital above <span data-input="">{fmtGbp(limit)}</span> (no UC)
-              </>,
-            ],
-            ['other_earner', 'Another earner in the benefit unit'],
-            ['homeowner', 'Own their home (no housing element)'],
           ],
           100,
           fmtShare,
@@ -863,11 +857,11 @@ function Rankings() {
       id="hh-rankings"
       icon="bars"
       title={rankingsWords(R)}
-      lead={lead ? <Lead>{lead}</Lead> : null}
       unit={<span data-axis-title="y">% change in disposable income, by decile</span>}
       legend={<Legend label="Rankings" items={R.map((r, i) => ({ key: r.id, label: RANK_SHORT[r.id] ?? r.label, kind: i ? 'dot' : 'block', color: RANK_COLOR[i] }))} />}
       more={[
         { label: 'How to read', text: 'The bar is the study’s ranking; the dots are the two other rankings.' },
+        ...(lead ? [{ label: 'The top', text: <Ax>{lead}</Ax> }] : []),
         { label: 'Measure', text: 'Disposable income before housing costs.' },
         { label: 'Settings', text: 'The main case.' },
         { label: 'Sample', text: `${D.deciles.draws} draws.` },
@@ -960,7 +954,7 @@ function Rankings() {
         {/* the shared IconLine takes the concept itself: this file names
             raw lucide icons in its section list, so it names no concept helper */}
         <IconLine concept="caveat" className="hh-note" data-caveat="bottom-decile">
-          Decile 1, grey: its direction depends on how households are ranked, so no conclusion is drawn.
+          Decile 1, grey: its sign changes with the ranking, so no conclusion is drawn.
         </IconLine>
       </div>
     </Card>
@@ -1007,11 +1001,19 @@ function Policy() {
         <Lead>
           {/* María re-review M12 (Fable 5.2 ruling for Vahid): stylised
               illustrations, not recommendations, said on the card */}
-          <span data-claim="policy-stylised">These three responses are stylised illustrations from the household study, not recommendations: they show how cost and poverty change under different designs.</span>
+          <span data-claim="policy-stylised">Stylised illustrations from the household study, not recommendations.</span>
         </Lead>
       }
       // the plane carries the axis titles, as on cards 3 and 4
-      unit="Cost, £bn a year; poverty, pp; Gini, points"
+      numbers={
+        <ValueTable
+          layout="stack"
+          caption="Cost, poverty and Gini change for each policy response"
+          rowHead="Response"
+          cols={COLS3}
+          rows={main.flatMap((r) => [row(r), ...others(r.reform).map((o) => row(o, true))])}
+        />
+      }
       more={[
         { label: 'How to read', text: 'Lower on the chart is a larger fall in poverty; further right is a higher cost.' },
         { label: 'Compared with', text: 'The main case after the shock, not today.' },
@@ -1055,15 +1057,8 @@ function Policy() {
         />
         {/* the costing basis, shown once, under the plane (R7.3) */}
         <IconLine concept="caveat" className="hh-note" data-caveat="costing">
-          Wage insurance is costed gross; the two UC changes are costed net of withdrawal elsewhere, so the costs do not compare like for like.
+          Costs are not like for like: wage insurance is gross, the two UC changes are net of withdrawal elsewhere.
         </IconLine>
-        <ValueTable
-          layout="stack"
-          caption="Cost, poverty and Gini change for each policy response"
-          rowHead="Response"
-          cols={COLS3}
-          rows={main.flatMap((r) => [row(r), ...others(r.reform).map((o) => row(o, true))])}
-        />
       </div>
     </Card>
   );
@@ -1074,7 +1069,7 @@ function Policy() {
 // sources > Detail and sources (item 23), one line here.
 function DetailLink() {
   return (
-    <p className="hh-detail-link">
+    <p className="hh-detail-link mx-src-more">
       <NavLink tab="method" sub="code" anchor="detail-sources">
         Detail and sources: result files, commit, how the page is built
       </NavLink>
@@ -1084,9 +1079,9 @@ function DetailLink() {
 
 // The page's three sections, for the nav under the question: titles only.
 export const SECTIONS = [
-  { id: 'hh-cost', title: 'What moves the cost', icon: iconFor('finances'), sub: 'The cost by line, per pound of lost pay, by variant and by displacement rule' },
-  { id: 'hh-who', title: 'Who loses income', icon: iconFor('workers'), sub: 'The displaced workers’ benefit units, and income by decile' },
-  { id: 'hh-responses', title: 'Policy responses', icon: iconFor('policy'), sub: 'Three stylised additions, each simulated on top of the main case' },
+  { id: 'hh-cost', title: 'What moves the cost', icon: iconFor('finances'), sub: 'Which taxes and benefits change, and what makes the total larger or smaller' },
+  { id: 'hh-who', title: 'Who loses income', icon: iconFor('workers'), sub: 'Who would claim support, and which income groups lose' },
+  { id: 'hh-responses', title: 'Policy responses', icon: iconFor('policy'), sub: 'Three examples, each added to the main case' },
 ];
 
 // The head: the question (with the sources-and-notes icon: the paper, the

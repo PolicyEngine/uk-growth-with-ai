@@ -6,7 +6,7 @@ import { fracWord } from '@/tabs/story/part2/caveats.js';
 
 // The series name (Vahid, 18 Nov): the page <title>, the header and the
 // hero's quiet line above the question.
-export const PAGE_TITLE = 'AI and the UK economy: Beyond the forecast';
+export const PAGE_TITLE = 'AI and the UK economy: who gains and who loses';
 
 // The macro model's one name and its plain-words account (push D, Q1;
 // Vahid: not "OG-UK"). Readers meet "the macro model" (MACRO), or "the

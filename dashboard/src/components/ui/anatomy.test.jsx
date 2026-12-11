@@ -33,12 +33,13 @@ const SLOT = [
   ['card-model-row', 2],
   ['card-finding', 3],
   ['card-unit', 4],
-  ['card-legend', 5],
-  ['chart-plot', 6],
+  ['chart-plot', 5],
+  // a chart's key sits centred under its plot (11 Dec 2026)
+  ['card-legend', 6],
   ['more-info', 8],
   ['story-link', 9],
 ];
-const FIXED = ['How to read', 'How it’s calculated', 'Caveats'];
+const FIXED = ['In short', 'How to read', 'The numbers', 'How it’s calculated', 'Caveats'];
 const slotOf = (el) => SLOT.find(([c]) => el.classList.contains(c))?.[1] ?? null;
 const outsideFold = (card, sel) => [...card.querySelectorAll(sel)].filter((e) => !e.closest('[data-more-info]'));
 const flat = (el) => el.textContent.replace(/\s+/g, ' ').trim();
@@ -89,7 +90,7 @@ const page = (el, query = '') => {
 };
 
 describe('the card shell', () => {
-  it('draws the slots in order, the unit line and legend above the chart', () => {
+  it('draws the slots in order, the unit line above the chart and the legend below it', () => {
     const { container } = page(
       <Card
         id="x"
@@ -152,7 +153,7 @@ describe('the card shell', () => {
     expect(fold.querySelector('.disclosure-toggle').textContent.trim()).toBe('More info');
     expect(fold.querySelector('.disclosure-content').hidden).toBe(true);
     const more = fold.querySelector('[data-more-info]');
-    expect([...more.querySelectorAll('.ex-fin-more-head')].map(flat)).toEqual(FIXED);
+    expect([...more.querySelectorAll('.ex-fin-more-head')].map(flat)).toEqual(['How to read', 'How it’s calculated', 'Caveats']);
     // item 36's rows first under How to read, each head and text with a space
     expect(flat(more.querySelector('[data-group="read"] .ex-fin-more-line'))).toBe('Measure M.');
     for (const t of ['Read.', 'How.', 'Caveat.', 'Note.', 'Essential.']) expect(more.textContent).toContain(t);

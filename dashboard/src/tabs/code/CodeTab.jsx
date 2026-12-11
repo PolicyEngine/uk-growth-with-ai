@@ -1,7 +1,6 @@
 'use client';
 
 import Icon from '@/components/ab/Icon.jsx';
-import IconLine from '@/components/ui/IconLine.jsx';
 import { SET, DATA_FILE } from '@/lib/dataKeys.js';
 import { SURPRISE_YEAR } from '@/tabs/ai/surprise.js';
 import CopyBlock from '@/components/ab/CopyBlock.jsx';
@@ -9,6 +8,7 @@ import Disclosure from '@/components/ab/Disclosure.jsx';
 import { REPO, URLS, issue } from '@/tabs/ai/links.js';
 import { ext } from '../shared/ui.jsx';
 import Card, { InfoCard, SectionHeading } from '@/components/ui/Card.jsx';
+import Points from '@/components/ui/Points.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import { MACRO_ABOUT } from '@/lib/labels.js';
 import CHANGELOG from '@/data/site-changelog.json';
@@ -666,11 +666,16 @@ export default function CodeTab() {
     <div className="page-with-contents mx-tab mx-code">
       <OnThisPage tab="method" sub="code" sections={SECTIONS} label="Code contents" />
       <div className="page-body">
-        <PageIntro icon={iconFor('code')} question="Can I check and reproduce these results?" answer={<IconText icon="check">Yes. The solves, the data files and the scripts that build every page are committed.</IconText>}>
-          <IconLine icon="calendar" className="updated-stamp">
-            Data last updated <time dateTime={LAST_UPDATED}>{longDate(LAST_UPDATED)}</time>
-          </IconLine>
-        </PageIntro>
+        <PageIntro icon={iconFor('code')} question="Can I check and reproduce these results?" answer={
+            <Points
+              boxed
+              items={[
+                ['canSay', 'Yes: the model runs, the data files and the scripts behind every page are public'],
+                ['period', <span key="d" className="updated-stamp">Data last updated <time dateTime={LAST_UPDATED}>{longDate(LAST_UPDATED)}</time></span>],
+              ]}
+            />
+          }
+        />
         <section>
           <SectionHeading id="start" icon={iconFor('code')} title="Start here" />
           <StartCards />

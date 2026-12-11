@@ -1,5 +1,6 @@
 'use client';
 
+import Points from '@/components/ui/Points.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import InfoCard from '@/components/ab/InfoCard.jsx';
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
@@ -118,21 +119,24 @@ export default function HouseholdsMethod() {
           <div className="model-row">
             <ModelLine />
           </div>
-          <p className="hh-answer">
-            <IconText icon="jobLoss">
-              <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer" title={REFS.ahmadi.title}>
-                The study
-              </a>{' '}
-              removes, for one year, the earnings of randomly chosen employees in a calibrated UK sample, weighted by AI exposure.
-            </IconText>
-          </p>
-          {STATUS ? (
-            <p className="notice-chip">
-              <IconText icon={AI_STUDY.provisional ? 'provisional' : 'version'}>{STATUS}</IconText>
-            </p>
-          ) : null}
-          {/* T5 (round 2, moved from the story's part 3 opener): said once, here */}
-          {AI_STUDY.merged && (AI_FULL_RERUN === false || NO_CLEAN_RERUN) ? <p className="hh-answer hm-rerun">Results come from the merged study and were not re-run from scratch.</p> : null}
+          <Points
+            boxed
+            items={[
+              [
+                'jobLoss',
+                <>
+                  <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer" title={REFS.ahmadi.title}>
+                    The study
+                  </a>{' '}
+                  removes one year’s earnings from randomly chosen employees, weighted by AI exposure
+                </>,
+              ],
+              ['households', 'It uses a sample of UK households, weighted to match the country'],
+              STATUS ? [AI_STUDY.provisional ? 'provisional' : 'version', STATUS] : null,
+              // T5 (round 2, moved from the story's part 3 opener): said once, here
+              AI_STUDY.merged && (AI_FULL_RERUN === false || NO_CLEAN_RERUN) ? ['caveat', 'Results come from the merged study and were not re-run from scratch'] : null,
+            ]}
+          />
         </header>
 
         <section>
@@ -390,6 +394,7 @@ export default function HouseholdsMethod() {
         <section>
           <SectionHeading id="hm-sources" icon={iconFor('record')} title="Sources" />
           <RefList ids={HOUSEHOLD_REFS} compact />
+          <div className="mx-src-more">
           <IconLine concept="link" className="mx-sources-line">
             All sources, with where each figure is read:{' '}
             <NavLink tab="method" sub="studies" anchor="sources">
@@ -418,6 +423,7 @@ export default function HouseholdsMethod() {
               </NavLink>
             </li>
           </ul>
+          </div>
           <CiteFoot />
         </section>
       </div>

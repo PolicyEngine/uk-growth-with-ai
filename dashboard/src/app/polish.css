@@ -429,3 +429,287 @@ p.hero-sub {
   .db-arm-short { font-size: 12px; letter-spacing: -0.01em; }
   .db-track-axis .db-tick:nth-child(even) { display: none; }
 }
+
+/* ---- 23. Landing, stacked: the question, the three figures, the chart
+   (Vahid, 11 Dec: "too crowded, make it below each other") ---- */
+.story-hero.hf {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 56px 0 48px;
+}
+.story-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.story-hero-text .hero { display: contents; }
+.story-hero.hf .story-hero-text h2.hero-q { max-width: 22ch; margin: 0; }
+@media (min-width: 901px) {
+  .story-hero.hf .story-hero-text h2.hero-q { max-width: none; font-size: clamp(2.5rem, 4.6vw, 3.75rem); }
+}
+.story-hero-text p.hero-sub { max-width: 60ch; font-size: 1.125rem; text-wrap: balance; }
+.story-hero-text .story-scroll-cue { order: 1; margin-top: 28px; }
+.story-hero-text .hero-howto { order: 2; margin-top: 16px; }
+.hf-unit {
+  margin: 0 0 24px;
+  padding: 20px 28px;
+  background: var(--panel-tint);
+  border-radius: var(--card-radius);
+}
+.hf-kicker {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--panel-rule);
+  font-size: var(--chart-fs-tick);
+}
+.hf-stat-name { display: flex; gap: 8px; align-items: center; font-size: var(--t-body); }
+.hf-stat-name > svg { flex: none; color: var(--c-gain-text); }
+.hf-late { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--panel-rule); font-size: var(--chart-fs-tick); }
+@container (min-width: 540px) {
+  .hf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hf-stat { padding: 0 28px; }
+  .hf-stat + .hf-stat { border-left-color: var(--panel-rule); }
+  .hf-stat-value { margin-block: 6px 4px; }
+  .hf-stat-value .hf-figure-value { font-size: clamp(2rem, 6cqi, 3.25rem); }
+  .hf-stat-line { white-space: normal; font-size: var(--chart-fs-tick); }
+}
+.hf-chart {
+  padding: 24px 28px;
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
+.story-hero.hf .hf-chart svg.hf-svg { max-width: none; max-height: none; margin-inline: 0; }
+.hf-legend { justify-content: center; }
+.hf-read {
+  display: grid;
+  gap: 8px 32px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-border);
+}
+.hf-read p { margin: 0; font-size: var(--chart-fs-tick); line-height: 1.5; color: var(--pe-gray-600); }
+@media (min-width: 901px) { .hf-read { grid-template-columns: auto 1fr; } }
+@media (max-width: 600px) {
+  .story-hero.hf { gap: 28px; padding: 32px 0; }
+  .hf-unit, .hf-chart { padding: 16px; }
+}
+
+/* ---- 24. A chart's key: centred under the plot ---- */
+.card-legend { margin-top: 16px; text-align: center; }
+.card-legend > :is(ul, .ch-legend, .ex-fc-legend) { justify-content: center; margin-inline: auto; }
+.ch-legend { justify-content: center; }
+
+/* ---- 25. The economy: one chart and its picker ---- */
+.ex-wall-anchor { display: block; height: 0; scroll-margin-top: 140px; }
+#economy-chart .card-model-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.ex-pick { flex: 1 1 320px; min-width: 0; }
+.ex-pick-btn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: var(--chart-fs-label);
+  text-align: start;
+  color: var(--pe-gray-900);
+  background: var(--panel-tint);
+  border: 1px solid var(--panel-rule);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ex-pick-btn:hover { border-color: var(--pe-teal-600); }
+.ex-pick-btn > svg:first-child { color: var(--c-gain-text); }
+.ex-pick-now { font-weight: 600; }
+.ex-pick-hint { margin-left: auto; font-size: var(--chart-fs-tick); color: var(--pe-gray-600); }
+.ex-pick-chev { flex: none; transition: transform 160ms var(--ease-out); }
+.ex-pick.is-open { flex-basis: 100%; }
+.ex-pick.is-open .ex-pick-chev { transform: rotate(180deg); }
+.ex-pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-pick-list[hidden] { display: none; }
+.ex-pick-opt {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 48px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--chart-fs-tick);
+  text-align: start;
+  color: var(--pe-gray-800);
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ex-pick-opt > svg:first-child { color: var(--pe-gray-500); }
+.ex-pick-opt:hover { border-color: var(--pe-teal-600); }
+.ex-pick-opt[aria-pressed='true'] { font-weight: 600; background: var(--panel-tint); border-color: var(--pe-teal-600); }
+.ex-pick-btn:focus-visible, .ex-pick-opt:focus-visible { outline: 2px solid var(--pe-teal-600); outline-offset: 2px; }
+.ex-pick-spark { width: 48px; height: 20px; }
+.ex-pick-spark line { stroke: var(--pe-gray-300); }
+.ex-pick-spark polyline { fill: none; stroke: var(--version-tfp); stroke-width: 2; stroke-linejoin: round; }
+@media (max-width: 600px) { .ex-pick-hint { font-size: 12px; } }
+
+/* ---- 26. The answer box: one head, three tiles, one reason ---- */
+.ex-strip { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; }
+.ex-strip > .summary-scope { grid-column: 1; padding: 0; border: 0; }
+.ex-strip > .summary-label { grid-column: 2; }
+.ex-strip > .summary-rows { grid-column: 1 / -1; }
+.ex-strip .ex-chips.is-row { gap: 12px; }
+.ex-strip .ex-chips.is-row > .ex-chip {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: 14px 16px;
+  background: var(--pe-surface);
+  border: 1px solid var(--panel-rule);
+  border-radius: 10px;
+}
+.ex-strip .ex-chip-dir { grid-column: 2; font-size: 1.125rem; }
+.ex-strip .ex-why-line { padding-top: 12px; border-top: 1px solid var(--panel-rule); }
+@media (max-width: 600px) {
+  .ex-strip { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ex-strip > .summary-label { grid-column: 1; }
+  .ex-strip .ex-chips.is-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ex-strip .ex-chips.is-row > .ex-chip { padding: 10px 14px; }
+}
+
+/* ---- 27. More info: a panel of short lines, each with its icon ---- */
+.more-info [data-more-info] {
+  display: grid;
+  gap: 20px 32px;
+  padding: 18px 20px;
+  background: var(--pe-gray-50, #f9fafb);
+  border-radius: 10px;
+}
+.more-info .ex-fin-more-group + .ex-fin-more-group { margin-top: 0; }
+.more-info .ex-fin-more-head { margin: 0 0 10px; font-size: var(--chart-fs-label); font-weight: 600; color: var(--pe-gray-900); }
+.more-info .ex-fin-more-head svg { color: var(--c-gain-text); }
+.more-info .ex-fin-more-line { max-width: 78ch; margin: 0; line-height: 1.5; }
+.more-info .ex-fin-more-line + .ex-fin-more-line { margin-top: 10px; }
+.more-info .ex-fin-more-line svg { color: var(--pe-gray-500); }
+.more-info .has-head b { display: block; }
+@media (min-width: 901px) {
+  .card:not(.info) > .more-info [data-more-info] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .more-info [data-more-info]:has(> .ex-fin-more-group:only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- 28. Icons beside table rows ---- */
+.ex-fc-title { display: flex; gap: 8px; align-items: center; }
+.ex-fc-title svg, .ex-mx-group svg { color: var(--c-gain-text); }
+.ex-fc-rlabel svg, .ex-mx-rowhead svg { margin-right: 4px; vertical-align: -2px; color: var(--pe-gray-500); }
+.ex-mx-group svg { margin-right: 6px; vertical-align: -3px; }
+.ex-fc-group { padding-block: 14px; }
+
+/* ---- 29. Sources and the foot of a Method page, in boxes ---- */
+.ref-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.ref-link {
+  position: relative;
+  height: 100%;
+  padding: 14px 16px 14px 44px;
+  font-size: var(--chart-fs-tick);
+  line-height: 1.5;
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+.ref-link:hover { border-color: var(--pe-teal-600); }
+.ref-icon { position: absolute; top: 16px; left: 16px; color: var(--pe-gray-500); }
+.ref-key, .ref-title, .ref-loc { display: block; }
+.ref-key { font-size: var(--chart-fs-label); }
+.ref-title::before, .ref-loc::before { content: none; }
+.ref-loc { margin-top: 4px; }
+.mx-src-more {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  background: var(--panel-tint);
+  border-radius: 10px;
+}
+.mx-src-more > * { margin: 0; }
+.cite-foot {
+  padding: 16px 20px;
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
+.cite-foot-h { display: flex; gap: 8px; align-items: center; }
+.cite-foot-h svg { color: var(--pe-gray-500); }
+@media (max-width: 400px) { .ref-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- 30. Story steps: each sentence in its own card ---- */
+.scrolly-steps .scrolly-card {
+  padding: 16px 18px;
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+.scrolly-step.is-active .scrolly-card { border-color: var(--panel-rule); box-shadow: 0 2px 10px color-mix(in srgb, var(--pe-gray-900) 7%, transparent); }
+.ex-fc-rlabel { white-space: nowrap; }
+.ex-fc-rlabel svg { display: inline-block; }
+@media (max-width: 600px) { .ex-fc-rlabel { white-space: normal; } }
+
+/* ---- 31. Households: the headline strip with its own foot; one picture a
+   card, the tables inside More info ---- */
+.hh-strip-wrap { overflow: hidden; background: var(--panel-tint); border-radius: var(--card-radius); }
+.hh-strip-cap { margin: 0; padding: 10px 20px; border-top: 1px solid var(--panel-rule); }
+.mi-data { max-width: 760px; }
+.mi-data .hh-tblwrap { margin: 0; }
+@media (min-width: 901px) { .more-info [data-group='data'] { grid-column: 1 / -1; } }
+.mx-src-more.hh-detail-link { margin-top: 24px; }
+.hh-cost-grid { align-items: stretch; }
+
+/* ---- 32. Method overview: icon bullets ---- */
+.mx-ov-dl { display: grid; gap: 0; }
+.mx-ov-dl > div { padding: 12px 0; border-top: 1px solid var(--card-border); }
+.mx-ov-dl > div:first-child { border-top: 0; padding-top: 4px; }
+.mx-ov-dl dt { display: flex; gap: 8px; align-items: center; font-size: var(--chart-fs-label); font-weight: 600; color: var(--pe-gray-900); }
+.mx-ov-dl dt svg, .mx-ov-points svg { flex: none; color: var(--c-gain-text); }
+.mx-ov-dl dd ul { margin: 6px 0 0; padding: 0 0 0 40px; list-style: disc; }
+.mx-ov-dl dd li { font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-700); }
+.mx-ov-dl dd li::marker { color: var(--pe-gray-400); }
+.mx-ov-dl dd li + li { margin-top: 2px; }
+.mx-ov-points { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.mx-ov-points li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--chart-fs-label); line-height: 1.45; }
+.mx-ov-points svg { margin-top: 3px; }
+.mx-ov-note { margin-top: 16px; padding: 12px 16px; background: var(--panel-tint); border-radius: 10px; }
+
+/* ---- 33. Short bullets, each under its own icon ---- */
+.points { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.points > li { margin: 0; padding: 0; font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-800); }
+.points > li svg { color: var(--c-gain-text); }
+.points.is-boxed { gap: 10px 32px; margin: 16px 0 0; padding: 18px 20px; background: var(--panel-tint); border-radius: var(--card-radius); }
+.points.is-boxed > li { font-size: var(--t-body, 1rem); }
+.page-a.is-items:has(> .points) { margin: 0; max-width: none; }
+
+/* ---- 34. Method tables and rows in cards; cards never touch ---- */
+.mx-settings {
+  padding: 8px 20px;
+  background: var(--pe-surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
+.mx-settings > :first-child { border-top: 0; }
+.mx-settings > :last-child { border-bottom: 0; }
+.mx-lit .page-body > .card + .card,
+.mx-lit .page-body > .card + .card-grid,
+.mx-lit .page-body > .card-grid + .card { margin-top: 24px; }
+.mx-lit .page-body > .card + .section-heading { margin-top: 56px; }
+
+/* ---- 35. A chart's key sits straight under it, also in a stretched card ---- */
+.card:has(> .card-legend) > .chart-plot { flex: 0 0 auto; }
+.card:has(> .card-legend) > .more-info { margin-top: auto; }

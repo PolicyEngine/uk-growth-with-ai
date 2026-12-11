@@ -37,3 +37,6 @@ export const VERSION_TEXT_COLOR = VERSION_TEXT_HEX;
 export const VERSION_LIGHT = {};
 export const VERSION_MAIN = 'tfp';
 export const versionName = (arm) => arm?.short || arm?.label || '';
+
+// One icon per version (lib/concepts.js names), beside its name in tables.
+export const VERSION_CONCEPT = { tfp: 'productivity', tz: 'labourShare', ss: 'check' };

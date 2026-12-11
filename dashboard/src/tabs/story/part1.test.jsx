@@ -780,14 +780,19 @@ describe('hero', () => {
       cleanup();
     }
   });
-  it('titles the hero: the series name above, then the question in two sentences', async () => {
+  it('titles the hero: the question, then a short introduction', async () => {
     const S = (await import('@/lib/activeData.js')).default;
     const el = await at('s=uk_central');
-    expect(el.querySelector('.story-hero-text p.hero-series').textContent).toBe('AI and the UK economy: Beyond the forecast');
     const h2 = el.querySelector('h2#story-q');
-    expect(h2.previousElementSibling.classList.contains('hero-series')).toBe(true);
+    // the dashboard's name is in the page header, not repeated here
+    expect(el.querySelector('.hero-series')).toBeNull();
     expect(h2.textContent.trim()).toBe('How could AI affect the UK economy?');
-    expect(h2.parentElement.querySelector('.hero-sub').textContent).toBe(`Four scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects. The change starts in ${S.surprise_year} as a surprise and is in full from ${S.headline_year}. Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.`);
+    expect(h2.parentElement.querySelector('.hero-sub').textContent).toBe(`Four scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects.`);
+    // the rest of the introduction reads under the chart it describes
+    expect([...el.querySelectorAll('.hf-read p')].map((p) => p.textContent.trim())).toEqual([
+      `The change starts in ${S.surprise_year} as a surprise and is in full from ${S.headline_year}.`,
+      'Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.',
+    ]);
     expect(h2.parentElement.querySelector('.hero-howto').textContent).toBe('This icon marks each scene’s key takeaway.');
     expect(h2.textContent).not.toMatch(/arriv/i);
   });
@@ -800,25 +805,32 @@ describe('hero', () => {
     expect(wide.textContent).toContain('0 = forecast path, its own AI included');
     expect(wide.textContent).toContain('Extra AI starts');
     expect(wide.textContent).toContain('Extra AI in full');
-    expect(wide.getAttribute('aria-label')).toContain(`each line starts in ${S.surprise_year}`);
+    expect(wide.getAttribute('aria-label')).toContain(`the extra AI starts in ${S.surprise_year}`);
     const lines = [...wide.querySelectorAll('path.hf-line')];
     // a line for every scenario solved (all four on the full file)
     const solvedIds = S.scenarios.map((s) => s.id).filter((s) => S.results[s].tfp['zk0.1'].status === 'done').sort();
     expect(lines.map((p) => p.dataset.mark).sort()).toEqual(solvedIds);
     if (S.solves_done === S.solves_total) expect(solvedIds).toEqual(['korinek', 'uk_central', 'uk_high', 'uk_low']);
-    // form (b): each line has a point for every year from 2028 on, and its
-    // first x is the 2028 guide's
-    const i0 = S.years.indexOf(S.surprise_year);
+    // every line starts together in 2027 at the earliest: at 0, the year
+    // before the extra AI, in the 2028 set; on the guide in the 2027 set
+    const { FIRST_YEAR } = await import('@/tabs/ai/surprise.js');
+    const start0 = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
+    const i0 = S.years.indexOf(start0);
+    const x0 = Number(wide.querySelector('.hf-dot-start').getAttribute('cx'));
     const guide = Number(wide.querySelector('.hf-ann line').getAttribute('x1'));
+    if (start0 === S.surprise_year) expect(x0).toBeCloseTo(guide, 0);
+    else {
+      expect(x0).toBeLessThan(guide);
+      for (const s of solvedIds) expect(S.results[s].tfp['zk0.1'].gaps.Y[i0]).toBe(0);
+    }
     for (const p of lines) {
       const d = p.getAttribute('d');
       expect(d.match(/[ML]/g).length).toBe(S.years.length - i0);
-      expect(Number(/^M(-?[\d.]+),/.exec(d)[1])).toBeCloseTo(guide, 0);
+      expect(Number(/^M(-?[\d.]+),/.exec(d)[1])).toBeCloseTo(x0, 0);
     }
-    // the chosen line starts with a hollow dot on the guide
+    // the chosen line starts with a hollow dot
     const start = wide.querySelector('.hf-dot-start');
     expect(start.dataset.mark).toBe('uk_central');
-    expect(Number(start.getAttribute('cx'))).toBeCloseTo(guide, 0);
     const i = S.years.indexOf(S.headline_year);
     for (const s of solvedIds) {
       expect(wide.textContent).toContain(sign(S.results[s].tfp['zk0.1'].gaps.Y[i]));

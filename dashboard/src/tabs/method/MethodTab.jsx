@@ -6,6 +6,7 @@ import Icon from '@/components/ab/Icon.jsx';
 import InfoCard from '@/components/ab/InfoCard.jsx';
 import FoldGrid from './FoldGrid.jsx';
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
+import Points from '@/components/ui/Points.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import OnThisPage from '@/components/ui/OnThisPage.jsx';
 import { Items } from '@/components/story/Items.jsx';
@@ -592,7 +593,18 @@ export default function MethodTab() {
       <div className="page-body">
         <PageIntro
           question="How does the macro model turn an AI scenario into these results?"
-          answer={<IconText icon="model">The macro model (<span data-package="">OG-UK</span>) is {MACRO_ABOUT}. {MACRO_FOLLOWS}. Every market clears. Each result is a gap against the OBR’s central forecast path: the model’s own path on the OBR’s March 2026 productivity growth and debt target, restarted in {SURPRISE_YEAR} without the extra AI. Not a forecast.</IconText>}
+          answer={
+            <Points
+              boxed
+              items={[
+                ['model', <>The macro model (<span data-package="">OG-UK</span>) is {MACRO_ABOUT}</>],
+                ['households', <>{MACRO_FOLLOWS}</>],
+                ['breakEven', 'Prices and pay adjust until every market clears'],
+                ['compare', <>Each result is a gap against the OBR’s central forecast path: the model’s own path on the OBR’s March 2026 productivity growth and debt target, restarted in {SURPRISE_YEAR} without the extra AI</>],
+                ['limit', 'A scenario, not a forecast'],
+              ]}
+            />
+          }
         />
         <section>
           <SectionHeading id="m-model" icon={iconFor('model')} title="How it works">
@@ -732,6 +744,7 @@ export default function MethodTab() {
         <section>
           <SectionHeading id="m-sources" icon={iconFor('record')} title="Sources" />
           <RefList ids={MACRO_REFS} compact />
+          <div className="mx-src-more">
           <IconLine concept="link" className="mx-sources-line">
             All sources, with where each figure is read:{' '}
             <NavLink tab="method" sub="studies" anchor="sources">
@@ -739,7 +752,6 @@ export default function MethodTab() {
             </NavLink>
           </IconLine>
           <UsedBy id="m-limits" />
-          <CiteFoot />
           <p className="mx-moved" id="m-history" tabIndex={-1}>
             <IconText icon="revision">
               Revision history: one list with the changelog, on{' '}
@@ -749,6 +761,8 @@ export default function MethodTab() {
               .
             </IconText>
           </p>
+          </div>
+          <CiteFoot />
         </section>
       </div>
     </div>

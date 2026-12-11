@@ -61,7 +61,9 @@ describe('households wording follows the data', () => {
     const neg = all.filter((d) => at(d).every((v) => v < 0));
     const w = rankingsWords(D.rankings);
     if (!flips.length && !neg.length) expect(w).toMatch(/Every decile/);
-    for (const d of flips) expect(w).toMatch(new RegExp(`decile ${d} changes sign|deciles .*\\b${d}\\b.* change sign`));
+    // a decile that changes sign is never named among the losers
+    const named = [...w.matchAll(/(\d+) to (\d+)/g)].flatMap(([, a, b]) => all.filter((d) => d >= a && d <= b));
+    for (const d of flips) expect(named).not.toContain(d);
     if (neg.length) expect(w).toMatch(/^Deciles? .* lose|^Decile \d+ loses/);
     // a decile positive under all three: "moves by less than 0.2%" when small in every ranking, never "gains"
     const pos = all.filter((d) => at(d).every((v) => v > 0));
@@ -77,22 +79,23 @@ describe('households wording follows the data', () => {
     const t = L('takeup');
     const j = L('takeup_jsa');
     const ok = c.cost_bn < t.cost_bn && t.cost_bn < j.cost_bn && c.poverty_pp > t.poverty_pp && t.poverty_pp > j.poverty_pp;
-    expect(takeupWords().includes('cost more and raise poverty less than the main case')).toBe(ok);
+    expect(takeupWords().includes('costs more and raises poverty less')).toBe(ok);
     // push D, Q8.4: the lead supports the title, on the same draws; no wage-cut comparison
     expect(takeupLead().includes('raises the cost and lowers the poverty rise')).toBe(ok);
     expect(takeupLead()).toContain(`same ${c.draws} draws`);
     expect(takeupLead()).not.toMatch(/[Ww]age cut/);
     const p = (id) => D.per_pound.find((r) => r.id === id).government_p;
-    expect(perPoundWords().includes('wage cuts cost the public finances more')).toBe(p('wage_cuts') > D.per_pound_20.job_loss.government_p);
+    expect(perPoundWords().includes('wage cuts costs more')).toBe(p('wage_cuts') > D.per_pound_20.job_loss.government_p);
     const main = D.policy.rows.filter((r) => r.family === 'exposure');
     expect(policyWords(main).startsWith('Each response lowers')).toBe(main.every((r) => r.poverty_pp < 0 && r.gini_pp < 0));
   });
   // Fable round 7, S6: the title leads with the entitled units' take-up
   // against the already unemployed, from the data, within 14 words
-  it('displaced: the title gives the entitled share and the already unemployed share', () => {
+  it('displaced: the title compares entitled units with the already unemployed, as the data do', () => {
     const X = D.displaced;
     const t = displacedWords();
-    expect(t).toBe(`Of entitled displaced units, ${Math.round(X.claim_uc_entitled.value)}% would claim UC; of the already unemployed, ${Math.round(X.existing_unemployed_claim.value)}%`);
+    expect(t.includes('less often')).toBe(X.claim_uc_entitled.value < X.existing_unemployed_claim.value);
+    expect(t).toMatch(/^Entitled displaced workers would claim UC/);
     expect(t.split(/\s+/).length).toBeLessThanOrEqual(14);
     expect(t).not.toContain(`${Math.round(X.claim_uc.value)}%`);
   });
