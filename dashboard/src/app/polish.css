@@ -216,11 +216,11 @@
   .q-stage-art {
     position: absolute;
     top: 50%;
-    right: calc((100% - 100vw) / 2 - 56px);
+    right: calc((100% - 100vw) / 2 + 40px);
     z-index: -1;
     display: block;
     color: #fff;
-    opacity: 0.08;
+    opacity: 0.1;
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -334,11 +334,15 @@ p.hero-sub {
 }
 .p3-guess-bar > span { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
 .p3-guess-public { flex: 0 0 var(--g); color: #fff; background: #1e3a5f; }
-.p3-guess-home { flex: 1 1 0; justify-content: flex-end; color: var(--pe-gray-900); background: #e9b872; }
+.p3-guess-home { flex: 1 1 0; justify-content: flex-end; color: var(--pe-gray-900); background: color-mix(in srgb, #1e3a5f 24%, var(--pe-surface)); }
 .p3-guess-bar b { padding: 0 14px; }
 .p3-guess-ends { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-label); color: var(--pe-gray-600); }
 .p3-guess-ends span:last-child { text-align: right; }
-.p3-guess-range { width: 100%; height: 32px; margin: 0; accent-color: var(--primary, #2c7a7b); cursor: pointer; }
+.p3-guess-range { appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+.p3-guess-range::-webkit-slider-runnable-track { height: 6px; background: var(--pe-gray-500); border-radius: 3px; }
+.p3-guess-range::-moz-range-track { height: 6px; background: var(--pe-gray-500); border-radius: 3px; }
+.p3-guess-range::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; background: var(--primary, #2c7a7b); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
+.p3-guess-range::-moz-range-thumb { width: 20px; height: 20px; background: var(--primary, #2c7a7b); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
 .p3-guess-range:focus-visible { outline: 2px solid var(--primary, #2c7a7b); outline-offset: 2px; border-radius: 6px; }
 .p3-guess-foot { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; min-height: 48px; }
 .p3-guess-btn {
@@ -417,3 +421,10 @@ p.hero-sub {
   .ex-hm-corner { vertical-align: bottom; }
 }
 .hh-tbl thead .hh-tbl-num { vertical-align: bottom; }
+
+/* ---- 22. Phones: the dot plot's version names clear their numbers, and
+   the scale prints every other step ---- */
+@media (max-width: 480px) {
+  .db-arm-short { font-size: 12px; letter-spacing: -0.01em; }
+  .db-track-axis .db-tick:nth-child(even) { display: none; }
+}

@@ -71,7 +71,7 @@ export default function GuessPound() {
           {locked ? 'Guess locked in' : 'Lock in my guess'}
         </button>
         <p className="p3-guess-reply" role="status" data-axis="">
-          {locked ? <>You said <span data-input="">{p}p</span>. {REPLY[side]}</> : null}
+          {locked ? <>You said <span data-input="">{p}p</span>. {REPLY[side]}</> : moved ? null : 'Drag the dot to split the pound.'}
         </p>
       </div>
     </section>
