@@ -161,7 +161,7 @@ export default function HouseholdsMethod() {
           </SectionHeading>
           <div className="mx-settings">
             <SettingHeads />
-            <SettingRow id="hm-data" setting="Data and model" uses={`Microcosm UK 2024–25; policyengine-uk ${M.policyengine_uk}; ${MODEL_YEAR}`}>
+            <SettingRow id="hm-data" icon="data" setting="Data and model" uses={`Microcosm UK 2024–25; policyengine-uk ${M.policyengine_uk}; ${MODEL_YEAR}`}>
               <p className="mx-setting-lead">
                 <IconText icon="timing">One year, {MODEL_YEAR}.</IconText>
               </p>
@@ -202,7 +202,7 @@ export default function HouseholdsMethod() {
               </div>
               <UsedBy id="hm-data" />
             </SettingRow>
-            <SettingRow id="hm-exposure" setting="AI exposure" uses="C-AIOE, averaged over nine occupation groups">
+            <SettingRow id="hm-exposure" icon="ai" setting="AI exposure" uses="C-AIOE, averaged over nine occupation groups">
               <p className="mx-setting-lead">
                 <IconText icon="measure">The complementarity-adjusted AI occupational exposure index (C-AIOE).</IconText>
               </p>
@@ -220,7 +220,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-exposure" />
             </SettingRow>
-            <SettingRow id="hm-shock" setting="The shock" uses={<><In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced; wages of the rest +<In>{fmtInputPct(M.survivor_wage_pct)}</In>; capital income +<In>{fmtPct1(M.capital_uplift_pct)}</In></>} also={<>A grid from <In>{GRID_PCT[0]}</In> to <In>{GRID_PCT[1]}%</In> displaced</>}>
+            <SettingRow id="hm-shock" icon="shock" setting="The shock" uses={<><In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced; wages of the rest +<In>{fmtInputPct(M.survivor_wage_pct)}</In>; capital income +<In>{fmtPct1(M.capital_uplift_pct)}</In></>} also={<>A grid from <In>{GRID_PCT[0]}</In> to <In>{GRID_PCT[1]}%</In> displaced</>}>
               <p className="mx-setting-lead">
                 <IconText icon="caveat">A scenario input from {l('doorley')}, applied in one year; not estimated from data.</IconText>
               </p>
@@ -266,7 +266,7 @@ export default function HouseholdsMethod() {
               </div>
               <UsedBy id="hm-shock" />
             </SettingRow>
-            <SettingRow id="hm-rules" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Four other rules; wage cuts in place of job loss">
+            <SettingRow id="hm-rules" icon="jobLoss" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Four other rules; wage cuts in place of job loss">
               <p className="mx-setting-lead">
                 <IconText icon="draws">Five rules share out the same expected number of job losses.</IconText>
               </p>
@@ -294,7 +294,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-rules" />
             </SettingRow>
-            <SettingRow id="hm-takeup" setting="Benefits and take-up" uses="Take-up as in the data; no new-style JSA for the newly displaced" also={<>Full take-up of Universal Credit; JSA for <In>{JSA_WEEKS}</In> weeks</>}>
+            <SettingRow id="hm-takeup" icon="takeUp" setting="Benefits and take-up" uses="Take-up as in the data; no new-style JSA for the newly displaced" also={<>Full take-up of Universal Credit; JSA for <In>{JSA_WEEKS}</In> weeks</>}>
               <p className="mx-setting-lead">
                 <IconText icon="takeUp">What a displaced worker can claim, and whether they do.</IconText>
               </p>
@@ -328,7 +328,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-takeup" />
             </SettingRow>
-            <SettingRow id="hm-draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, main case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
+            <SettingRow id="hm-draws" icon="draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, main case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
               <p className="mx-setting-lead">
                 <IconText icon="draws">Who is displaced is random: each result is a mean over draws, whose counts the study chose ({l('methods')}).</IconText>
               </p>

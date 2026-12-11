@@ -102,8 +102,6 @@ function ClosureCards() {
             ]}
           />
         }
-        moreTitle="Why it is central"
-        morePreview="UK income paid abroad, GNI/GDP"
       >
         <p className="mx-big">
           <Icon name={iconFor('foreign')} size={18} className="mx-dt-icon" />
@@ -131,8 +129,6 @@ function ClosureCards() {
             ]}
           />
         }
-        moreTitle="What it bounds"
-        morePreview="Household-financed capital"
       >
         <p className="mx-big">
           <Icon name={iconFor('closed')} size={18} className="mx-dt-icon" />
@@ -396,8 +392,6 @@ function ShockCards() {
             ]}
           />
         }
-        moreTitle="How it maps"
-        morePreview="Labour share = 1 − γ"
       >
         <Items
           items={[
@@ -419,8 +413,6 @@ function ShockCards() {
             ]}
           />
         }
-        moreTitle="Why Z is not a percentage"
-        morePreview="Z is also a units constant"
       >
         <Items items={[{ icon: 'productivity', text: 'Z moves so output at fixed inputs changes by the scenario’s gain.' }]} />
       </InfoCard>
@@ -453,8 +445,6 @@ function ShockCards() {
             ]}
           />
         }
-        moreTitle="The forecast path"
-        morePreview="Forecast path, the restart"
       >
         <Items
           items={[
@@ -493,8 +483,6 @@ function LabourTax({ nic }) {
           ]}
         />
       }
-      moreTitle="Employee and employer NICs"
-      morePreview="Fitted function, flat payroll tax"
     >
       <Items
         items={[
@@ -534,8 +522,6 @@ function SolvingCards() {
             ]}
           />
         }
-        moreTitle="Time path iteration"
-        morePreview="Nested fixed points"
       >
         <Items items={[{ icon: 'breakEven', text: 'Each run finds the long run, then the yearly path to it.' }]} />
       </InfoCard>
@@ -559,8 +545,6 @@ function SolvingCards() {
             ]}
           />
         }
-        moreTitle="The two gates"
-        morePreview="Continuation gate, sanity check"
       >
         <Items
           items={[
@@ -633,20 +617,20 @@ export default function MethodTab() {
           </SectionHeading>
           <div className="mx-settings">
             <SettingHeads />
-            <SettingRow id="m-shock" setting={METHOD.shock.label} uses="Capital share γ up; productivity Z up">
+            <SettingRow id="m-shock" icon="shock" setting={METHOD.shock.label} uses="Capital share γ up; productivity Z up">
               <SubHead id="m-shock-head" title="The shock" />
               <ShockCards />
               <UsedBy id="m-shock" />
             </SettingRow>
-            <SettingRow id="m-scenarios" setting="Scenarios" uses={`${name('uk_central')}: ${pp('uk_central')} labour share, ${pc('uk_central')} output at fixed inputs`} also={SCEN_OTHERS.map(name).join(', ')}>
+            <SettingRow id="m-scenarios" icon="scenario" setting="Scenarios" uses={`${name('uk_central')}: ${pp('uk_central')} labour share, ${pc('uk_central')} output at fixed inputs`} also={SCEN_OTHERS.map(name).join(', ')}>
               <ScenariosPart />
               <UsedBy id="m-scenarios" />
             </SettingRow>
-            <SettingRow id="m-timing" setting="When it happens" uses={`A surprise in ${SURPRISE_YEAR}; full weight by ${HEADLINE_YEAR}`}>
+            <SettingRow id="m-timing" icon="timing" setting="When it happens" uses={`A surprise in ${SURPRISE_YEAR}; full weight by ${HEADLINE_YEAR}`}>
               <TimingPart />
             </SettingRow>
             <SettingRow
-              id="m-closures"
+              id="m-closures" icon="foreign"
               setting={METHOD.closures.label}
               uses={`Some foreign capital, ζK = ${ZETA[CENTRAL]}; national income (NNI) leads`}
               also={`No foreign capital, ζK = ${ZETA[BOUND]}${ZK_HALF != null ? `; ζK = ${ZK_HALF}` : ''}`}
@@ -680,7 +664,7 @@ export default function MethodTab() {
               </div>
               <UsedBy id="m-closures" />
             </SettingRow>
-            <SettingRow id="m-rules" setting={METHOD.rules.label} uses={`${RULE_NAMES[0].label}; debt rule from ${LATE_YEAR}`} also={`${RULE_NAMES[1].label}; ${RULE_NAMES[2].label}`}>
+            <SettingRow id="m-rules" icon="rule" setting={METHOD.rules.label} uses={`${RULE_NAMES[0].label}; debt rule from ${LATE_YEAR}`} also={`${RULE_NAMES[1].label}; ${RULE_NAMES[2].label}`}>
               <p className="mx-setting-lead">
                 <IconText icon="rule">How the budget adjusts, and how debt responds to the interest rate.</IconText>
               </p>
@@ -693,7 +677,7 @@ export default function MethodTab() {
               </div>
               <UsedBy id="m-rules" />
             </SettingRow>
-            <SettingRow id="m-generations" setting={METHOD.welfare.label} uses={GENERATIONS}>
+            <SettingRow id="m-generations" icon="generations" setting={METHOD.welfare.label} uses={GENERATIONS}>
               <div className="info-card mx-card mx-figure">
                 <h3 className="info-card-title">
                   <Icon name={iconFor('generations')} size={18} />
@@ -703,10 +687,10 @@ export default function MethodTab() {
                 <Cohorts />
               </div>
             </SettingRow>
-            <SettingRow id="m-tax" setting="How labour is taxed" uses="Fitted to PolicyEngine UK; employer NICs a flat payroll tax">
+            <SettingRow id="m-tax" icon="tax" setting="How labour is taxed" uses="Fitted to PolicyEngine UK; employer NICs a flat payroll tax">
               <LabourTax nic={nic} />
             </SettingRow>
-            <SettingRow id="m-path" setting="Solving and checks" uses="Steady state, then the yearly path; two gates on every run">
+            <SettingRow id="m-path" icon="check" setting="Solving and checks" uses="Steady state, then the yearly path; two gates on every run">
               <p className="mx-setting-lead">
                 <IconText icon="check">
                   How each run is solved and checked. When the extra AI starts and how it ramps up is on{' '}

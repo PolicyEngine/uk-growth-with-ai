@@ -7,6 +7,7 @@ import { TipTarget } from '@/components/ab/Tip.jsx';
 import LineChart from '@/components/LineChart.jsx';
 import Card, { SectionHeading, StatTile } from '@/components/ui/Card.jsx';
 import Finding, { noStop } from '@/components/ui/Finding.jsx';
+import Points from '@/components/ui/Points.jsx';
 import Disclosure from '@/components/ab/Disclosure.jsx';
 import Callout from '@/components/story/Callout.jsx';
 import { profileOf, windowIncomeOf, windowIncomeAge, wealthRatioAt } from '@/lib/dataKeys.js';
@@ -1152,22 +1153,16 @@ export default function WhoGainsTab() {
           </abbr>
         </Lead>
       </SectionHeading>
-      <ul className="ex-mchips ex-who-chips">
-        <li className="ex-mchip" title="Cohort paths are solved for UK central only, so the scenario in the settings pill is fixed on this page">
-          UK central only
-        </li>
-        <li className="ex-mchip">
-          Extra AI starts in {ext(SRC.surpriseYear.url, `${D.shock_year} (an assumed date)`)}, as a surprise
-        </li>
-        <li className="ex-mchip" title="The paper also reports Korinek et al., substantial (US), under debt-neutral transfers; its cohort paths are not in this site’s data yet">
-          Korinek, substantial (US): in the {ext(PAPER_DRAFT, 'paper draft')}, not yet here
-        </li>
-        {both ? (
-          <li className="ex-mchip" title="The reasons below are for the case with some foreign capital">
-            With Both, the figures and the chart show each foreign-capital case
-          </li>
-        ) : null}
-      </ul>
+      <Points
+        boxed
+        className="ex-who-scope"
+        items={[
+          ['scenario', 'UK central only: the birth-year results are solved for this scenario alone'],
+          ['timing', <>Extra AI starts in {ext(SRC.surpriseYear.url, `${D.shock_year} (an assumed date)`)}, as a surprise</>],
+          ['foreign', <>Korinek, substantial (US): in the {ext(PAPER_DRAFT, 'paper draft')}, not yet here</>],
+          both ? ['compare', 'Both is picked: the figures and the chart show each foreign-capital case; the reasons below are for some foreign capital'] : null,
+        ].filter(Boolean)}
+      />
       {/* arm and fiscal rule: the settings pill under the page title (one store) */}
       {/* one stack, one gap between every card (task 19) */}
       <div className="ex-stack">

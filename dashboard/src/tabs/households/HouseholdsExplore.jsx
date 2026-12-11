@@ -345,6 +345,7 @@ function PerPound() {
           items={[
             { key: 'hh', label: 'Tax, employee NI and benefits', kind: 'block', color: 'var(--rank-3)' },
             { key: 'gov', label: 'Employer NI and other items', kind: 'block', color: 'var(--rank-1)' },
+            { key: 'ref', label: 'Not split', kind: 'block', color: 'var(--pe-gray-400)' },
           ]}
         />
       }

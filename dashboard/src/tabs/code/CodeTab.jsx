@@ -44,7 +44,6 @@ const SECTIONS = [
   { id: 'changelog', title: 'Changelog and revisions', icon: iconFor('revision') },
   { id: 'cite', title: 'Cite this work', icon: iconFor('source') },
 ];
-const firstCommand = (code) => code.split('\n').find((l) => l.trim() && !l.trim().startsWith('#')).replace(/\s+#.*$/, '').replace(/\s*\\$/, '');
 // dashboard files at the dashboard branch; the run's files at the set's ref
 const refFor = (p) => (p.startsWith('dashboard/') ? DASH_REF : REF);
 const blob = (p) => `${REPO}/blob/${refFor(p)}/${p}`;
@@ -119,6 +118,7 @@ function StartLink({ anchor, children }) {
 function BeforeYouStart() {
   return (
     <InfoCard
+      icon={iconFor('prerequisite')}
       title="Before you start"
       className="mx-before"
       foot={
@@ -217,7 +217,6 @@ function PipelineSteps() {
           </span>
           <InfoCard
             title={s.title}
-            morePreview={`Commands · ${firstCommand(s.code)}`}
             more={
               <>
                 <Items items={s.more.map((m) => ({ key: m, icon: 'caveat', text: m }))} />
@@ -287,14 +286,12 @@ function UseOguk() {
         { icon: 'version', text: 'It needs Python 3.11 or later.' },
       ],
       code: OG_INSTALL,
-      preview: 'git clone, uv sync, token',
     },
     {
       icon: 'scenario',
       title: 'Define a reform',
       line: [{ icon: 'rule', text: 'A PolicyEngine policy: a parameter, a value and a start date.' }],
       code: REFORM_PY,
-      preview: 'reform.py',
       lang: 'py',
     },
     {
@@ -305,7 +302,6 @@ function UseOguk() {
         { icon: 'compare', text: 'Then compare the long run.' },
       ],
       code: SS_PY,
-      preview: 'steady_state.py, a few minutes',
       lang: 'py',
     },
     {
@@ -316,7 +312,6 @@ function UseOguk() {
         { icon: 'generations', text: 'Dask spreads the cohorts across cores.' },
       ],
       code: TPI_PY,
-      preview: 'transition.py',
       lang: 'py',
     },
     {
@@ -324,7 +319,6 @@ function UseOguk() {
       title: 'More sectors',
       line: [{ icon: 'code', text: 'Pass multi_sector=True for the eight-sector build.' }],
       code: MULTI_PY,
-      preview: 'multi_sector.py',
       lang: 'py',
     },
   ];
@@ -336,7 +330,6 @@ function UseOguk() {
             key={c.title}
             title={c.title}
             more={<CopyBlock code={c.code} lang={c.lang || 'bash'} />}
-            morePreview={`Code · ${c.preview}`}
           >
             <Items items={c.line} />
           </InfoCard>
@@ -418,7 +411,7 @@ function Vintages() {
       {/* one column: the versions table needs the width, and the two cards
           differ in height by hundreds of pixels */}
       <div className="cards-grid mx-stack-grid">
-      <InfoCard title="Model versions" id="model-versions">
+      <InfoCard icon={iconFor('version')} title="Model versions" id="model-versions">
         <div className="table-wrap">
           <table className="data-table ledger-table" data-reference="">
             <caption className="visually-hidden">Software versions, by model</caption>

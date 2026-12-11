@@ -683,16 +683,12 @@ p.hero-sub {
 .mx-ov-dl dd li { font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-700); }
 .mx-ov-dl dd li::marker { color: var(--pe-gray-400); }
 .mx-ov-dl dd li + li { margin-top: 2px; }
-.mx-ov-points { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
-.mx-ov-points li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--chart-fs-label); line-height: 1.45; }
-.mx-ov-points svg { margin-top: 3px; }
-.mx-ov-note { margin-top: 16px; padding: 12px 16px; background: var(--panel-tint); border-radius: 10px; }
 
 /* ---- 33. Short bullets, each under its own icon ---- */
-.points { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.points.points, .app .card .points, .app .info-card .points { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
 .points > li { margin: 0; padding: 0; font-size: var(--chart-fs-label); line-height: 1.5; color: var(--pe-gray-800); }
 .points > li svg { color: var(--c-gain-text); }
-.points.is-boxed { gap: 10px 32px; margin: 16px 0 0; padding: 18px 20px; background: var(--panel-tint); border-radius: var(--card-radius); }
+.points.points.is-boxed { gap: 10px 32px; margin: 16px 0 0; padding: 18px 20px; background: var(--panel-tint); border-radius: var(--card-radius); }
 .points.is-boxed > li { font-size: var(--t-body, 1rem); }
 .page-a.is-items:has(> .points) { margin: 0; max-width: none; }
 
@@ -713,3 +709,18 @@ p.hero-sub {
 /* ---- 35. A chart's key sits straight under it, also in a stretched card ---- */
 .card:has(> .card-legend) > .chart-plot { flex: 0 0 auto; }
 .card:has(> .card-legend) > .more-info { margin-top: auto; }
+
+/* ---- 36. Phones: the dashboard's name in full; an answer's name and
+   direction on one row ---- */
+@media (max-width: 600px) {
+  .ex-strip .ex-chips.is-row > .ex-chip { grid-template-columns: 20px minmax(0, auto) minmax(0, 1fr); align-items: center; }
+  .ex-strip .ex-chips.is-row .ex-chip-dir { grid-column: 3; font-size: 1rem; text-align: end; }
+}
+@media (max-width: 600px) { .band h1 { font-size: clamp(0.75rem, 3.55vw, 1.0625rem); letter-spacing: -0.015em; } }
+
+/* ---- 37. Method: an icon on every settings row; version cards of one
+   height, the output line at their foot ---- */
+.mx-setting-name.has-icon { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; }
+.mx-setting-name.has-icon > :first-child { height: 1lh; display: inline-flex; align-items: center; color: var(--c-gain-text); }
+.mx-setting-heads > :first-child { padding-left: 26px; }
+.ex-who-scope.points.points.is-boxed { margin: 0 0 24px; }

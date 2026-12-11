@@ -601,7 +601,7 @@ describe('Explore > Households, the words the data support', () => {
     // the remainder is drawn and named in the legend, never printed
     const pp = ex.querySelector('#hh-per-pound');
     expect([...pp.querySelectorAll('[data-more-info] thead th.hh-tbl-num')].map(flat)).toEqual(['Total', 'Tax, employee NI and benefits']);
-    expect([...pp.querySelectorAll('.card-legend li')].map(flat)).toEqual(['Tax, employee NI and benefits', 'Employer NI and other items']);
+    expect([...pp.querySelectorAll('.card-legend li')].map(flat)).toEqual(['Tax, employee NI and benefits', 'Employer NI and other items', 'Not split']);
     expect(flat(pp.querySelector('tr[data-row="ppt-job"]'))).toContain('not split');
     const w = D.per_pound.find((r) => r.id === 'wage_cuts');
     expect(pp.textContent).not.toContain(`${Math.round(w.government_p - w.household_p)}p`);

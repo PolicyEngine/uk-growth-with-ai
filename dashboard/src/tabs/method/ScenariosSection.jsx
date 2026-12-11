@@ -76,7 +76,6 @@ const ARM_TEXT = {
     ],
     fixedText: 'Rises by the scenario’s gain',
     glyph: <path d="M4 14 L12 6 L20 14" />,
-    preview: 'Anchored at the starting year',
     more: (
       <Items
         items={[
@@ -96,7 +95,6 @@ const ARM_TEXT = {
     ],
     fixedText: 'Unchanged',
     glyph: <path d="M4 10 H20" />,
-    preview: 'Why it is shown',
     more: (
       <Items
         items={[
@@ -114,7 +112,6 @@ const ARM_TEXT = {
     fixedText: stressFixedText(),
     // the chevron follows some foreign capital's sign, as the words do
     glyph: (fx(CENTRAL) ?? 0) < 0 ? <path d="M4 6 L12 14 L20 6" /> : <path d="M4 14 L12 6 L20 14" />,
-    preview: 'The R4 secant, the OBR comparison',
     more: (
       <Items
         items={[
@@ -131,7 +128,7 @@ const ARM_TEXT = {
 
 function ArmCards() {
   return (
-    <FoldGrid className="card-grid mx-arms is-top">
+    <FoldGrid className="card-grid mx-arms">
       {ARMS.map((a) => {
         const t = ARM_TEXT[a.id];
         if (!t) return null;
@@ -143,8 +140,6 @@ function ArmCards() {
             title={a.label}
             className={`mx-card mx-arm mx-arm-${a.id}`}
             more={t.more}
-            moreTitle="How Z is set"
-            morePreview={t.preview}
           >
             <p className="mx-kicker">
               <IconText icon={a.id === 'ss' ? 'limit' : 'caveat'}>{t.role}</IconText>
@@ -276,8 +271,6 @@ export function TimingPart() {
               ]}
             />
           }
-          moreTitle="How the restart works"
-          morePreview="Shifted inputs, inherited wealth"
         >
           <Items
             items={[
@@ -300,8 +293,6 @@ export function TimingPart() {
               ]}
             />
           }
-          moreTitle="What the first year contains"
-          morePreview="News plus the first ramp step"
         >
           <Items
             items={[
@@ -323,8 +314,6 @@ export function TimingPart() {
               ]}
             />
           }
-          moreTitle="Why there is a spike"
-          morePreview="No adjustment costs in OG-Core 0.17"
         >
           {/* a full sentence over 12 words: a paragraph, not a list item */}
           <p className="mx-card-para">{investJump()}</p>
