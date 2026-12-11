@@ -123,7 +123,7 @@ export function payWhy(sid, cl = CENTRAL, rule = 'common') {
   return [
     `Why below: this scenario moves ${fall.toFixed(1)} points of income from labour to capital, which alone lowers the pay rate about ${(-step1).toFixed(1)}%.`,
     won ? `Higher productivity and more capital per hour win back ${won} of that by ${HEADLINE_YEAR}.` : null,
-    `Capital stops short of what would hold the return: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
+    `Capital rises, but not enough to hold its return: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
   ]
     .filter(Boolean)
     .join(' ');

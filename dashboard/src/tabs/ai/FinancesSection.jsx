@@ -95,7 +95,7 @@ export function debtReviewItems(sid, closure, rule) {
     // review round 3, R3-19: repricing is not a rule
     split ? { key: 'sign', icon: 'rule', text: `Its ${LATE_YEAR} sign, by budget assumption and repricing speed:` } : null,
     split ? { key: 'sides', icon: 'compare', text: sides.map((x) => `${RULE_WORD[x.key]}: ${x.side}`).join('; ').replace(/^./, (c) => c.toUpperCase()) } : null,
-    rule === 'common' ? { key: 'dividend', icon: 'gdp', text: 'Common rule: spending grows with GDP, so growth brings no dividend' } : null,
+    rule === 'common' ? { key: 'dividend', icon: 'gdp', text: 'Common rule: spending grows with GDP, so extra revenue is not saved' } : null,
     { key: 'gilt', icon: 'interest', text: <>Gilt yields rise {ext(OG_RESULT_URLS.giltRate, 'one for one')} with the return on capital</> },
     typeof WORLD_RATE === 'number' ? { key: 'world', icon: 'foreign', text: `The world interest rate stays fixed at ${Math.round(WORLD_RATE * 100)}%` } : null,
   ].filter(Boolean);

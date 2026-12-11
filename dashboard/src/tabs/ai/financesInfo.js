@@ -190,7 +190,10 @@ export function debtWhy(sid, closure, rule) {
     // above in the model)
     const sideOfObr = Object.fromEntries(obr.map((c) => [c.id, side(c.x)]));
     const f = (c) => `${abs1(c.x)}${side(c.x) === sideOfObr[c.id] ? '' : ` ${sideWord(c.x)} the path`}`;
-    out.push({ key: 's5', text: `In the model all debt pays the higher rate at once, which gives ${f(late[0])} (${late.slice(1).map(f).join(', ')}).` });
+    // the at-once assumption is most of the main version's rise: the gap at
+    // the OBR's pace is on the same side and under half the model's
+    const most = late[0].x > 0 && m.x > 0 && m.x < 0.5 * late[0].x;
+    out.push({ key: 's5', text: `In the model all debt pays the higher rate at once, which gives ${f(late[0])} (${late.slice(1).map(f).join(', ')}).${most ? ' That assumption accounts for most of the rise.' : ''}` });
   }
   return out;
 }

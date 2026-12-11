@@ -175,7 +175,7 @@ export function rulesTieFinding(rules, central = 'exposure') {
   const others = rules.filter((r) => r.id !== central);
   if (!c || others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP) || others.some((r) => r.poverty_pp < c.poverty_pp)) return null;
   const near = nearRules(rules, central);
-  const names = near.map((r) => ruleName(r.id).replace(/^Ages/, 'ages'));
+  const names = near.map((r) => ruleName(r.id).replace(/^Younger/, 'younger'));
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   const figs = [c, ...near].map((r) => fmtPp(r.poverty_pp));
   // one sentence of at most 25 words (push D, Q8.2: one short lead line)
@@ -579,7 +579,7 @@ function Variants() {
 // Cost and poverty under the four stylised rules have their home in the
 // Story's rules step, the main rule's three figures in step 1: restated,
 // data-axis. The top-loaded extreme case is on the scale (x to £30bn).
-// Ages 16 to 24 and By AI exposure sit almost on one point: their labels
+// Younger workers and By AI exposure sit almost on one point: their labels
 // go to opposite sides.
 const RULES = [
   { id: 'uniform', n: 1, pos: 'b' },

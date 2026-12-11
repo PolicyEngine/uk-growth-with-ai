@@ -1,0 +1,401 @@
+/* Design pass, 11 Dec 2026 (Fable 5.2 rulings for Vahid,
+   ugai-reviews/polish-20261211). Loaded last, so this one file can be
+   read, and undone, on its own. No data, no wording, no DOM hooks here. */
+
+:root {
+  --panel-tint: color-mix(in srgb, var(--c-gain-text) 5%, var(--pe-surface));
+  --panel-rule: color-mix(in srgb, var(--c-gain-text) 18%, transparent);
+}
+
+/* ---- 1. Three kinds of box: the answer (tinted, no border), the figure
+   (a white card, lifted a little), the reference card (flat) ---- */
+.summary-box,
+.hh-strip {
+  background: var(--panel-tint);
+  border-color: transparent;
+}
+.summary-scope { border-bottom-color: var(--panel-rule); }
+.hh-strip {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+}
+.hh-tile {
+  padding: 18px 20px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.hh-tile-value { font-size: 1.625rem; font-weight: 700; letter-spacing: -0.01em; }
+.hh-strip > li + li { border-left: 1px solid var(--panel-rule); }
+.hh-tile:hover { background: color-mix(in srgb, var(--c-gain-text) 9%, var(--pe-surface)); }
+.hh-tile:focus-visible { outline: 2px solid var(--pe-teal-600); outline-offset: -3px; }
+@media (max-width: 768px) {
+  .hh-strip > li:nth-child(odd) { border-left: 0; }
+  .hh-strip > li:nth-child(n + 3) { border-top: 1px solid var(--panel-rule); }
+  .hh-tile { padding: 14px; }
+  .hh-tile-value { font-size: 1.25rem; }
+}
+.card { box-shadow: 0 1px 2px color-mix(in srgb, var(--pe-gray-900) 6%, transparent); }
+.card.info { box-shadow: none; }
+
+/* ---- 2. Sections that read as sections ---- */
+.section-heading h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pe-gray-900);
+}
+.section-heading:not(:first-child),
+.section-gap > .section-heading,
+.page-body > section + section > .section-heading {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--pe-gray-300);
+}
+.section-heading.mx-subhead { margin-top: 40px; padding-top: 0; border-top: 0; }
+.page-intro + .section-heading,
+.page-intro + * > .section-heading:first-child { margin-top: 32px; padding-top: 0; border-top: 0; }
+@media (max-width: 768px) {
+  .section-heading h2 { font-size: 1.25rem; }
+  .section-heading:not(:first-child),
+  .section-gap > .section-heading,
+  .page-body > section + section > .section-heading { margin-top: 44px; padding-top: 22px; }
+  .page-intro + .section-heading { margin-top: 24px; padding-top: 0; }
+}
+
+/* ---- 3. "More info": a quiet control under the figure, its chevron
+   beside its words (not a full-width row) ---- */
+.card .disclosure-in-card { margin-top: 14px; border-top: 0; }
+.card .disclosure-in-card > .disclosure-toggle:not(:has(.disclosure-preview)) {
+  justify-content: flex-start;
+  gap: 6px;
+  width: auto;
+  min-height: 36px;
+  margin-left: -8px;
+  padding: 6px 12px 6px 8px;
+  font-size: var(--fs-small);
+  color: var(--pe-gray-700);
+  border-radius: var(--pe-radius-md);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.card .disclosure-in-card > .disclosure-toggle:not(:has(.disclosure-preview)):hover {
+  color: var(--pe-teal-700);
+  background: var(--c-hover);
+}
+.card .disclosure-in-card > .disclosure-toggle:not(:has(.disclosure-preview)) .disclosure-chevron {
+  order: -1;
+  transform: rotate(-90deg);
+}
+.card .disclosure-in-card > .disclosure-toggle[aria-expanded='true']:not(:has(.disclosure-preview)) .disclosure-chevron { transform: none; }
+@media (max-width: 768px) {
+  .card .disclosure-in-card > .disclosure-toggle:not(:has(.disclosure-preview)) { min-height: 44px; }
+}
+
+/* ---- 4. The foreign-capital table in full, not cut in a small scroller ---- */
+@media (min-width: 561px) {
+  .ex-sg-wrap { max-height: none; overflow: visible; }
+  .ex-sg thead th { position: static; }
+}
+
+/* ---- 5. Columns that were too narrow for their words ---- */
+.ledger-releases li { grid-template-columns: 10.5rem minmax(0, 1fr); gap: 16px; }
+.ledger-date { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ledger-releases li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (min-width: 761px) {
+  .hflow-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+}
+@media (min-width: 1025px) {
+  .mx-inputs-table .mx-inputs-src { min-width: 11rem; }
+}
+
+/* ---- 6. Source groups: the heading belongs to the list under it ---- */
+.mx-src-group + .mx-src-group {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--card-border);
+}
+.mx-src-h { margin: 0 0 4px; font-size: 1.125rem; }
+
+/* ---- 7. Contents list: where you are, seen from the corner of the eye ---- */
+@media (min-width: 1025px) {
+  .contents-link {
+    border-radius: 0 var(--pe-radius-md) var(--pe-radius-md) 0;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .contents-link[aria-current='location'] { background: color-mix(in srgb, var(--c-gain-text) 8%, transparent); }
+}
+
+/* ---- 8. The scenario grid's cells answer the pointer: they are buttons ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ex-mx-btn { transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out); }
+  .ex-mx-cell:not(.is-current) .ex-mx-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px var(--shadow-strong);
+  }
+}
+
+/* ---- 9. A card's source line stands apart from its list ---- */
+.imf-gap .mx-src {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pe-gray-200);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .disclosure-in-card > .disclosure-toggle,
+  .disclosure-chevron,
+  .contents-link { transition: none; }
+}
+
+/* ================= The Story ================= */
+
+/* ---- 10. Part openers are chapter openers: still on white, no band ---- */
+.story-part > hr.part-divider { margin-top: 72px; }
+.story-part[data-part] > .part-opener { gap: 10px; padding-top: 56px; }
+.story-part[data-part] > .part-opener::before {
+  content: '';
+  justify-self: center;
+  width: 48px;
+  height: 3px;
+  margin-bottom: 8px;
+  background: var(--primary, #2c7a7b);
+}
+.part-opener-meta { font-size: 14px; font-weight: 600; color: var(--pe-teal-700); }
+.part-opener h2 {
+  max-width: 50rem;
+  font-size: clamp(24px, 3.2vw, 38px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+.part-opener-about summary {
+  padding: 6px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+}
+.part-opener-about summary:hover { border-color: var(--pe-gray-400); }
+@media (max-width: 900px) {
+  .story-part > hr.part-divider { margin-top: 48px; }
+  .story-part[data-part] > .part-opener { padding-top: 32px; }
+  .part-opener-about summary { min-height: 44px; }
+}
+
+/* ---- 11. The pinned figure has a stage: a fill, no border ---- */
+@media screen {
+  .scrolly:not(.is-single) > .scrolly-graphic > .scrolly-graphic-inner {
+    background: color-mix(in srgb, var(--primary, #2c7a7b) 4%, var(--pe-surface));
+    border-radius: 16px;
+  }
+}
+@media screen and (min-width: 901px) {
+  .scrolly.is-anchored .scrolly-body > p:first-child { font-size: 19px; line-height: 1.42; color: var(--t-ink); }
+}
+
+/* ---- 12. The question bands: a clearer teal, where you are in the part,
+   and the topic's own icon drawn at the edge as the band arrives ---- */
+.story {
+  --story-band-bg: color-mix(in srgb, var(--primary, #2c7a7b) 82%, #0f172a);
+  counter-reset: part;
+}
+.story > .story-part { counter-increment: part; counter-reset: scene; }
+.q-stage { counter-increment: scene; }
+.q-stage-card::before {
+  content: 'Part ' counter(part) ' · question ' counter(scene);
+  display: block;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--story-band-text);
+}
+.q-stage { position: relative; }
+.q-stage-art { display: none; }
+@media screen and (min-width: 1100px) {
+  .q-stage-art {
+    position: absolute;
+    top: 50%;
+    right: calc((100% - 100vw) / 2 - 56px);
+    z-index: -1;
+    display: block;
+    color: #fff;
+    opacity: 0.08;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .q-stage-art svg * {
+    stroke-dasharray: 64;
+    stroke-dashoffset: calc(64 * (1 - var(--qa, 1)));
+  }
+  .q-stage.is-landed[data-head-shown] .q-stage-art { visibility: hidden; }
+}
+
+/* ---- 13. The hero: readable introduction, one clear action ---- */
+p.hero-sub {
+  max-width: 48ch;
+  margin-top: 18px;
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--pe-gray-600);
+}
+.story-hero-text .hero-howto { margin-top: 14px; font-size: var(--t-label); }
+.story-scroll-cue,
+.story-scroll-cue * { text-decoration: none; }
+.story-scroll-cue {
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary, #2c7a7b);
+  border-radius: 999px;
+  transition: background-color 160ms var(--ease-out);
+}
+.story-scroll-cue:hover { color: #fff; background: var(--pe-teal-700); opacity: 1; }
+.story-scroll-cue:focus-visible { outline: 2px solid var(--pe-gray-900); outline-offset: 2px; }
+
+/* ---- 14. The years: the rule draws down into the date ---- */
+@media (min-width: 901px) {
+  .story-beat:not(.is-lead) .beat-rule { height: 40px; background: var(--primary, #2c7a7b); }
+  .story-beat:not(.is-lead) .story-beat-card { padding-block: 16px 32px; }
+}
+
+/* ---- 15. Pay in the two models: one panel, one comparison ---- */
+.lens-pay { padding: 20px 24px; border: 1px solid var(--card-border); border-radius: var(--card-radius); }
+.lens-pay-card { padding: 0; border-left: 0; }
+.lens-pay-head::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  background: var(--lens-a);
+  border-radius: 50%;
+}
+.lens-pay-card.is-study .lens-pay-head::before { background: var(--lens-b); }
+.lens-pay-fig { font-size: 28px; }
+
+/* ---- 16. The story ends on a band, as its questions began ---- */
+@media screen {
+  .close-next { position: relative; max-width: none; margin-top: 72px; padding: 56px 0 16px; }
+  .close-next::before {
+    content: '';
+    position: absolute;
+    inset: 0 -100vmax -80px;
+    z-index: -1;
+    background: var(--story-band-bg);
+  }
+  .close-next-kicker {
+    margin-bottom: 20px;
+    font-size: var(--t-title);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--story-band-ink);
+  }
+  .close-next-list { max-width: 64rem; margin-inline: auto; }
+  .close-next-card { padding: 20px; border-color: transparent; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  .close-next-card:hover { border-color: transparent; box-shadow: 0 8px 20px rgb(0 0 0 / 0.18); transform: translateY(-2px); }
+  .close-next-card:focus-visible { outline-color: #fff; }
+}
+@media screen and (max-width: 900px) {
+  .close-next { margin-top: 48px; padding: 40px 0 16px; }
+  .close-next::before { bottom: -24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .close-next-card { transition: none; }
+  .close-next-card:hover { transform: none; }
+}
+
+/* ---- 17. "Take a guess first": the reader splits a pound before the
+   scene answers (tabs/story/part3/GuessPound.jsx) ---- */
+.p3-guess {
+  display: grid;
+  gap: 12px;
+  max-width: 44rem;
+  margin: 8px auto 64px;
+  padding: 28px 32px;
+  background: var(--panel-tint);
+  border-radius: 16px;
+}
+.p3-guess-h { margin: 0; font-size: var(--t-title); font-weight: 700; letter-spacing: -0.01em; color: var(--pe-gray-900); }
+.p3-guess-q { font-size: var(--t-body); line-height: 1.45; color: var(--pe-gray-700); }
+.p3-guess-bar {
+  display: flex;
+  height: 56px;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px;
+}
+.p3-guess-bar > span { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+.p3-guess-public { flex: 0 0 var(--g); color: #fff; background: #1e3a5f; }
+.p3-guess-home { flex: 1 1 0; justify-content: flex-end; color: var(--pe-gray-900); background: #e9b872; }
+.p3-guess-bar b { padding: 0 14px; }
+.p3-guess-ends { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-label); color: var(--pe-gray-600); }
+.p3-guess-ends span:last-child { text-align: right; }
+.p3-guess-range { width: 100%; height: 32px; margin: 0; accent-color: var(--primary, #2c7a7b); cursor: pointer; }
+.p3-guess-range:focus-visible { outline: 2px solid var(--primary, #2c7a7b); outline-offset: 2px; border-radius: 6px; }
+.p3-guess-foot { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; min-height: 48px; }
+.p3-guess-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary, #2c7a7b);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+.p3-guess-btn:hover { background: var(--pe-teal-700); }
+.p3-guess-btn[aria-disabled] { color: var(--pe-gray-700); background: var(--pe-gray-200); cursor: default; }
+.p3-guess-btn:focus-visible { outline: 2px solid var(--pe-gray-900); outline-offset: 2px; }
+.p3-guess-reply { flex: 1 1 16rem; min-height: 2.9em; margin: 0; font-size: 16px; line-height: 1.45; color: var(--pe-gray-900); }
+@media (max-width: 600px) {
+  .p3-guess { margin-bottom: 40px; padding: 20px 18px; }
+  .p3-guess-bar { height: 48px; }
+}
+@media print { .p3-guess { display: none; } }
+/* part 4 has one question: its number would say nothing */
+.story-close .q-stage-card::before { content: 'Part ' counter(part); }
+
+/* ---- 18. Phones: the stage reaches up over the gap above it, in its own
+   colour with round corners (a white strip showed on the teal band) ---- */
+@media screen and (max-width: 900px) {
+  .scrolly:not(.is-single) > .scrolly-graphic {
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 0 color-mix(in srgb, var(--primary, #2c7a7b) 4%, var(--pe-surface));
+  }
+  .scrolly:not(.is-single) > .scrolly-graphic > .scrolly-graphic-inner { border-radius: 0 0 16px 16px; }
+}
+
+/* ---- 19. Who gains: its answer is an answer panel too ---- */
+.page-a.is-items .finding {
+  background: var(--panel-tint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ---- 20. Data and code: the tables' long notes get the room ---- */
+@media (min-width: 1025px) {
+  .ledger-wrap .ledger-table th:nth-child(1) { width: 23%; }
+  .ledger-wrap .ledger-table th:nth-child(2) { width: 25%; }
+  .ledger-wrap .ledger-table th:nth-child(3) { width: 18%; }
+  .ledger-wrap .ledger-table th:nth-child(4) { width: 34%; }
+  #data-files .ledger-table { table-layout: fixed; }
+  #data-files .ledger-table td { overflow-wrap: anywhere; }
+  #data-files .ledger-table th:nth-child(1) { width: 11%; }
+  #data-files .ledger-table th:nth-child(2) { width: 15%; }
+  #data-files .ledger-table th:nth-child(3) { width: 17%; }
+  #data-files .ledger-table th:nth-child(4) { width: 19%; }
+  #data-files .ledger-table th:nth-child(5),
+  #data-files .ledger-table th:nth-child(6) { width: 11.5%; }
+  #data-files .ledger-table th:nth-child(7) { width: 15%; }
+}

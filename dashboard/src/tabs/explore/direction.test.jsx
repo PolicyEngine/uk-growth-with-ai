@@ -79,7 +79,7 @@ describe('the answer chips that open Economy and Public finances', () => {
               const ls = val(sid, 'tfp', cl, 'labour_share_pp', rule);
               expect(items.why[0].dir).toBe(ls);
               expect(items.why[0].text).toContain({ above: '↑', below: '↓', on: 'unchanged' }[word(ls)]);
-              expect(items.why[1].text).toBe(ls < -0.005 ? 'pay grows less than output: capital stops short' : ls > 0.005 ? 'pay grows more than output' : 'pay keeps pace with output');
+              expect(items.why[1].text).toBe(ls < -0.005 ? 'pay grows less than output: new capital offsets only part of it' : ls > 0.005 ? 'pay grows more than output' : 'pay keeps pace with output');
             }
           }
         });

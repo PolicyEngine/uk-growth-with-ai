@@ -11,7 +11,7 @@ import { MINUS, fmtBn, fmtBn2, fmtDecilePct, fmtGbp, fmtMillions, fmtPct1, fmtPc
 // the plane's direct label.
 export const RULE_NAMES = {
   uniform: { plain: 'Uniform', short: 'Uniform', study: null },
-  junior: { plain: 'Ages 16 to 24', short: 'Ages 16 to 24', study: 'junior-tilted' },
+  junior: { plain: 'Younger workers', short: 'Younger workers', study: 'junior-tilted' },
   exposure: { plain: 'By AI exposure', short: 'By AI exposure (main case)', study: 'exposure-proportional' },
   compression: { plain: 'Exposed higher earners', short: 'Exposed higher earners', study: 'expertise compression' },
   klein_top_loaded: { plain: 'Top-loaded extreme case', short: 'Top-loaded', study: null },
