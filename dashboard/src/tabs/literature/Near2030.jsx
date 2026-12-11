@@ -80,17 +80,19 @@ export function imfNote() {
 // stops short, it is not late). The unchanged-return range is one set's
 // arithmetic (imfGap.json records which), so the other set prints the line
 // alone; that set also cites the solved zeta-K 0.5 sensitivity.
-function sensGdp() {
+export function sensGdp() {
   const c = S.sensitivity?.['zk0.5']?.results?.uk_central?.tfp;
   const y = c?.status === 'done' ? c.gaps.Y?.[YEARS.indexOf(HEADLINE_YEAR)] : null;
   return typeof y === 'number' ? y : null;
 }
+// whether that solved output gap is about the IMF's year-4 figure
+export const nearImf = (z) => z != null && Math.abs(z - IMF.imf_y4_output_pct) < 0.25;
 function capitalLine() {
   const u = IMF.unchanged_return_gdp_pct;
   const tail = 'The baselines differ too: the IMF’s has no AI.';
   if (!u || u.surprise_year !== SURPRISE_YEAR) return `Capital stopping short could explain the gap (arithmetic, not a model run). ${tail}`;
   const z = sensGdp();
-  const near = z != null && Math.abs(z - IMF.imf_y4_output_pct) < 0.25 ? ', about the IMF’s' : '';
+  const near = nearImf(z) ? ', about the IMF’s' : '';
   const solved = z != null ? ` In a solved sensitivity with far more foreign capital, UK central’s output is ${pct1(z)} above the path${near}.` : '';
   return `Capital stopping short could explain the gap: at an unchanged return, UK central’s inputs would give about ${pct1(u.lo)} to ${pct1(u.hi)} (arithmetic, not a model run).${solved} ${tail}`;
 }

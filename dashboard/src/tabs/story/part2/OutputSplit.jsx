@@ -382,8 +382,8 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
         <p className="story-figure-unit p2-output-unit">
           <span data-axis-title="y">{`The forecast path, ${SPLIT_YEAR}: income per 100 of GDP`}</span>
           <span>{`, on the OBR’s central forecast, ${CL_WORDS[cl]}. Macro model`}</span>
-          <span>. Depreciation is wear on capital, not income anyone keeps</span>
-          {both ? <span>. With both foreign-capital cases chosen above, both figures show some foreign capital.</span> : null}
+          <span>. Depreciation is wear on capital, not income anyone keeps.</span>
+          {both ? <span> With both foreign-capital cases chosen above, both figures show some foreign capital.</span> : null}
         </p>
         {graph ? (
           <div className="p2-sankey" ref={wrap}>
@@ -526,9 +526,12 @@ function outputSteps(sid, ch, cl, base) {
         <Say>
           Then the change: each bar is {SCEN_NAME[sid]} minus the forecast path. The last, {k('gdp', 'GDP')}, adds labour income and gross capital income.
         </Say>
+        {/* who owns the capital, in its own paragraph before the pay test
+            (María's approval note, 11 Dec) */}
+        {test && own ? <p className="p2-paytest" data-claim="ownership">{own}</p> : null}
         {test ? (
           <p className="p2-paytest" data-claim="pay-test">
-            {own ? `${own} ` : null}{test.lines.join(' ')}{short.lead ? ` ${short.lead}` : null}
+            {test.lines.join(' ')}{short.lead ? ` ${short.lead}` : null}
             {/* the pay clause only where the pay rate is below the path
                 (M1 spot-check, Fable 5.2, 24 Nov) */}
             {test.payBelow ? ' That is why ' : sid === 'uk_central' ? ' That could be why ' : null}

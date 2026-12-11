@@ -11,7 +11,7 @@ import { esc } from '@/lib/download.js';
 import Card, { InfoCard, SectionHeading } from '@/components/ui/Card.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import EvidenceLanes from './EvidenceLanes.jsx';
-import Near2030 from './Near2030.jsx';
+import Near2030, { nearImf, sensGdp } from './Near2030.jsx';
 import RelatedWork from './RelatedWork.jsx';
 import IMF from './imfGap.json';
 import GrowthCheck from './GrowthCheck.jsx';
@@ -47,6 +47,7 @@ const boundNote = () => (BOUND_YEAR && BOUND_YEAR !== SURPRISE_YEAR && !SET.sani
 function ImfGap() {
   const y = gap('uk_central', 'tfp', CENTRAL, 'Y');
   if (y == null) return null;
+  const z = sensGdp();
   return (
     <InfoCard icon={iconFor('foreign')} title="Why UK central GDP is below the IMF’s" className="imf-gap" id="imf-gap">
       <Items
@@ -63,6 +64,11 @@ function ImfGap() {
           },
           { icon: 'foreign', text: <>IMF: about <span data-path="imfGap.imf_y4_output_pct">+{IMF_Y4.toFixed(1)}%</span> at year 4, read off its {ext(SRC.imfSipFig9.url, 'Figure 9')}.</> },
           { icon: 'closure', text: 'Arithmetic suggests foreign capital (the capital closure) could account for the difference.' },
+          // the solved zeta-K 0.5 sensitivity, as in the table's note
+          // (María's approval note, 11 Dec); no item while it is pending
+          ...(z != null
+            ? [{ icon: 'foreign', text: `Solved with far more foreign capital: about ${pct1(z)}${nearImf(z) ? ', close to the IMF’s' : ''}.` }]
+            : []),
           // review round 2, R2-10 (with M1's overlap statement): the
           // baselines differ too, in two items of at most 12 words
           { icon: 'compare', text: 'The baselines differ too: the IMF’s has no AI.' },

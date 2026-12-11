@@ -223,6 +223,19 @@ describe('María re-review: Evidence', () => {
     // M7: GO-Science is growth from the 2023 level: out of the table, in Left out
     expect(NEAR_ROWS.some((r) => r.id === 'goscience-2030')).toBe(false);
   });
+  it('the IMF card cites the solved run with far more foreign capital, from the data', async () => {
+    const S = (await import('@/lib/activeData.js')).default;
+    const { sensGdp } = await import('@/tabs/literature/Near2030.jsx');
+    const r = S.sensitivity?.['zk0.5']?.results?.uk_central?.tfp;
+    const want = r?.status === 'done' ? r.gaps.Y[S.years.indexOf(S.headline_year)] : null;
+    expect(sensGdp()).toBe(want);
+    const { default: LiteratureTab } = await import('@/tabs/literature/LiteratureTab.jsx');
+    const { NavProvider } = await import('@/lib/nav.jsx');
+    const { container } = render(<NavProvider><LiteratureTab /></NavProvider>);
+    const card = container.querySelector('#imf-gap').textContent;
+    if (want == null) expect(card).not.toContain('Solved with');
+    else expect(card).toContain(`Solved with far more foreign capital: about +${want.toFixed(1)}%`);
+  });
   it('M5: the OBR row leads with the assumed clock, both sizes from lib/obrOverlap.js', async () => {
     const { NEAR_ROWS } = await import('@/tabs/literature/Near2030.jsx');
     const { ADOPTION, CALENDAR, OBR_YEAR_ONE } = await import('@/lib/obrOverlap.js');

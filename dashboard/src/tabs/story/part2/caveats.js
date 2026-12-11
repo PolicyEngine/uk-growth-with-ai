@@ -171,7 +171,7 @@ export function capitalShort(sid, cl = CENTRAL) {
   if (!(k > EPS2)) return { lead: null, sens: null };
   const kl = r.gaps.K?.[YEARS.indexOf(LATE_YEAR)];
   const off = Number.isFinite(kl) && kl - k < k / 3 ? ' and levels off' : '';
-  const lead = `Capital rises about ${k.toFixed(1)}%${off}, short of what would hold the return.`;
+  const lead = `Capital ends about ${k.toFixed(1)}% above the path${off}, short of what would hold the return.`;
   const z = cl === CENTRAL ? paySens(sid) : null;
   const ends = z == null ? null : Math.abs(z) < 0.1 ? 'about on the path' : `${Math.abs(z).toFixed(1)}% ${z > 0 ? 'above' : 'below'} the path`;
   return { lead, sens: ends ? `With more foreign capital, pay ends ${ends}.` : null };
