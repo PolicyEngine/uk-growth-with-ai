@@ -6,7 +6,7 @@
 // sentence is gated on the conditions that file sets; a sentence whose
 // condition fails is left out or replaced by the file's alternative.
 import {
-  S, YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, SURPRISE_YEAR, CENTRAL, BOUND, ARMS, SCENARIOS, resultAt, gap, signed, R4_TOL_PP,
+  S, YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, CHART_START, STARTS_APART, SURPRISE_YEAR, CENTRAL, BOUND, ARMS, SCENARIOS, resultAt, gap, signed, R4_TOL_PP,
 } from '@/tabs/ai/surprise.js';
 import { closuresFor, primaryClosure, side } from '@/tabs/ai/lines.js';
 import { signMayFlip } from '@/lib/obrOverlap.js';
@@ -258,8 +258,8 @@ function units(chart, sid, closure) {
   const lv = S.closures[cl]?.reference_levels;
   const i = YEARS.indexOf(HEADLINE_YEAR);
   const items = chart === 'debt'
-    ? [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${FIRST_YEAR}–${LATE_YEAR}. Positive: debt/GDP is above the path.` }]
-    : [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${FIRST_YEAR}–${HEADLINE_YEAR}. Positive: tax/GDP is above the path. Tax is all model taxes, employer NICs included.` }];
+    ? [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${CHART_START}–${LATE_YEAR}. Positive: debt/GDP is above the path.${STARTS_APART ? ` ${STARTS_APART}` : ''}` }]
+    : [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${CHART_START}–${HEADLINE_YEAR}. Positive: tax/GDP is above the path. Tax is all model taxes, employer NICs included.${STARTS_APART ? ` ${STARTS_APART}` : ''}` }];
   const ref = chart === 'debt' ? lv?.debt_gdp?.[i] : lv?.tax_gdp?.[i];
   items.push({ key: 'path', text: `The path is the model’s no-shock run on OBR March 2026 assumptions.${typeof ref === 'number' ? ` On it, ${chart === 'debt' ? 'debt/GDP' : 'tax/GDP'} is ${ref.toFixed(1)}% in ${HEADLINE_YEAR}.` : ''}` });
   return items;

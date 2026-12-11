@@ -28,7 +28,7 @@ vi.doMock('@/lib/activeData.js', () => ({ default: fixture }));
 const { default: ResultsTab } = await import('@/tabs/ai/ResultsTab.jsx');
 const { default: LineChart } = await import('@/components/LineChart.jsx');
 const { NavProvider } = await import('@/lib/nav.jsx');
-const { path, CENTRAL } = await import('@/tabs/ai/surprise.js');
+const { path, CENTRAL, WINDOW_YEARS } = await import('@/tabs/ai/surprise.js');
 const { ruleFinding } = await import('@/tabs/ai/FinancesSection.jsx');
 const { ruleGapText } = await import('@/tabs/ai/lines.js');
 
@@ -100,7 +100,7 @@ describe('tooltips', () => {
     const values = path('uk_central', 'tfp', CENTRAL, 'GNI');
     const { container } = render(
       <LineChart
-        x={[2027, 2028, 2029, 2030, 2031]}
+        x={WINDOW_YEARS}
         series={[{ key: 'a', label: 'Automation + productivity', closure: 'some foreign capital', color: 'red', values }]}
         unit="%"
         tipTitle="GNI"
@@ -113,13 +113,25 @@ describe('tooltips', () => {
     const chart = container.querySelector('.linechart .ch-hover');
     fireEvent.keyDown(chart, { key: 'ArrowLeft' });
     const tip = container.querySelector('.ch-tip');
-    expect(tip.textContent).toContain('GNI, 2031');
+    expect(tip.textContent).toContain(`GNI, ${WINDOW_YEARS.at(-1)}`);
     expect(tip.textContent).toContain('some foreign capital');
     expect(tip.textContent).toContain('Automation + productivity');
     expect(tip.textContent).toContain('1.23%');
     expect(container.querySelector('[aria-live]').textContent).toContain('1.23%');
     fireEvent.keyDown(chart, { key: 'ArrowLeft' });
-    expect(container.querySelector('.ch-tip').textContent).toContain('2030');
+    expect(container.querySelector('.ch-tip').textContent).toContain(String(WINDOW_YEARS.at(-2)));
+  });
+
+  // a past year is not drawn (Vahid, 11 Dec 2026)
+  it('no Explore chart draws a year before 2027', () => {
+    expect(WINDOW_YEARS[0]).toBe(2027);
+    for (const sub of ['economy', 'finances']) {
+      const { container, unmount } = at(`tab=explore&sub=${sub}`);
+      const ticks = [...container.querySelectorAll('.linechart svg text')].map((t) => t.textContent.trim()).filter((t) => /^20\d\d$/.test(t));
+      expect(ticks.length).toBeGreaterThan(0);
+      expect(ticks.every((t) => Number(t) >= 2027)).toBe(true);
+      unmount();
+    }
   });
 
   it('dumbbell dot and tax-gap bar: focus shows arm, closure and value', () => {

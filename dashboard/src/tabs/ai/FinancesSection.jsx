@@ -13,7 +13,7 @@ import { CHART_COLOURS } from '@/lib/chartTheme.js';
 import { esc } from '@/lib/download.js';
 import {
   S,
-  YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, SURPRISE_YEAR, CENTRAL, BOUND, CLOSURES, SCENARIOS, ARMS, CLOSURE_LABEL, resultAt, ruleSolved, scenarioById, gap, signed, fmt, SCEN_NAME, PENDING,
+  YEARS, HEADLINE_YEAR, LATE_YEAR, CHART_START, SURPRISE_YEAR, CENTRAL, BOUND, CLOSURES, SCENARIOS, ARMS, CLOSURE_LABEL, resultAt, ruleSolved, scenarioById, gap, signed, fmt, SCEN_NAME, PENDING,
 } from '@/tabs/ai/surprise.js';
 import { closuresFor, contextLine, side, primaryClosure } from '@/tabs/ai/lines.js';
 import { PathCard } from '@/tabs/ai/ResultsTab.jsx';
@@ -38,8 +38,8 @@ import { debtTitle, taxTitle as taxSectionTitle, debtMoreInfo, taxMoreInfo } fro
 // the fiscal rule. Every number from surprise2028.json through surprise.js;
 // this is the one home of the tax/GDP and debt/GDP figures.
 
-const LONG_YEARS = YEARS.filter((y) => y >= FIRST_YEAR && y <= LATE_YEAR);
-const SHORT_YEARS = YEARS.filter((y) => y >= FIRST_YEAR && y <= HEADLINE_YEAR);
+const LONG_YEARS = YEARS.filter((y) => y >= CHART_START && y <= LATE_YEAR);
+const SHORT_YEARS = YEARS.filter((y) => y >= CHART_START && y <= HEADLINE_YEAR);
 // Debt/GDP in the debt rule's first year with debt repriced at the speed the
 // OBR assumes for UK debt (common fiscal rule): debt_gdp_pp_obr_repricing_late,
 // built by analysis/surprise/build_dashboard_data.py with the method and

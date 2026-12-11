@@ -11,7 +11,7 @@ import Pill from '@/components/ui/Pill.jsx';
 import { versionsShownSection } from '@/components/ui/SettingsBar.jsx';
 import { useNav, subOf, NavLink } from '@/lib/nav.jsx';
 import {
-  S as SUR, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, WINDOW_YEARS, FIRST_YEAR, ARMS, resultAt, path, gap, fmt, signed, SCEN_NAME, ruleSolved, solvedUnder, heldAtHeadline,
+  S as SUR, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, WINDOW_YEARS, CHART_START, STARTS_APART, ARMS, resultAt, path, gap, fmt, signed, SCEN_NAME, ruleSolved, solvedUnder, heldAtHeadline,
 } from '@/tabs/ai/surprise.js';
 import { seriesFor, closuresFor, boundPending, emptyText, primaryClosure, closureWords, contextLine, seriesTable, legendOf, side, ruleGapText } from '@/tabs/ai/lines.js';
 import { MEASURE, ruleLabel, rulePlain, UNIT } from '@/lib/labels.js';
@@ -135,7 +135,7 @@ export function PathCard({
   const rows = tidy ? [] : [
     unit === '%' ? null : { label: 'Measure', text: `pp is percentage points${ofGdp ? ' of GDP' : ''}.` },
     { label: 'Compared with', text: 'The OBR’s central forecast path; the zero line is the path.' },
-    { label: 'Period', text: `${years[0]}–${last}.` },
+    { label: 'Period', text: [`${years[0]}–${last}.`, STARTS_APART].filter(Boolean).join(' ') },
   ];
   // end labels: each line's name, with its value and unit
   const named = !tidy;
@@ -536,7 +536,7 @@ function EconomyPanel({ sid }) {
   const r = TILES.find((t) => t.v === v);
   return (
     <section aria-label="The economy, one measure at a time" className="ex-wall-section">
-      <SectionHeading id="economy-wall" icon={iconFor('path')} title={`The economy, ${FIRST_YEAR}–${HEADLINE_YEAR}`}>
+      <SectionHeading id="economy-wall" icon={iconFor('path')} title={`The economy, ${CHART_START}–${HEADLINE_YEAR}`}>
         <Lead c="measure">Pick a measure to see how far AI moves it from the OBR’s central forecast path</Lead>
       </SectionHeading>
       {Object.keys(ANCHOR_MEASURE).map((id) => (

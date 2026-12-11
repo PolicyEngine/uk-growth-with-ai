@@ -9,7 +9,7 @@ import CountUp from '@/components/story/CountUp.jsx';
 import { NavLink, useNav } from '@/lib/nav.jsx';
 import { METHOD, MEASURE } from '@/lib/labels.js';
 import {
-  HEADLINE_YEAR, SURPRISE_YEAR, SCENARIO_COUNT_WORD, FIRST_YEAR, LATE_YEAR, CENTRAL, BOUND, ARMS, YEARS, SCEN_NAME as NAME, gap, fmt, result, DONE, TOTAL, foreignShareOf, PENDING,
+  HEADLINE_YEAR, SURPRISE_YEAR, SCENARIO_COUNT_WORD, CHART_START, LATE_YEAR, CENTRAL, BOUND, ARMS, YEARS, SCEN_NAME as NAME, gap, fmt, result, DONE, TOTAL, foreignShareOf, PENDING,
 } from '@/tabs/ai/surprise.js';
 import { primaryClosure } from '@/tabs/ai/lines.js';
 import { Items } from '@/components/story/Items.jsx';
@@ -139,7 +139,7 @@ export function heroItems(sid, cl = CENTRAL) {
 }
 
 const ENTRIES = [
-  { sub: 'income', icon: 'path', title: 'Year by year', text: `How national income and GDP build up from ${FIRST_YEAR} to ${HEADLINE_YEAR}, in three versions.` },
+  { sub: 'income', icon: 'path', title: 'Year by year', text: `How national income and GDP build up from ${CHART_START} to ${HEADLINE_YEAR}, in three versions.` },
   { sub: 'economy', icon: 'capital', title: 'Inside the economy', text: 'Consumption, investment, capital, labour, the interest rate and the labour share.' },
   { sub: 'finances', icon: 'finances', title: 'Public finances', text: 'Debt and tax as shares of GDP, and how the tax effect compares with OBR tax rates.' },
 ];
