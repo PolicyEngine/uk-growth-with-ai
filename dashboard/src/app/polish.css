@@ -1132,3 +1132,35 @@ p.hero-sub {
 .mx-wider-line { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
 .p1-wider { max-width: 40rem; margin: 8px auto 40px; font-size: 15px; color: var(--pe-gray-600, #4b5563); }
 @media (prefers-reduced-motion: reduce) { .mx-wider-card { transition: none; } .mx-wider-card:hover { transform: none; } }
+
+/* ---- 51. Motion on every page (Vahid, 12 Dec: "better animation all
+   pages"). One easing, short durations, and nothing for readers who ask
+   for reduced motion.
+   - Tab and sub-tab changes fade and rise a little, not only fade.
+   - Cards, section headings and part openers rise into place as they
+     scroll in, driven by the scroll itself (animation-timeline: view()),
+     so nothing waits on a timer and nothing is hidden where the browser
+     lacks it. Story scenes keep their own motion; sticky graphics are left
+     alone.
+   - Links, chips and cards share one hover transition. */
+:root { --ease-soft: cubic-bezier(.22, .8, .24, 1); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .tab-panel.is-swap:not([hidden]) { animation: panel-rise 320ms var(--ease-soft); }
+  .sub-panel.is-swap { animation: panel-rise 280ms var(--ease-soft); }
+  @supports (animation-timeline: view()) {
+    .app :is(.tab-explore, .tab-method) :is(.card, .info-card, .section-heading, .mx-wider-card, .mx-related-card),
+    .app .tab-story :is(.part-opener, .guess-compare, .p3-guess, .p1-wider) {
+      animation: view-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .app :is(a, button, .settings-chip, .card, .info-card) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-soft);
+  }
+}
+@keyframes panel-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes view-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media print { .app * { animation: none !important; } }
