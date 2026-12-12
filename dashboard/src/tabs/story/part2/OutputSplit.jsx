@@ -578,7 +578,7 @@ function outputSteps(sid, ch, cl, base) {
 export const OUTPUT_SUB = {
   title: 'Where output goes',
   icon: 'outputSplit',
-  question: 'Who gets the extra output: workers, owners of capital in the UK, or owners abroad?',
+  question: 'Who gets the extra output?',
   hint: 'Follow each ribbon into the waterfall',
   answer: 'Capital income rises by more than GDP; labour income falls',
   answerTo: 'story-output',

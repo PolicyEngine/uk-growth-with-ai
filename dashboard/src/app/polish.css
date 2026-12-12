@@ -936,3 +936,91 @@ p.hero-sub {
 .p2-paylinks.p2-paylinks.p2-paylinks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 0; font-size: var(--t-label); }
 .p2-output-title > .p2-tx-icon { margin: 3px 6px 0 0; }
 @media (max-width: 420px) { .p2-sankey .sankey-node[data-node='capital'] .sankey-label { transform: translateX(-22px); } }
+
+/* ---- 44. Part openers: a large part number, a short question, one plain
+   sentence and three fact chips (Vahid, 12 Dec: short titles, fresher) ---- */
+.story-part[data-part] > .part-opener[data-n]::before {
+  content: attr(data-n);
+  width: auto;
+  height: auto;
+  margin-bottom: -6px;
+  background: none;
+  font-size: clamp(56px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--primary, #2c7a7b);
+  opacity: 0.55;
+}
+.part-opener.has-lede h2 { font-size: clamp(30px, 4.4vw, 48px); }
+.part-opener-lede {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.5;
+  color: var(--pe-gray-700, #374151);
+}
+.part-opener-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.part-opener-facts > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary, #2c7a7b) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary, #2c7a7b) 6%, var(--pe-surface, #fff));
+  font-size: 14px;
+  color: var(--pe-teal-800, #234e52);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .part-opener-facts > li { animation: po-chip-in 0.5s ease both; }
+  .part-opener-facts > li:nth-child(2) { animation-delay: 0.08s; }
+  .part-opener-facts > li:nth-child(3) { animation-delay: 0.16s; }
+}
+@keyframes po-chip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.p3-lead-beside {
+  max-width: 40rem;
+  margin: -8px auto 0;
+  padding: 10px 14px;
+  border-left: 3px solid color-mix(in srgb, var(--primary, #2c7a7b) 45%, transparent);
+  background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, transparent);
+  border-radius: 0 10px 10px 0;
+  font-size: 15px;
+}
+
+/* ---- 45. Step cards: one type scale (Vahid, 12 Dec: "consolidate text
+   size and font, all places"). Body 17px in one colour; notes, captions
+   and stat glosses 15px in one grey; numerals and badges keep their size. */
+.app .scrolly-card .scrolly-body,
+.app .scrolly-card .scrolly-body :is(p, li, .icon-line-text, .p2-say-text, .p3-step-line, .p1-say, .hl-key-text) {
+  font-size: 17px;
+  line-height: 1.5;
+  font-family: inherit;
+  color: var(--pe-gray-900, #111827);
+}
+.app .scrolly-card .scrolly-body :is(.hl-key-text, .hl-fig, strong, b) { font-weight: 600; }
+.app .scrolly-card .scrolly-body .hl-fig { font-size: inherit; }
+.app .scrolly-card .scrolly-body :is(.p2-note, .p2-shock-cap, .stat-sub, .stat-line, .p2-tile-note, small, [class*="-note"], [class*="-cap"]),
+.app .scrolly-card .scrolly-body :is(.p2-note, .p2-shock-cap, .stat-sub, .stat-line, .p2-tile-note, small, [class*="-note"], [class*="-cap"]) :is(span, .icon-line-text) {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--pe-gray-600, #4b5563);
+}
+@media (max-width: 600px) {
+  .app .scrolly-card .scrolly-body,
+  .app .scrolly-card .scrolly-body :is(p, li, .icon-line-text, .p2-say-text, .p3-step-line, .p1-say, .hl-key-text) { font-size: 16px; }
+}
+
+/* ---- 46. The settings pill always sits in the sub-tab header, so it
+   never jumps between the page and the header (Vahid, 12 Dec) ---- */
+.app .settings-chip-wrap.is-header { display: flex; }

@@ -3,6 +3,7 @@
 import { TipTarget } from '@/components/ab/Tip.jsx';
 import { Hy } from '@/components/story/Hy.jsx';
 import { MACRO_ABOUT_CAP, MACRO_FOLLOWS } from '@/lib/labels.js';
+import IconLine from '@/components/ui/IconLine.jsx';
 
 // The chapter opener of a story part (Fable's part-opener ruling, 17 Nov):
 // one thin rule above it, then
@@ -40,7 +41,7 @@ export function ModelTip({ model }) {
 // `chips`, `extra`, `icon` and `modelLine` (old API) are not drawn.
 export function PartOpener({ part, question, about }) {
   return (
-    <header className="part-opener">
+    <header className={`part-opener${part.lede ? ' has-lede' : ''}`} data-n={part.n ? String(part.n).padStart(2, '0') : undefined}>
       <p className="part-opener-meta">
         {part.kicker}
         {MODELS[part.model] ? (
@@ -53,6 +54,17 @@ export function PartOpener({ part, question, about }) {
         ) : null}
       </p>
       <h2 id={`${part.id}-h`}>{question ?? part.title}</h2>
+      {/* the long question as one plain sentence (Vahid, 12 Dec) */}
+      {part.lede ? <p className="part-opener-lede">{part.lede}</p> : null}
+      {part.facts?.length ? (
+        <ul className="part-opener-facts">
+          {part.facts.map((f) => (
+            <IconLine key={f.text} as="li" concept={f.icon}>
+              {f.text}
+            </IconLine>
+          ))}
+        </ul>
+      ) : null}
       {part.line ? <div className="part-opener-about-body part-opener-line">{part.line}</div> : null}
       {about ? (
         <details className="part-opener-about">

@@ -154,7 +154,7 @@ export default function Pound() {
         head="A smaller shock"
         line={
           <>
-            Job loss alone, sized to the OBR’s scenario: <span data-input="">{RATE}</span> of employees.
+            Job loss alone, sized to the OBR’s scenario (<a href="#beat-7pct">its share of employees</a> is at the start of this part).
           </>
         }
       />

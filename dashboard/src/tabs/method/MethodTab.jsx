@@ -576,7 +576,7 @@ export default function MethodTab() {
       <OnThisPage tab="method" sub="how" sections={SECTIONS} label="Method contents" />
       <div className="page-body">
         <PageIntro
-          question="How does the macro model turn an AI scenario into these results?"
+          question="How does the macro model work?"
           answer={
             <Points
               boxed
