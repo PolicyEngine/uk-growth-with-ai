@@ -1024,3 +1024,69 @@ p.hero-sub {
 /* ---- 46. The settings pill always sits in the sub-tab header, so it
    never jumps between the page and the header (Vahid, 12 Dec) ---- */
 .app .settings-chip-wrap.is-header { display: flex; }
+
+/* ---- 47. Who gains: the section's scope as chips under its heading ---- */
+.app .ex-who-scope.is-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.app .ex-who-scope.is-chips > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary, #2c7a7b) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary, #2c7a7b) 6%, var(--pe-surface, #fff));
+  font-size: 14px;
+}
+
+/* ---- 48. Guesses: a GDP scale for the earlier guess, and the line after
+   each scene that sets the reader's guess beside the result ---- */
+.p2-guess-scale {
+  position: relative;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--pe-gray-100, #f3f4f6);
+  overflow: hidden;
+}
+.p2-guess-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--g);
+  background: color-mix(in srgb, var(--primary, #2c7a7b) 70%, white);
+  transition: width 0.15s ease;
+}
+.p2-guess-val { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 14px; }
+.guess-compare {
+  max-width: 40rem;
+  margin: 24px auto 40px;
+  padding: 14px 18px 26px;
+  border: 1px solid color-mix(in srgb, var(--primary, #2c7a7b) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, var(--pe-surface, #fff));
+}
+.guess-compare-line { margin: 0 0 14px; font-size: 17px; }
+.guess-compare-track { position: relative; height: 4px; margin: 0 16px; border-radius: 2px; background: var(--pe-gray-200, #e5e7eb); }
+.guess-compare-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.guess-compare-dot i { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--pe-gray-600); white-space: nowrap; }
+.guess-compare-dot.is-guess { background: #fff; border: 2px solid var(--pe-gray-500, #6b7280); }
+.guess-compare-dot.is-actual { background: var(--primary, #2c7a7b); }
+@media (prefers-reduced-motion: no-preference) {
+  .guess-compare { animation: po-chip-in 0.45s ease both; }
+  .guess-compare-dot.is-actual { animation: gc-slide 0.8s cubic-bezier(.2,.8,.2,1) both; }
+}
+@keyframes gc-slide { from { left: 0; opacity: 0; } }
