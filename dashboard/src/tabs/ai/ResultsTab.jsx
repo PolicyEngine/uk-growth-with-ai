@@ -2,19 +2,19 @@
 
 import { useState } from 'react';
 import IconLine from '@/components/ui/IconLine.jsx';
+import { MEASURE_EXPLAIN } from '@/components/ui/explain.jsx';
 import LineChart from '@/components/LineChart.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
 import Legend from '@/components/ui/Legend.jsx';
-import MoreInfo from '@/components/ui/MoreInfo.jsx';
 import Pill from '@/components/ui/Pill.jsx';
 import { versionsShownSection } from '@/components/ui/SettingsBar.jsx';
 import { useNav, subOf, NavLink } from '@/lib/nav.jsx';
 import {
-  S as SUR, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, WINDOW_YEARS, FIRST_YEAR, ARMS, resultAt, path, gap, fmt, signed, SCEN_NAME, ruleSolved, solvedUnder, PENDING, heldAtHeadline,
+  S as SUR, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, WINDOW_YEARS, CHART_START, STARTS_APART, ARMS, resultAt, path, gap, fmt, signed, SCEN_NAME, ruleSolved, solvedUnder, heldAtHeadline,
 } from '@/tabs/ai/surprise.js';
 import { seriesFor, closuresFor, boundPending, emptyText, primaryClosure, closureWords, contextLine, seriesTable, legendOf, side, ruleGapText } from '@/tabs/ai/lines.js';
-import { MEASURE, ruleLabel, rulePlain } from '@/lib/labels.js';
+import { MEASURE, ruleLabel, rulePlain, UNIT } from '@/lib/labels.js';
 import { Dumbbells, HeadlineNote, stressItems, dumbbellTable, dumbbellSvg, dumbbellLegend } from '@/tabs/ai/Headline.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { iconFor } from '@/lib/concepts.js';
@@ -28,8 +28,7 @@ import { SOURCES as LIT } from '@/data/literature.js';
 import { investmentFlags, I_FLAG_PCT, belowThrough, investHighTo } from '@/tabs/explore/caveats.js';
 import { SENS } from '@/tabs/explore/SensitivityTable.jsx';
 import { payCaveat, payWhy, payPath, paySteadyFrom } from '@/tabs/story/part2/caveats.js';
-import { CENTRAL, BOUND, LATE_YEAR, SCEN_NAME as SN, ARM_COLOR } from '@/tabs/ai/surprise.js';
-import { TipTarget } from '@/components/ab/Tip.jsx';
+import { CENTRAL, BOUND, LATE_YEAR, SCEN_NAME as SN } from '@/tabs/ai/surprise.js';
 import { VERSION_TOKEN, versionName } from '@/lib/versionColors.js';
 import MathSym, { symText } from '@/components/ui/MathSym.jsx';
 
@@ -98,7 +97,7 @@ const COINCIDE = 0.005;
 // the page (the wall's pill); a tidy card draws every version.
 export function PathCard({
   sid, v, title, name, icon, years = WINDOW_YEARS, unit = '%', scale = 1, dp = 2, endDp = 2, finding, about, method = 'closures', markers, id, unitLine: unitText, ends = true, notes,
-  tile = false, open = false, onToggle, sources = true, heading, more, moreId, bands, tidy = false,
+  height = 260, controls, explain, sources = true, heading, more, moreId, bands, tidy = false,
 }) {
   const { st } = useNav();
   const rule = st.rule;
@@ -129,47 +128,31 @@ export function PathCard({
   // so the card prints no second unit line; a tidy card, whose SVG draws
   // none, prints `unitLine` as its one unit line.
   const ofGdp = v === 'debt_gdp_pp' || v === 'tax_gdp_pp';
-  const yTitle = `Gap vs forecast path, ${unit === '%' ? '%' : ofGdp ? 'pp of GDP' : 'pp'}`;
+  const yTitle = unit === '%' ? UNIT.pct() : ofGdp ? UNIT.gdp() : UNIT.pp();
   const unitLine = unitText ?? yTitle;
   // item 36's rows (Card.jsx cardMore); a tidy card's own groups (item 17's
   // Units) already say them
   const rows = tidy ? [] : [
     unit === '%' ? null : { label: 'Measure', text: `pp is percentage points${ofGdp ? ' of GDP' : ''}.` },
     { label: 'Compared with', text: 'The OBR’s central forecast path; the zero line is the path.' },
-    { label: 'Period', text: `${years[0]}–${last}.` },
+    { label: 'Period', text: [`${years[0]}–${last}.`, STARTS_APART].filter(Boolean).join(' ') },
   ];
-  // In the small-multiple wall (tile) the card is compact: title, download
-  // and chart; the wall carries the arms control and the legend once. Opened
-  // (click or Enter on the title), it spans the wall and shows its finding,
-  // notes and "About this chart" too.
-  const full = !tile || open;
-  // end labels: a full-size chart names each line, with its value and unit
-  const named = !tidy && !(ends && tile && !open);
-  // a wall tile's title carries its unit ("Interest rate, pp"); the wall's
-  // units line above the grid says what the unit measures, so a closed tile
-  // draws no y title of its own
-  const shortUnit = unit === '%' ? '%' : 'pp';
-  const head = tile ? (
-    <button type="button" className="ex-tile-open" aria-expanded={open} onClick={onToggle} title={open ? 'Back to the wall (Escape)' : 'Enlarge this chart'}>
-      <span data-axis-title={open ? undefined : 'y'}>{`${title}, ${shortUnit}`}</span>
-      <Icon name={open ? 'x' : 'arrowUpRight'} size={14} strokeWidth={2} />
-    </button>
-  ) : (
-    title
-  );
+  // end labels: each line's name, with its value and unit
+  const named = !tidy;
   return (
     <Card
       id={id}
       icon={icon}
-      title={heading ?? head}
-      className={tile ? `ex-tile${open ? ' is-open' : ''}` : ''}
-      finding={full ? (typeof shown === 'string' ? <Lead c="canSay">{shown}</Lead> : shown) : null}
+      title={heading ?? title}
+      finding={typeof shown === 'string' ? <Lead c="canSay">{shown}</Lead> : shown}
+      controls={controls}
+      explain={explain}
       unit={tidy ? <Lead c="measure"><span data-axis-title="y">{unitLine}</span></Lead> : null}
-      legend={tile ? null : <VersionLegend arms={tidy ? arms : []} closure={st.closure} />}
+      legend={<VersionLegend arms={tidy ? arms : []} closure={st.closure} />}
       moreId={moreId}
-      more={full ? [...(more ?? []), ...rows] : null}
-      about={full && about?.caveats ? { caveats: about.caveats } : null}
-      notes={full && notes?.length ? notes : null}
+      more={[...(more ?? []), ...rows]}
+      about={about?.caveats ? { caveats: about.caveats } : null}
+      notes={notes?.length ? notes : null}
       sources={sourcesItems({ sid, method, closures: sources ? undefined : [], code: sources })}
       download={{
         title: `${title}, ${years[0]}–${last}`,
@@ -184,32 +167,28 @@ export function PathCard({
         <LineChart
           x={years}
           series={series}
-          height={tile ? (open ? 340 : 260) : 260}
-          // a closed tile: 3 to 5 ticks with zero always on its scale
-          thin={tidy || (tile && !open)}
-          // a full-size chart names each line at its end, with its value;
-          // a closed tile prints values only (its wall's GNI and GDP tiles,
-          // which print no value, name the lines in the same colours)
+          height={height}
+          // a tidy card: 3 to 5 ticks with zero always on its scale
+          thin={tidy}
+          // each line's name and value at its end
           endLabel={named ? 'name' : 'value'}
           noValue={!ends}
           unit={unit}
           tipTitle={title}
-          yUnit={tidy || (tile && !open) ? null : yTitle}
+          yUnit={tidy ? null : yTitle}
           yTitleTop
-          xUnit={tidy || (tile && !open) ? null : 'Year'}
-          zeroNote={tidy ? 'Forecast path' : tile && !open ? null : 'Forecast path = 0'}
+          xUnit={tidy ? null : 'Year'}
+          zeroNote={tidy ? 'Forecast path' : 'Forecast path = 0'}
           zeroAtEnd={tidy}
-          markers={markers ?? [{ year: SURPRISE_YEAR, label: tile && !open ? '' : 'Extra AI starts' }]}
-          bands={bands ?? [{ year: HEADLINE_YEAR, label: tile && !open ? '' : 'Headline year' }]}
+          markers={markers ?? [{ year: SURPRISE_YEAR, label: 'Extra AI starts' }]}
+          bands={bands ?? [{ year: HEADLINE_YEAR, label: 'Headline year' }]}
           valueFormat={(x) => `${signed(x, endDp)}${named && ends ? unit : ''}`}
           tipFormat={(x) => signed(x, dp)}
           ariaLabel={`${title} against the OBR’s central forecast path, ${years[0]} to ${last}, ${SCEN_NAME[sid]}, ${closureWords(st.closure)}, ${ruleLabel(rule).toLowerCase()}`}
         />
       ) : (
         <div className="unpublished-plot">
-          {/* a wall tile says only "not yet solved"; the wall's notice, once,
-              says where to go (R3-02) */}
-          <Items items={sentenceItems(tile && arms.length ? `${PENDING[0].toUpperCase()}${PENDING.slice(1)}.` : emptyText(arms, st.closure, rule, sid))} />
+          <Items items={sentenceItems(emptyText(arms, st.closure, rule, sid))} />
         </div>
       )}
     </Card>
@@ -412,7 +391,7 @@ function IncomePanel({ sid }) {
           finding={ruleSolved(st.rule, sid) ? <MeasuresFinding sid={sid} arms={st.arms} closure={st.closure} rule={st.rule} /> : null}
           // the sentence runs the card's full width (push D, Q6b)
           leadFull
-          unit={<span data-axis-title="y">{`% gap vs forecast path, ${HEADLINE_YEAR}`}</span>}
+          unit={<span data-axis-title="y">{UNIT.pct(HEADLINE_YEAR)}</span>}
           controls={<Pill className="is-card" title="Options for this chart" name={MEASURES_TITLE} sections={[versionsShownSection(st, set)]} />}
           legend={
             st.closure === 'both' ? (
@@ -502,111 +481,90 @@ const INCOME_TILES = [
   },
 ];
 
-// The wall's legend items: each version in its line's own stroke colour
-// (ARM_COLOR, the colour seriesFor gives the charts).
-const wallVersionItems = (arms) => ARMS.filter((a) => arms.includes(a.id)).map((a) => ({ key: a.id, label: versionName(a), color: ARM_COLOR[a.id] }));
-// The three reading hints, in the "How to read" popover.
-export const WALL_HINTS = [
-  { key: 'zero', icon: iconFor('onPath'), text: 'Zero line: the OBR’s central forecast path' },
-  { key: 'years', icon: iconFor('shock'), text: `Dotted: ${SURPRISE_YEAR}, extra AI starts; shaded: ${HEADLINE_YEAR}` },
-  { key: 'open', icon: iconFor('enlarge'), text: 'Click or tap a title to enlarge' },
-];
-function WallHints() {
+// The economy in one chart (Vahid, 11 Dec: "one nice plot with expandable
+// options to choose any of those"): a picker names the measure drawn; opened,
+// it lists all eight, each with its icon and a small picture of the main
+// version's path. The old group anchors land here and choose their measure.
+const TILES = [...INCOME_TILES.map((r) => ({ ...r, group: 'Income' })), ...ECONOMY.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))];
+const ANCHOR_MEASURE = { 'economy-demand': 'C', 'economy-factors': 'K', 'economy-prices': 'r_bp' };
+
+function Spark({ ys }) {
+  if (!ys?.length) return <span className="ex-pick-spark" aria-hidden="true" />;
+  const lo = Math.min(0, ...ys);
+  const hi = Math.max(0, ...ys);
+  const Y = (v) => 18 - ((v - lo) / (hi - lo || 1)) * 16;
   return (
-    <span className="ex-wall-key" role="list" aria-label="How to read the wall">
-      {WALL_HINTS.map((h) => (
-        <span key={h.key} role="listitem">
-          <Icon name={h.icon} size={14} /> {h.text}
-        </span>
-      ))}
-    </span>
+    <svg className="ex-pick-spark" viewBox="0 0 48 20" aria-hidden="true">
+      <line x1="0" x2="48" y1={Y(0)} y2={Y(0)} />
+      <polyline points={ys.map((v, i) => `${((i / (ys.length - 1)) * 48).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')} />
+    </svg>
   );
 }
 
-// The economy as one small-multiple wall: eight path charts (two to a row
-// at desktop widths, one on a phone) on the same years, one arms control,
-// one units line and one legend for them all; each tile's title carries its
-// unit and its lines end in their headline-year values. A
-// tile opens in place across the wall (click or Enter on its title; Escape
-// or the title again closes it), and each keeps its own download. The first
-// tile of each group keeps the group's old section id, so links still land.
+function MeasurePicker({ sid, v, onPick }) {
+  const { st } = useNav();
+  const [open, setOpen] = useState(false);
+  const cl = primaryClosure(st.closure);
+  const now = TILES.find((t) => t.v === v);
+  return (
+    <div className={`ex-pick${open ? ' is-open' : ''}`} onKeyDown={(e) => (e.key === 'Escape' ? setOpen(false) : null)}>
+      <button type="button" className="ex-pick-btn" aria-expanded={open} aria-controls="ex-pick-list" onClick={() => setOpen((o) => !o)}>
+        <Icon name={iconFor(now.concept)} size={18} />
+        <span className="ex-pick-now">{now.title}</span>
+        <span className="ex-pick-hint">{open ? 'Close the list' : `Choose from ${TILES.length} measures`}</span>
+        <Icon name="chevronDown" size={16} className="ex-pick-chev" />
+      </button>
+      <ul id="ex-pick-list" className="ex-pick-list" hidden={!open} aria-label="Measures">
+        {TILES.map((t) => (
+          <li key={t.v}>
+            <button type="button" className="ex-pick-opt" aria-pressed={t.v === v} data-measure={t.v} onClick={() => onPick(t.v)}>
+              <Icon name={iconFor(t.concept)} size={18} />
+              <span>{t.title}</span>
+              <Spark ys={path(sid, 'tfp', cl, t.v, st.rule)} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function EconomyPanel({ sid }) {
   const { st, set } = useNav();
-  const [open, setOpen] = useState(null);
-  const tiles = [
-    ...INCOME_TILES.map((r) => ({ ...r, group: 'Income' })),
-    ...ECONOMY.flatMap((g) => g.rows.map((r, i) => ({ ...r, group: g.group, groupId: i ? null : `economy-${g.group.split(' ')[0].toLowerCase()}` }))),
-  ];
-  const toggle = (v) => setOpen((o) => (o === v ? null : v));
-  const onKey = (e) => {
-    if (e.key !== 'Escape' || open == null) return;
-    const btn = e.currentTarget.querySelector('.ex-tile.is-open .ex-tile-open');
-    setOpen(null);
-    btn?.focus();
-  };
+  const [picked, setPicked] = useState(null);
+  const v = picked ?? ANCHOR_MEASURE[st.anchor] ?? 'Y';
+  const r = TILES.find((t) => t.v === v);
   return (
-    <section aria-label="The economy, path by path" className="ex-wall-section">
-      <SectionHeading id="economy-wall" icon={iconFor('path')} title={`The economy, ${FIRST_YEAR}–${HEADLINE_YEAR}`}>
-        <Lead c="measure">Eight measures, each against the OBR’s central forecast path</Lead>
+    <section aria-label="The economy, one measure at a time" className="ex-wall-section">
+      <SectionHeading id="economy-wall" icon={iconFor('path')} title={`The economy, ${CHART_START}–${HEADLINE_YEAR}`}>
+        <Lead c="measure">Pick a measure to see how far AI moves it from the OBR’s central forecast path</Lead>
       </SectionHeading>
-      {seriesFor(sid, 'Y', WINDOW_YEARS, st.arms, st.closure, 1, st.rule).length || !st.arms.length ? null : (
-        <p className="page-a-text ex-wall-notice">{emptyText(st.arms, st.closure, st.rule, sid)}</p>
-      )}
-      {/* one toolbar (push D, Q6c): the versions shown (item 37: a
-          section of the wall's pill, no chip toggles), the one legend
-          inline (the versions in the charts' own stroke colours, and the
-          line styles under Both), and the three reading hints in one
-          "How to read" popover (hover, focus or tap); then the unit line */}
-      <div className="ex-wall-head">
-        <Pill className="is-card" title="Options for every chart on the wall" name={`The economy, ${FIRST_YEAR}–${HEADLINE_YEAR}`} sections={[versionsShownSection(st, set)]} />
-        <Legend className="ex-wall-legend" label="Versions" items={[...wallVersionItems(st.arms), ...closureKeyItems(st.closure)]} />
-        <TipTarget className="ex-wall-how" label="How to read the wall" tip={<WallHints />}>
-          <Icon name="info" size={14} />
-          <span>How to read</span>
-        </TipTarget>
-      </div>
-      <p className="ex-wall-units" data-axis-title="y">
-        Gap vs forecast path: % for levels, pp for rates and shares
-      </p>
-      {/* one fold for the wall (item 36, E2): a closed tile carries none */}
-      <MoreInfo
-        id="economy-wall-more"
-        groups={[
-          {
-            key: 'read',
-            title: 'How to read',
-            items: [
-              { key: 'mea', head: 'Measure', text: 'pp is percentage points, for the interest rate and the labour share; every other tile is a % gap.' },
-              { key: 'cmp', head: 'Compared with', text: 'The OBR’s central forecast path; each tile’s zero line is the path.' },
-              { key: 'per', head: 'Period', text: `${WINDOW_YEARS[0]}–${WINDOW_YEARS[WINDOW_YEARS.length - 1]}.` },
-            ],
-          },
-        ]}
+      {Object.keys(ANCHOR_MEASURE).map((id) => (
+        <span key={id} id={id} className="ex-wall-anchor" />
+      ))}
+      <PathCard
+        key={v}
+        id="economy-chart"
+        sid={sid}
+        v={v}
+        title={r.title}
+        heading="Gap from the forecast path, by version"
+        name={r.name}
+        icon={iconFor('compare')}
+        unit={r.unit ?? '%'}
+        scale={r.scale ?? 1}
+        height={380}
+        controls={
+          <>
+            <MeasurePicker sid={sid} v={v} onPick={setPicked} />
+            <Pill className="is-card" title="Versions on this chart" name={r.title} sections={[versionsShownSection(st, set)]} />
+          </>
+        }
+        explain={MEASURE_EXPLAIN[v]}
+        finding={v === 'C' ? (consumptionFinding(sid, st.closure, st.rule) ?? undefined) : v === 'NNI' ? (gniBeside(sid, st.closure, st.rule) ?? undefined) : v === 'labour_share_pp' ? (coincideFinding(sid, st.closure, st.rule) ?? undefined) : undefined}
+        about={typeof r.about === 'function' ? r.about(sid, st.closure, st.rule) : r.about}
+        method={r.method ?? 'model'}
       />
-      <div className="ex-wall" onKeyDown={onKey}>
-        {tiles.map((r) => (
-          <div key={r.v} className={`ex-wall-cell${open === r.v ? ' is-open' : ''}`} id={r.groupId ?? undefined} data-group={r.group}>
-            <PathCard
-              tile
-              open={open === r.v}
-              onToggle={() => toggle(r.v)}
-              id={`tile-${r.v}`}
-              sid={sid}
-              v={r.v}
-              title={r.title}
-              name={r.name}
-              icon={iconFor(r.concept)}
-              unit={r.unit ?? '%'}
-              scale={r.scale ?? 1}
-              endDp={2}
-              ends={r.ends ?? true}
-              finding={r.v === 'C' ? (consumptionFinding(sid, st.closure, st.rule) ?? undefined) : r.v === 'NNI' ? (gniBeside(sid, st.closure, st.rule) ?? undefined) : r.v === 'labour_share_pp' ? (coincideFinding(sid, st.closure, st.rule) ?? undefined) : undefined}
-              about={typeof r.about === 'function' ? r.about(sid, st.closure, st.rule) : r.about}
-              method={r.method ?? 'model'}
-            />
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

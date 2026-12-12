@@ -3,8 +3,8 @@ import IconLine from '@/components/ui/IconLine.jsx';
 
 // One finding in one box (item-18-fable.md): an optional plain icon and a
 // bold lead (title-level, so no full stop: Vahid, 18 Nov; a trailing one in
-// the caller's words is dropped here), then two or three plain lines (full sentences, no icons, no
-// bullets), an optional note, and optional children (a chart or a table)
+// the caller's words is dropped here), then two or three plain lines (full
+// sentences; a line may be { icon, text } to lead with its icon), an optional note, and optional children (a chart or a table)
 // under them. A white box with a hairline border, like a card: no tint,
 // no bar, no pills. `actions` (optional) sits at the end of the lead row:
 // a card's sources and download buttons. The text follows the pickers, so
@@ -39,9 +39,15 @@ export default function Finding({ id, icon, lead, lines = [], note, actions, chi
       </div>
       {shown.length ? (
         <ul className="finding-lines" aria-live="polite">
-          {shown.map((l, i) => (
-            <li key={i}>{l}</li>
-          ))}
+          {shown.map((l, i) =>
+            l.icon ? (
+              <IconLine as="li" key={i} concept={l.icon}>
+                {l.text}
+              </IconLine>
+            ) : (
+              <li key={i}>{l}</li>
+            ),
+          )}
         </ul>
       ) : null}
       {note ? <p className="finding-note">{note}</p> : null}

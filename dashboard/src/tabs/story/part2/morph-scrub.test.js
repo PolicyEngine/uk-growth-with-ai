@@ -4,6 +4,7 @@
 // zero line on its axis's 0, no line drawn between two scales, every dot
 // on its own line, and the gap line and its labels only once the gap axis
 // is in place. Reduced motion: the end state.
+import { CHART_START } from '@/tabs/ai/surprise.js';
 import { describe, expect, it } from 'vitest';
 import S from '@/lib/activeData.js';
 import { morphGeometry, scrubFrame, scrubLayout, SCRUB_SWAP } from './Morph.jsx';
@@ -36,7 +37,7 @@ describe('the growth-to-gap scrub', () => {
       const L = scrubLayout(scrubFrame(t), a, b);
       expect(same(L.act, a.act) && same(L.obr, a.obr) && same(L.gap, b.gap), `t=${t}`).toBe(true);
       // the gap line's x domain is the gap axis's: every point on b's x scale
-      for (const [x] of L.gap) expect(x).toBeGreaterThanOrEqual(b.X(S.surprise_year) - 1e-9);
+      for (const [x] of L.gap) expect(x).toBeGreaterThanOrEqual(b.X(CHART_START) - 1e-9);
     }
   });
   it('shows the gap line, its labels and ring only after the gap axis is in place, and fades the growth lines before', () => {

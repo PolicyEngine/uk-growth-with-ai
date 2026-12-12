@@ -230,7 +230,7 @@ function DecilesFigure({ ctx }) {
 }
 
 // Two steps, each one sentence about the bars it names; no folds.
-const topSentence = SHAPE.topNearZero ? 'decile 10 barely moves' : VALUES[9] >= 0 ? 'decile 10 gains' : 'decile 10 falls least';
+const topSentence = SHAPE.topNearZero ? 'decile 10 nets out near zero' : VALUES[9] >= 0 ? 'decile 10 gains' : 'decile 10 falls least';
 export const DECILE_STEPS = [
   {
     id: 'p3-deciles-step',

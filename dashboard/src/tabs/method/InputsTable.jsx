@@ -267,7 +267,6 @@ export default function InputsTable() {
           );
         })}
       </table>
-      <p className="mx-sub mx-inputs-foot">Open a row for its arithmetic</p>
     </div>
   );
 }

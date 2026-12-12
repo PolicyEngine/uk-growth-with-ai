@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import S from '@/lib/activeData.js';
-import { financesFinding, debtTitle } from '@/tabs/ai/financesInfo.js';
+import { financesFinding, debtHeld } from '@/tabs/ai/financesInfo.js';
 import { taxSized, taxSizing, CAUSES, effectTag, understates, taxTitle, taxTitleFor, TAX_TITLE } from '@/tabs/ai/FinancesSection.jsx';
 
 const Y = S.years;
@@ -39,7 +39,7 @@ describe('item 38: the Public finances summary', () => {
           const f = financesFinding(sid, closure, rule);
           const done = ['tfp', 'tz', 'ss'].every((a) => rec(sid, a, cl, rule)?.status === 'done');
           if (!done) return expect(f).toBeNull();
-          if (rule === 'dn' && /stays on the forecast path/.test(debtTitle(sid, closure, rule))) {
+          if (rule === 'dn' && debtHeld(sid, closure, rule)) {
             expect(f.lead).toBe(`Under debt-neutral transfers, transfers to households hold debt as a share of GDP on the forecast path from ${S.surprise_year + 1}; the tax share still moves`);
             expect(words(f.lead)).toBeLessThanOrEqual(WORDS_MAX);
             return expect(f.note).toBeNull();
@@ -124,7 +124,7 @@ describe('the tax card: each row tags its own direction; the title follows the s
   });
   it('the title: the claim only when the model\'s fall is the smaller', () => {
     expect(taxTitle({ kind: 'more' })).toBe(TAX_TITLE);
-    for (const sized of [{ kind: 'within' }, { kind: 'up' }, null, undefined]) expect(taxTitle(sized)).toBe('The macro model’s revenue gap against OBR tax rates');
+    for (const sized of [{ kind: 'within' }, { kind: 'up' }, null, undefined]) expect(taxTitle(sized)).toBe('Revenue gap against OBR tax rates');
     expect(taxTitle(taxSized(-0.5, -1.6))).not.toBe(TAX_TITLE);
     const z = (sid, rule) => taxSized(g(sid, 'tfp', 'zk0.1', 'tax_gdp_pp', rule), g(sid, 'tfp', 'zk0.1', 'labour_share_pp', rule));
     for (const sid of S.scenarios.map((x) => x.id)) expect(taxTitleFor(sid, 'common')).toBe(taxTitle(z(sid, 'common')));

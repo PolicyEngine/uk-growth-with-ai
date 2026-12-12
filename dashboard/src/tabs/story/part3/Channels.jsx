@@ -114,15 +114,6 @@ function ChannelsFigure({ ctx }) {
         replay={e.replay}
         source={<ChannelsSource />}
       />
-      {/* the budget key (Maria M2): a cost runs right, extra revenue left */}
-      <Legend
-        label="Budget effect"
-        items={[
-          { key: 'cost', label: 'Cost', kind: 'block', color: 'var(--c-loss)' },
-          { key: 'revenue', label: 'Extra revenue', kind: 'block', color: 'var(--c-gain)' },
-          { key: 'net', label: 'Net', kind: 'block', color: 'var(--pe-gray-800)' },
-        ]}
-      />
       {/* hover (M4): each row's run, its budget effect and value */}
       <ChartHover label="Cost to the public finances of each channel run alone, then their sum" items={TIPS}>
         <ol className="p3-rows p3-wf">
@@ -175,6 +166,15 @@ function ChannelsFigure({ ctx }) {
           £0bn: no change
         </span>
       </span>
+      {/* the budget key (Maria M2): a cost runs right, extra revenue left */}
+      <Legend
+        label="Budget effect"
+        items={[
+          { key: 'cost', label: 'Cost', kind: 'block', color: 'var(--c-loss)' },
+          { key: 'revenue', label: 'Extra revenue', kind: 'block', color: 'var(--c-gain)' },
+          { key: 'net', label: 'Net', kind: 'block', color: 'var(--pe-gray-800)' },
+        ]}
+      />
       <Essential icon="excluded">Dividend tax is counted; corporation tax on the profits is not</Essential>
     </figure>
   );

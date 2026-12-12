@@ -1,25 +1,33 @@
 'use client';
 
 import Icon from '@/components/ab/Icon.jsx';
+import IconLine from '@/components/ui/IconLine.jsx';
 import { iconFor } from '@/lib/concepts.js';
 import { NavLink } from '@/lib/nav.jsx';
 import { mathNodes } from '@/components/ui/MathSym.jsx';
 
-// Short items in place of prose, about a dozen words each. Round 1 icon
-// rule: items of one kind take a 4px dot (CSS), no icon; pass `icons` for
-// a list whose items are unlike kinds (at most 4), and each item's `icon`
-// (a concept name from lib/concepts.js) leads it.
+// Short items in place of prose, about a dozen words each. Each item's
+// `icon` (a concept name from lib/concepts.js) leads it (Vahid, 11 Dec
+// 2026: "use icons everywhere"); a list where any item names none, or
+// `icons={false}`, takes a 4px dot (CSS) instead.
 //
 //   <Items items={[{ icon: 'gapUp', text: <>GDP <strong>+0.92%</strong> above the path</> }]} />
-export function Items({ items, className = '', icons = false }) {
+export function Items({ items, className = '', icons = true }) {
+  const shown = items.filter(Boolean);
+  const led = icons && shown.every((it) => it.icon);
   return (
-    <ul className={`story-items${icons ? ' has-icons' : ''} ${className}`}>
-      {items.filter(Boolean).map((it, i) => (
-        <li key={it.key ?? i}>
-          {icons ? <Icon name={iconFor(it.icon)} size={16} className="story-item-icon" /> : null}
-          <span className="story-item-text">{mathNodes(it.text)}</span>
-        </li>
-      ))}
+    <ul className={`story-items${led ? ' has-icons' : ''} ${className}`}>
+      {shown.map((it, i) =>
+        led ? (
+          <IconLine as="li" key={it.key ?? i} concept={it.icon} textClassName="story-item-text">
+            {mathNodes(it.text)}
+          </IconLine>
+        ) : (
+          <li key={it.key ?? i}>
+            <span className="story-item-text">{mathNodes(it.text)}</span>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

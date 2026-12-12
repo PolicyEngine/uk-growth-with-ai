@@ -491,13 +491,6 @@ p.mx-axis-title.is-x {
   color: var(--pe-gray-800);
 }
 
-/* Method card grids: one Details fold under the grid, not one per card */
-.mx-foldgrid > .disclosure-in-card {
-  margin-top: 8px;
-}
-.mx-foldgrid > .disclosure-in-card > .disclosure-toggle {
-  padding-top: 10px;
-}
 @media (min-width: 900px) {
   .mx-limit-list {
     max-width: none;

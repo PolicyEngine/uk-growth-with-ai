@@ -72,7 +72,7 @@ export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, 
   const [ref, W] = useWidth(560);
   const narrow = W < NARROW;
   const L = 48;
-  const B = xTitle ? 40 : 24;
+  const B = xTitle ? 48 : 24;
   const T = yTitle ? 24 : 12;
   const R = 18;
   const pw = W - L - R;

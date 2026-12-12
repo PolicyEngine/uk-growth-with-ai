@@ -74,7 +74,12 @@ describe('Inputs and sources', () => {
         for (const r of all) expect(container.querySelector(`#${r.id}`).hidden, r.id).toBe(false);
       }
     }
-    expect(container.textContent).toContain('Open a row for its arithmetic');
+    // the how-to-read line is one of the page's opening bullets, not a loose
+    // line under the table (Vahid, 11 Dec 2026)
+    expect(container.textContent).not.toContain('Open a row for its arithmetic');
+    cleanup();
+    const page = render(<NavProvider><InputsPage /></NavProvider>).container;
+    expect(page.querySelector('.points').textContent).toContain('Open a row for its arithmetic');
   });
   it('opens a closed input group when a link reveals one of its rows', async () => {
     const { act } = await import('@testing-library/react');

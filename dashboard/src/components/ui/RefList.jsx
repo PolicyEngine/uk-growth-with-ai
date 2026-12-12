@@ -1,5 +1,10 @@
 import IconText from '@/tabs/method/IconText.jsx';
+import Icon from '@/components/ab/Icon.jsx';
+import { iconFor } from '@/lib/concepts.js';
 import { REFERENCES } from '@/data/references.js';
+
+// one icon per kind of source (Vahid, 11 Dec: sources in boxes)
+const GROUP_ICON = { uk: 'finances', model: 'model', household: 'households', software: 'code' };
 
 // One reference list (Method redesign, section 7): Evidence's #sources
 // lists every reference in four groups, and each model page the ones it
@@ -22,6 +27,7 @@ export default function RefList({ ids, group, compact = false, className = '' })
         return (
           <li key={id} id={compact ? undefined : `src-${id}`} className="ref-item">
             <a href={r.url} target="_blank" rel="noopener noreferrer" className="ref-link">
+              <Icon name={iconFor(GROUP_ICON[r.group] ?? 'source')} size={18} className="ref-icon" />
               <span className="ref-key">{r.key}</span>
               {r.title ? <> <span className="ref-title">{r.title}</span></> : null}
               {r.loc ? <> <span className="ref-loc">{r.loc}</span></> : null}

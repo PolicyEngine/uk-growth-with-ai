@@ -13,11 +13,11 @@
      series colour, which no chart draws; it has its own name now. Line and
      swatch colours are 3:1 or more on white, text colours 4.5:1. */
   --version-tfp: #026aa2;
-  --version-tz: #b8860b;
-  --version-ss: #4338ca;
+  --version-tz: #9a3412;
+  --version-ss: #7c3aed;
   --version-tfp-text: #026aa2;
-  --version-tz-text: #8a6508;
-  --version-ss-text: #4338ca;
+  --version-tz-text: #7c2d12;
+  --version-ss-text: #7c3aed;
   --band-height: 52px;
   --tabs-height: 44px;
   --subtabs-height: 40px;

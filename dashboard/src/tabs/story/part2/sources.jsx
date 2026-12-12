@@ -81,7 +81,7 @@ export function modelItems(files = [], method = 'm-model') {
 // The output split's one "Sources and notes" button: its settings (the
 // closure, then `where`: "UK central, main arm, common fiscal rule") and
 // how it is counted, then the model's sources.
-export function OutputSource({ closure, where }) {
+export function OutputSource({ closure, where, why = [] }) {
   return (
     <ModelSourceButton
       method="m-measures"
@@ -103,6 +103,7 @@ export function OutputSource({ closure, where }) {
             { icon: 'caveat', text: 'Rounded: parts may not add up' },
           ],
         },
+        ...(why.length ? [{ title: 'Why labour income falls', notes: why }] : []),
       ]}
     />
   );

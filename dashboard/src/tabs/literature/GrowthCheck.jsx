@@ -131,14 +131,6 @@ export default function GrowthCheck() {
           </p>
         </div>
         <div className="mx-kpi-chart" role="group" aria-label={`GDP growth by year, ${span}: macro model forecast path bars, OBR forecast marks`}>
-          <ul className="ev-kpi-key" aria-hidden="true">
-            <li>
-              <span className="ev-kpi-key-bar" /> Macro model forecast path
-            </li>
-            <li>
-              <span className="ev-kpi-key-obr" /> {OBR_GROWTH.label}
-            </li>
-          </ul>
           <p className="mx-axis-title ev-kpi-axis">
             <IconText icon="measure">
               <span data-axis-title="y">Real GDP growth, % a year</span>
@@ -184,6 +176,14 @@ export default function GrowthCheck() {
           </div>
         </div>
       </div>
+      <ul className="ev-kpi-key" aria-hidden="true">
+        <li>
+          <span className="ev-kpi-key-bar" /> Macro model forecast path
+        </li>
+        <li>
+          <span className="ev-kpi-key-obr" /> {OBR_GROWTH.label}
+        </li>
+      </ul>
     </Card>
   );
 }

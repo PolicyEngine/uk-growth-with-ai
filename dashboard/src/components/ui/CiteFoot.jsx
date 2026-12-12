@@ -12,7 +12,10 @@ import { CITE_TEXT } from '@/tabs/code/cite.js';
 export default function CiteFoot() {
   return (
     <div className="cite-foot">
-      <h3 className="cite-foot-h">Cite this page</h3>
+      <h3 className="cite-foot-h">
+        <Icon name="book" size={18} />
+        <span>Cite this page</span>
+      </h3>
       <div className="cite-foot-row">
         <p className="page-cite" data-cite="">
           {CITE_TEXT}

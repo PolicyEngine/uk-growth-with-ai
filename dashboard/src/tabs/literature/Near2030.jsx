@@ -1,5 +1,6 @@
 'use client';
 
+import Points from '@/components/ui/Points.jsx';
 import Card from '@/components/ui/Card.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { NavLink } from '@/lib/nav.jsx';
@@ -120,6 +121,11 @@ export function nearTable() {
   };
 }
 
+// on the page the measure sits under its source and the basis under its
+// level, so five columns fit the card; the download keeps all seven
+const SHOWN = COLS.filter((c) => c !== 'Measure' && c !== 'Printed or derived');
+
+const NOTE_ICONS = ['ai', 'gdp', 'capital', 'caveat'];
 export default function Near2030() {
   const ours = ourValue();
   return (
@@ -163,7 +169,7 @@ export default function Near2030() {
         <table className="data-table evidence-table ev-table ev-near-table">
           <thead>
             <tr>
-              {COLS.map((c) => (
+              {SHOWN.map((c) => (
                 <th key={c} scope="col">
                   {c}
                 </th>
@@ -175,51 +181,45 @@ export default function Near2030() {
               <th scope="row" data-label="Source">
                 <NavLink tab="explore" sub="economy" anchor="economy-wall">
                   Macro model (this study)
-                </NavLink>
+                </NavLink>{' '}
+                <span className="ev-measure">GDP, automation + productivity</span>
               </th>
-              <td data-label="Measure">GDP, automation + productivity</td>
-              <td data-label="Level" className="ev-value">
-                {ours ?? 'not yet solved'}
+              <td data-label="Level">
+                <span className="ev-value">{ours ?? 'not yet solved'}</span> <span className="ev-measure">From the data</span>
               </td>
               <td data-label="Productivity input">{ourInput() ?? 'not yet solved'}</td>
               <td data-label="Horizon">
                 {HEADLINE_YEAR}, year {YEAR_N}
               </td>
               <td data-label="Baseline">Forecast path, which already includes the OBR’s AI effect</td>
-              <td data-label="Printed or derived">From the data</td>
             </tr>
             {NEAR_ROWS.map((r) => (
               <tr key={r.id} data-row={r.id}>
                 <th scope="row" data-label="Source">
                   <a href={r.href} target="_blank" rel="noreferrer">
                     {r.source}
-                  </a>
+                  </a>{' '}
+                  <span className="ev-measure">{r.measure}</span>
                 </th>
-                <td data-label="Measure">{r.measure}</td>
-                <td data-label="Level" className="ev-value">
-                  {r.value}
+                <td data-label="Level">
+                  <span className="ev-value">{r.value}</span> <span className="ev-measure">{r.kind}</span>
                 </td>
                 <td data-label="Productivity input">{r.input}</td>
                 <td data-label="Horizon">{r.horizon}</td>
                 <td data-label="Baseline">{r.baseline}</td>
-                <td data-label="Printed or derived">{r.kind}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {imfNote() ? (
-        <div className="ev-near-note" data-claim="imf-note">
-          {imfNote()
-            .split(/(?<=\.) (?=[A-Z])/)
-            .map((t, i) => (
-              <p key={i}>{i ? t : <IconText icon="compare">{t}</IconText>}</p>
-            ))}
-        </div>
-      ) : null}
-      <p className="ev-near-note">
-        <IconText icon="forecast">{overlapNote()}</IconText>
-      </p>
+      <div className="ev-near-note">
+        {imfNote() ? (
+          <div data-claim="imf-note">
+            <Points items={imfNote().split(/(?<=\.) (?=[A-Z])/).map((t, i) => [NOTE_ICONS[i] ?? 'compare', t])} />
+          </div>
+        ) : null}
+        <Points items={[['forecast', overlapNote()]]} />
+      </div>
     </Card>
   );
 }

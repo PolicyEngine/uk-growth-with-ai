@@ -519,6 +519,20 @@ def extras(cmc: dict, low: dict, model_year: str) -> dict:
                  for k, lab in comp_rows],
         "total_bn": r(cd["total"]["mean"], 2),
     }
+    # the cost with dividends scaled to the HMRC-based total (Vahid, 11 Dec 2026)
+    dv = jload(F_DIVC)
+    ddiv = dv["paired_difference_div_uniform_minus_central"]["exchequer_cost_bn"]["mean"]
+    assert abs(dv["div_uniform"]["exchequer_cost_bn"]["mean"] - dv["central"]["exchequer_cost_bn"]["mean"] - ddiv) < 1e-6
+    cov = dv["coverage"]["dividend_income"]
+    cost_components["dividends_scaled"] = {
+        "draws": int(dv["draws"]), "file": F_DIVC,
+        "key": "central, div_uniform and their paired difference: exchequer_cost_bn.mean; coverage.dividend_income",
+        "main_bn": r(dv["central"]["exchequer_cost_bn"]["mean"], 2),
+        "scaled_bn": r(dv["div_uniform"]["exchequer_cost_bn"]["mean"], 2),
+        "difference_bn": r(ddiv, 2),
+        "data_taxpayers_bn": r(cov["microcosm_taxpayers_bn"], 2), "hmrc_bn": r(cov["spi_bn"], 2),
+        "note": "HMRC Survey of Personal Incomes 2023-24, projected to the model year; people with income of \u00a312,570 or more.",
+    }
 
     # --- break-even values (results.tex, Table "Break-even values") ---------
     swg = sorted(rows(F_SWG), key=lambda x: float(x["survivor_wage_effect_pct"]))

@@ -22,6 +22,8 @@ const text = (container, extra = '') => {
   // a figure's notes behind its "Sources and notes" button are read as
   // present (SourceLine's hidden record), as the page's number check does
   c.querySelectorAll('[data-source-notes]').forEach((n) => n.removeAttribute('hidden'));
+  // the value tables live in More info (11 Dec 2026): read them as printed
+  c.querySelectorAll('[data-group="data"] .mi-data').forEach((n) => (n.closest('article') ?? c).append(n));
   c.querySelectorAll(`[data-axis], [data-input], [hidden]${extra}`).forEach((n) => n.remove());
   c.querySelectorAll('li, p, div, td, th').forEach((n) => n.append(' '));
   return c.textContent;
@@ -30,7 +32,8 @@ const text = (container, extra = '') => {
 // [data-more-info] text while the fold is closed)
 const foldText = (container) => {
   const c = container.cloneNode(true);
-  c.querySelectorAll('[data-axis], [data-input]').forEach((n) => n.remove());
+  // the value tables are the figures' home, not a restatement
+  c.querySelectorAll('[data-axis], [data-input], .mi-data').forEach((n) => n.remove());
   return [...c.querySelectorAll('[data-more-info]')].map((n) => n.textContent).join(' ');
 };
 const off = (got, exp) => [...new Set([...Object.keys(got), ...Object.keys(exp)])].filter((k) => got[k] !== exp[k]).map((k) => `${k}: printed ${got[k] ?? 0}, expected ${exp[k] ?? 0}`);
@@ -123,7 +126,8 @@ describe('HouseholdsExplore', () => {
       } else expect(links, card.id).toHaveLength(0);
       expect(card.querySelector('.hh-ref, [aria-label="Replay the animation"], [role="switch"], [role="radiogroup"], .axis-titles, .ex-axis-titles'), card.id).toBeNull();
       // one unit line, nothing joined to it
-      expect(card.querySelectorAll(':scope > .card-unit'), card.id).toHaveLength(1);
+      // (a plane's axes carry its titles, so it needs none)
+      expect(card.querySelectorAll(':scope > .card-unit').length, card.id).toBeLessThanOrEqual(1);
     }
     // no control anywhere on the page (section 5)
     expect(container.querySelectorAll('[role="switch"], [role="radiogroup"], .pill, select')).toHaveLength(0);
@@ -214,8 +218,10 @@ describe('HouseholdsExplore', () => {
     for (const card of container.querySelectorAll('article.card')) {
       const lead = card.querySelectorAll('.card-lead .hh-lead-s');
       expect(lead.length, card.id).toBeLessThanOrEqual(1);
-      if (lead.length) expect(words(flat(lead[0])), card.id).toBeLessThanOrEqual(25);
-      expect(card.querySelectorAll('.card-unit'), card.id).toHaveLength(1);
+      if (lead.length) expect(words(flat(lead[0])), card.id).toBeLessThanOrEqual(12);
+      expect(card.querySelectorAll('.card-unit').length, card.id).toBeLessThanOrEqual(1);
+      // one picture on the face: a table that repeats it is in More info
+      if (card.querySelector('.hh-pt')) expect([...card.querySelectorAll('table')].every((t) => t.closest('[data-more-info]')), card.id).toBe(true);
     }
     // moved to More info, not dropped
     const fold = (id) => container.querySelector(`#${id} [data-more-info]`).textContent;
@@ -223,10 +229,10 @@ describe('HouseholdsExplore', () => {
     expect(fold('hh-ladder')).toMatch(/Wage cuts of the same gross size/);
     expect(fold('hh-per-pound')).toMatch(/On one draw \(seed 0\)/);
     // the costing basis is said once, under the plane, not in More info
-    expect(fold('hh-policy')).not.toMatch(/costed gross/);
-    expect(text(container.querySelector('#hh-policy'))).toMatch(/Wage insurance is costed gross; the two UC changes are costed net of withdrawal elsewhere, so the costs do not compare like for like\./);
+    expect(fold('hh-policy')).not.toMatch(/like for like/);
+    expect(text(container.querySelector('#hh-policy'))).toMatch(/Costs are not like for like: wage insurance is gross, the two UC changes are net of withdrawal elsewhere\./);
     // María re-review M12: the card says the responses are stylised illustrations, in view
-    expect(text(container.querySelector('#hh-policy .card-lead'))).toMatch(/stylised illustrations from the household study, not recommendations/);
+    expect(text(container.querySelector('#hh-policy .card-lead'))).toMatch(/[Ss]tylised illustrations from the household study, not recommendations/);
     // Fable round 7, S5: the UC changes' reach, in the policy card's caveats
     expect(fold('hh-policy')).toMatch(/two UC changes are not limited to the displaced; wage insurance is paid only to the displaced/);
     expect(fold('hh-policy')).toMatch(/the study does not split it/);
@@ -257,7 +263,7 @@ describe('HouseholdsExplore', () => {
     }
     expect(card.querySelector('[role="switch"], .uc-switch, .hh-uc-rows')).toBeNull();
     // three sets under their heads; no tiles, no ordered list
-    expect([...card.querySelectorAll('.hh-set-head')].map(flat)).toEqual(['Share that would claim UC', 'What limits entitlement', 'UC added in a year, £ per person']);
+    expect([...card.querySelectorAll('.hh-set-head')].map(flat)).toEqual(['Would claim Universal Credit (UC), % of units', 'UC added in a year, £ per person', 'What limits entitlement, % of units']);
     expect(card.querySelector('ol, .stat-tile, .hh-reason')).toBeNull();
   });
 
@@ -291,6 +297,15 @@ describe('HouseholdsExplore', () => {
     for (const id of ['uniform', 'junior', 'compression']) expect(container.querySelector(`#hh-rules tr[data-row="${id}"] th .hh-tbl-name`).textContent.trim()).toBe(RULE_NAMES[id].plain);
     // axis titles name the quantity only; the ticks carry the units
     expect([...container.querySelectorAll('#hh-rules [data-axis-title]')].map((t) => t.textContent)).toEqual(['Rise in absolute poverty', 'Cost to the public finances']);
+  });
+
+  it('says how far the cost moves with the dividend data, from the study’s file', () => {
+    const d = D.cost_components.dividends_scaled;
+    expect(Math.abs(d.scaled_bn - d.main_bn - d.difference_bn)).toBeLessThan(0.001);
+    const { container } = render(<HouseholdsExplore />);
+    const card = container.querySelector('#hh-cost-lines');
+    expect(card.querySelector('[data-caveat="dividends"]').textContent).toContain(`about £${Math.round(d.difference_bn)}bn a year higher`);
+    for (const v of [d.scaled_bn, d.main_bn, d.data_taxpayers_bn, d.hmrc_bn]) expect(card.textContent).toContain(`£${v.toFixed(1)}bn`);
   });
 
   it('prints every figure at its home exactly once', () => {
@@ -582,7 +597,9 @@ describe('Explore > Households, the words the data support', () => {
     const gain = [...Array(10).keys()].filter((i) => R.every((r) => r.values[i] > 0)).map((i) => i + 1);
     expect(lose).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
     expect(gain).toEqual([10]);
-    expect(rankingsWords(R)).toBe('Deciles 2 to 9 lose income under all three rankings; decile 1 changes sign');
+    expect(rankingsWords(R)).toBe('Deciles 2 to 9 lose income in every ranking');
+    // decile 1's change of sign stays in view, under the chart
+    expect(flat(ex.querySelector('#hh-rankings [data-caveat="bottom-decile"]'))).toMatch(/its sign changes with the ranking, so no conclusion is drawn/);
     // decile 10 is never said to gain: under 0.2% under each ranking (R1-03)
     expect(rankingsLead(R)).toBe('Decile 10 moves by less than 0.2% under each ranking.');
     expect(ex.querySelector('#hh-rankings .card-head h3').textContent).toContain('Deciles 2 to 9 lose income');
@@ -592,9 +609,9 @@ describe('Explore > Households, the words the data support', () => {
     // per pound: the household part is labelled as a part of the total;
     // the remainder is drawn and named in the legend, never printed
     const pp = ex.querySelector('#hh-per-pound');
-    expect([...pp.querySelectorAll('thead th.hh-tbl-num')].map(flat)).toEqual(['Total', 'Of which tax, employee NI and benefits']);
-    expect([...pp.querySelectorAll('.card-legend li')].map(flat)).toEqual(['Tax, employee NI and benefits', 'Employer NI and other items']);
-    expect(flat(pp.querySelector('tr[data-row="pp-job"]'))).toContain('not split');
+    expect([...pp.querySelectorAll('[data-more-info] thead th.hh-tbl-num')].map(flat)).toEqual(['Total', 'Tax, employee NI and benefits']);
+    expect([...pp.querySelectorAll('.card-legend li')].map(flat)).toEqual(['Tax, employee NI and benefits', 'Employer NI and other items', 'Not split']);
+    expect(flat(pp.querySelector('tr[data-row="ppt-job"]'))).toContain('not split');
     const w = D.per_pound.find((r) => r.id === 'wage_cuts');
     expect(pp.textContent).not.toContain(`${Math.round(w.government_p - w.household_p)}p`);
     expect(pp.textContent).not.toContain(`${Math.round(D.per_pound_20.wage_cuts_employer_ni_p)}p`);

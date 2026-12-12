@@ -123,7 +123,7 @@ export function payWhy(sid, cl = CENTRAL, rule = 'common') {
   return [
     `Why below: this scenario moves ${fall.toFixed(1)} points of income from labour to capital, which alone lowers the pay rate about ${(-step1).toFixed(1)}%.`,
     won ? `Higher productivity and more capital per hour win back ${won} of that by ${HEADLINE_YEAR}.` : null,
-    `Capital stops short of what would hold the return: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
+    `Capital rises, but not enough to hold its return: if it came at an unchanged return, the same inputs would put the pay rate ${freeWords} (arithmetic, not a model run).`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -157,7 +157,13 @@ export function payTest(sid, cl = CENTRAL) {
     `Here output is ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path, so labour income ends ${Math.abs(li).toFixed(1)}% below it.`,
   ];
   if (w < -EPS2) lines.push(`Hours ${l < 0 ? 'fall' : 'rise'} ${Math.abs(l).toFixed(1)}%, so the pay rate ends ${Math.abs(w).toFixed(1)}% below.`);
-  return { lines, need, li, payBelow: w < -EPS2 };
+  // the same test as short rows for the card (Vahid, 11 Dec: "not long text")
+  const rows = [
+    ['labourShare', `Labour gets ${n1(after)} of every 100, down from ${n1(before)}`],
+    ['gdp', `Output ends ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path; labour income needed more than ${need.toFixed(1)}% to keep up`],
+    ['pay', `So labour income ends ${Math.abs(li).toFixed(1)}% below the path${w < -EPS2 ? `, the pay rate ${Math.abs(w).toFixed(1)}% below` : ''}`],
+  ];
+  return { lines, rows, need, li, payBelow: w < -EPS2 };
 }
 
 // Why pay ends where it does (María's review of 8 Dec, on PR #40):

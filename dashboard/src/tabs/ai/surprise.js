@@ -16,8 +16,17 @@ export const YEARS = S.years; // 2026-2036 on both sets
 export const HEADLINE_YEAR = S.headline_year; // 2030 (2027 set), 2031 (2028 set)
 export const LATE_YEAR = S.late_year; // 2036
 export const SURPRISE_YEAR = S.surprise_year; // 2027 or 2028
-export const WINDOW_YEARS = YEARS.filter((y) => y >= S.window[0] && y <= S.window[1]); // 2026-2030 (2027 set)
-export const FIRST_YEAR = WINDOW_YEARS[0];
+export const FIRST_YEAR = S.window[0]; // the solve's starting point: 2026 (2027 set), 2027 (2028 set)
+// A path chart starts in the last year before the extra AI, where every line
+// is on the path, once that year is 2027 or later (a past year is not drawn:
+// Vahid, 11 Dec 2026); else in the shock year itself.
+export const CHART_START = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
+// The years a path chart draws to the headline year: 2027-2030 or 2027-2031.
+export const WINDOW_YEARS = YEARS.filter((y) => y >= CHART_START && y <= S.window[1]);
+// Where the first year drawn is the shock year, its lines already differ.
+export const STARTS_APART = CHART_START === S.surprise_year
+  ? `The extra AI starts in ${S.surprise_year}, so the lines already differ that year.`
+  : null;
 // The ramp, one step a year from the surprise to the headline year
 // (four steps in both data sets), as a count and a word.
 export const RAMP_STEPS = HEADLINE_YEAR - SURPRISE_YEAR + 1;
@@ -114,7 +123,7 @@ export function gap(sid, arm, closure, v, year = HEADLINE_YEAR, rule = 'common')
   const x = r.gaps[v]?.[YEARS.indexOf(year)];
   return typeof x === 'number' ? x : null;
 }
-// The 2027-2031 path, or null when pending.
+// The path over WINDOW_YEARS, or null when pending.
 export function path(sid, arm, closure, v, rule = 'common') {
   const r = resultAt(sid, arm, closure, rule);
   if (r.status !== 'done') return null;

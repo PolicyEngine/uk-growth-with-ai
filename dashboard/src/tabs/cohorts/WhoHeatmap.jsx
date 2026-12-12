@@ -71,14 +71,14 @@ export function DotStrip({ m }) {
       <IconLine as="figcaption" concept="households" tier="body">
         Adults who lose, {m.label.toLowerCase()}
       </IconLine>
-      <AxisTitles y="Adults who lose; one dot = 1 adult in 100" />
+      <AxisTitles y="One dot = 1 adult in 100" />
       <div className="ex-dots" role="img" aria-label={`${m.label}: ${solid + range} of 100 dots${range ? `, ${range} of them the range` : ''}`} data-measure={m.id}>
         {Array.from({ length: 100 }, (_, i) => (
           <span key={i} className={`ex-dot${i < solid ? ' is-lose' : i < solid + range ? ' is-range' : ''}`} style={{ transitionDelay: `${Math.min(i, 60) * 3}ms` }} />
         ))}
       </div>
       <p className="ex-dots-key">
-        <span className="ex-dot is-lose" aria-hidden="true" data-icon="" /> One dot = 1% of adults
+        <span className="ex-dot is-lose" aria-hidden="true" data-icon="" /> Loses
       </p>
       {range ? (
         <p className="ex-dots-key">
@@ -127,6 +127,7 @@ export default function WhoHeatmap({ cl, rule, arm, both, measure, onMeasure, ms
       // round 3 §B (R4-09): the reading notes leave the card face too
       more={[
         { label: 'Reading a cell', text: 'Hover or tab to a cell for its value.' },
+        { label: 'Colour', text: 'Teal is a gain, amber a loss; a deeper shade is a larger change.' },
         { label: 'Hatched cells', text: 'Not in the data for this measure.' },
         both ? { label: 'Settings', text: 'Some foreign capital: with both cases chosen, this chart shows some foreign capital.' } : null,
       ]}
@@ -164,7 +165,7 @@ export default function WhoHeatmap({ cl, rule, arm, both, measure, onMeasure, ms
       )}
       <div className="ex-hm-body">
       <div className="ex-hm-wrap">
-        <AxisTitles y={`Age in ${D.shock_year}`} x="Lifetime-earnings group" reference="Colour: teal a gain, amber a loss; deeper is larger" />
+        <AxisTitles y={`Age in ${D.shock_year}`} x="Lifetime-earnings group" />
         <table className="ex-hm" aria-label={`Welfare change by age and earnings group, ${m.label}`} data-measure={m.id}>
           <thead>
             <tr>

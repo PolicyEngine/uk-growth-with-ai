@@ -6,7 +6,7 @@
 // sentence is gated on the conditions that file sets; a sentence whose
 // condition fails is left out or replaced by the file's alternative.
 import {
-  S, YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, SURPRISE_YEAR, CENTRAL, BOUND, ARMS, SCENARIOS, resultAt, gap, signed, R4_TOL_PP,
+  S, YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, CHART_START, STARTS_APART, SURPRISE_YEAR, CENTRAL, BOUND, ARMS, SCENARIOS, resultAt, gap, signed, R4_TOL_PP,
 } from '@/tabs/ai/surprise.js';
 import { closuresFor, primaryClosure, side } from '@/tabs/ai/lines.js';
 import { signMayFlip } from '@/lib/obrOverlap.js';
@@ -15,6 +15,7 @@ import { signMayFlip } from '@/lib/obrOverlap.js';
 // The one home of this constant; FinancesSection imports it.
 export const OGUK_TG1_YEAR = 2030;
 
+const COUNT = ['', 'one', 'two', 'three', 'four'];
 const nameOf = (a) => a.short || a.label;
 const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? '');
 const NAMES = Object.fromEntries(ARMS.map((a) => [a.id, nameOf(a)]));
@@ -44,25 +45,32 @@ function sidesTitle(name, sid, closure, rule, v, year, by) {
     const s = [...sides][0];
     return `${Name} is ${s === 'on' ? 'on the path' : `${s} the path`} ${by} ${year} in every version`;
   }
-  if (cls.length > 1) return `${by === 'by' ? 'By' : 'In'} ${year}, ${name}’s side of the path depends on the version and foreign capital`;
+  if (cls.length > 1) return `${by === 'by' ? 'By' : 'In'} ${year}, ${name}’s side of the path varies`;
   const groups = ['below', 'above', 'on'].map((s) => ({ s, ids: cells.filter((c) => side(c.x) === s).map((c) => c.id) })).filter((g) => g.ids.length);
   // the larger group is the rule, the rest the exceptions
   groups.sort((a, b) => b.ids.length - a.ids.length);
-  const [main, ...rest] = groups;
+  const [main] = groups;
   const say = (s) => (s === 'on' ? 'on the path' : `${s} the path`);
-  return `${by === 'by' ? 'By' : 'In'} ${year}, ${name} is ${say(main.s)} except in ${andList(rest.flatMap((g) => g.ids.map((id) => NAMES[id])))}`;
+  return `${Name} is ${say(main.s)} ${by} ${year} in ${COUNT[main.ids.length]} of ${COUNT[ARMS.length]} versions`;
 }
 
+// Debt-neutral transfers hold debt/GDP on the path in every version, every
+// year after the shock's to the debt rule's.
+export function debtHeld(sid, closure, rule) {
+  if (rule !== 'dn') return false;
+  const cls = closuresFor(closure);
+  const after = YEARS.filter((y) => y > SURPRISE_YEAR && y <= LATE_YEAR);
+  return cls.every((cl) =>
+    ARMS.every((a) =>
+      after.every((y) => {
+        const x = gap(sid, a.id, cl, 'debt_gdp_pp', y, rule);
+        return x != null && side(x) === 'on';
+      }),
+    ),
+  );
+}
 export function debtTitle(sid, closure, rule) {
-  if (rule === 'dn') {
-    const cls = closuresFor(closure);
-    const after = YEARS.filter((y) => y > SURPRISE_YEAR && y <= LATE_YEAR);
-    const held = cls.every((cl) => ARMS.every((a) => after.every((y) => {
-      const x = gap(sid, a.id, cl, 'debt_gdp_pp', y, rule);
-      return x != null && side(x) === 'on';
-    })));
-    if (held) return `Debt/GDP stays on the forecast path from ${SURPRISE_YEAR + 1} in every version`;
-  }
+  if (debtHeld(sid, closure, rule)) return `Debt/GDP is on the path from ${SURPRISE_YEAR + 1} in every version`;
   return sidesTitle('debt/GDP', sid, closure, rule, 'debt_gdp_pp', LATE_YEAR, 'by');
 }
 
@@ -113,7 +121,7 @@ export function debtWhy(sid, closure, rule) {
   const cl = primaryClosure(closure);
   if (!solved(sid, cl, rule)) return [];
   if (rule === 'dn') {
-    const after = YEARS.filter((y) => y > SURPRISE_YEAR && y <= LATE_YEAR);
+  const after = YEARS.filter((y) => y > SURPRISE_YEAR && y <= LATE_YEAR);
     const held = ARMS.every((a) => after.every((y) => side(gap(sid, a.id, cl, 'debt_gdp_pp', y, rule)) === 'on'));
     return held ? [{ key: 'dn', text: `Under debt-neutral transfers, debt/GDP is on the path from ${SURPRISE_YEAR + 1} by construction: transfers to households adjust each year to hold it there.` }] : [];
   }
@@ -190,7 +198,10 @@ export function debtWhy(sid, closure, rule) {
     // above in the model)
     const sideOfObr = Object.fromEntries(obr.map((c) => [c.id, side(c.x)]));
     const f = (c) => `${abs1(c.x)}${side(c.x) === sideOfObr[c.id] ? '' : ` ${sideWord(c.x)} the path`}`;
-    out.push({ key: 's5', text: `In the model all debt pays the higher rate at once, which gives ${f(late[0])} (${late.slice(1).map(f).join(', ')}).` });
+    // the at-once assumption is most of the main version's rise: the gap at
+    // the OBR's pace is on the same side and under half the model's
+    const most = late[0].x > 0 && m.x > 0 && m.x < 0.5 * late[0].x;
+    out.push({ key: 's5', text: `In the model all debt pays the higher rate at once, which gives ${f(late[0])} (${late.slice(1).map(f).join(', ')}).${most ? ' That assumption accounts for most of the rise.' : ''}` });
   }
   return out;
 }
@@ -247,8 +258,8 @@ function units(chart, sid, closure) {
   const lv = S.closures[cl]?.reference_levels;
   const i = YEARS.indexOf(HEADLINE_YEAR);
   const items = chart === 'debt'
-    ? [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${FIRST_YEAR}–${LATE_YEAR}. Positive: debt/GDP is above the path.` }]
-    : [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${FIRST_YEAR}–${HEADLINE_YEAR}. Positive: tax/GDP is above the path. Tax is all model taxes, employer NICs included.` }];
+    ? [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${CHART_START}–${LATE_YEAR}. Positive: debt/GDP is above the path.${STARTS_APART ? ` ${STARTS_APART}` : ''}` }]
+    : [{ key: 'u', text: `pp of GDP, gap against the OBR’s central forecast path, ${CHART_START}–${HEADLINE_YEAR}. Positive: tax/GDP is above the path. Tax is all model taxes, employer NICs included.${STARTS_APART ? ` ${STARTS_APART}` : ''}` }];
   const ref = chart === 'debt' ? lv?.debt_gdp?.[i] : lv?.tax_gdp?.[i];
   items.push({ key: 'path', text: `The path is the model’s no-shock run on OBR March 2026 assumptions.${typeof ref === 'number' ? ` On it, ${chart === 'debt' ? 'debt/GDP' : 'tax/GDP'} is ${ref.toFixed(1)}% in ${HEADLINE_YEAR}.` : ''}` });
   return items;
@@ -297,7 +308,6 @@ export function taxMoreInfo(sid, closure, rule) {
 // { lead, note } or null (not solved).
 const WITH = { tfp: 'with automation and productivity gains', tz: 'with technology unchanged', ss: 'in the stress test' };
 const withArm = (id) => WITH[id] ?? `in ${inText(id)}`;
-const COUNT = ['', 'one', 'two', 'three', 'four'];
 export const DEBT_SHARE = 'debt as a share of GDP';
 export function debtLead(sid, cl, rule) {
   const h = byArm(sid, cl, 'debt_gdp_pp', HEADLINE_YEAR, rule);
@@ -326,10 +336,29 @@ export function debtNote(sid, cl, rule) {
 export function financesFinding(sid, closure, rule) {
   const cl = primaryClosure(closure);
   if (!solved(sid, cl, rule)) return null;
-  const late = debtTitle(sid, closure, rule);
-  if (rule === 'dn' && /stays on the forecast path/.test(late)) {
+  if (debtHeld(sid, closure, rule)) {
     // R1-17 / R4-08: the lead says how, so it does not repeat the card title
-    return { lead: `Under debt-neutral transfers, transfers to households hold ${DEBT_SHARE} on the forecast path from ${SURPRISE_YEAR + 1}; the tax share still moves`, note: null };
+    return { lead: `Under debt-neutral transfers, transfers to households hold ${DEBT_SHARE} on the forecast path from ${SURPRISE_YEAR + 1}; the tax share still moves`, note: null, held: true, headline: `Held on the forecast path from ${SURPRISE_YEAR + 1} by transfers to households`, sides: debtSides(sid, cl, rule) };
   }
-  return { lead: debtLead(sid, cl, rule), note: debtNote(sid, cl, rule) };
+  return { lead: debtLead(sid, cl, rule), note: debtNote(sid, cl, rule), headline: debtHeadline(sid, cl, rule), sides: debtSides(sid, cl, rule) };
+}
+
+// The summary box's headline (Fable 5.2's plan, 11 Dec 2026): the label
+// above it names the measure and the year, the version strip beside it
+// says each side, so the headline is short. One form per sign case.
+const capSide = (s) => ({ below: 'Below', above: 'Above', on: 'On' })[s];
+export function debtSides(sid, cl, rule) {
+  return ARMS.map((a) => {
+    const x = gap(sid, a.id, cl, 'debt_gdp_pp', HEADLINE_YEAR, rule);
+    return { id: a.id, name: nameOf(a), side: x == null ? null : side(x) };
+  });
+}
+export function debtHeadline(sid, cl, rule) {
+  const h = debtSides(sid, cl, rule).filter((c) => c.side);
+  if (!h.length) return null;
+  const groups = ['below', 'above', 'on'].map((s) => ({ s, ids: h.filter((c) => c.side === s).map((c) => c.id) })).filter((g) => g.ids.length);
+  if (groups.length === 1) return `${capSide(groups[0].s)} the forecast path in every version`;
+  if (groups.length === 3) return 'Above, below and on the forecast path: one version each';
+  const [a] = groups.sort((x, y) => x.ids.length - y.ids.length);
+  return a.ids.length === 1 ? `${capSide(a.s)} the forecast path only ${withArm(a.ids[0])}` : `${capSide(a.s)} the forecast path in ${COUNT[a.ids.length]} versions of ${COUNT[ARMS.length]}`;
 }

@@ -8,7 +8,7 @@ import S from '@/lib/activeData.js';
 import { COHORTS as CO } from '@/lib/dataKeys.js';
 import { NavProvider } from '@/lib/nav.jsx';
 import ClosureSlope, { slopeNote, slopeRows, SLOPE_MEASURES } from '@/tabs/explore/ClosureSlope.jsx';
-import ResultsTab, { WALL_HINTS, shownInvestFlags, I_RECORD_PCT } from '@/tabs/ai/ResultsTab.jsx';
+import ResultsTab, { shownInvestFlags, I_RECORD_PCT } from '@/tabs/ai/ResultsTab.jsx';
 import { I_FLAG_PCT } from '@/tabs/explore/caveats.js';
 import { ARM_COLOR } from '@/tabs/ai/surprise.js';
 import { versionName } from '@/lib/versionColors.js';
@@ -155,9 +155,10 @@ describe('some foreign capital to no foreign capital', () => {
       for (const row of container.querySelectorAll('.ex-fc-row[data-arm]')) expect(row.classList.contains('is-sel')).toBe(row.dataset.arm === 'tfp');
       // the zero line is named, and the note under the figure takes its year from the data
       expect(container.querySelector('.ex-fc-zero-label').textContent).toBe('Forecast path');
-      const foot = container.querySelector('.ex-fc-foot');
-      expect(foot.textContent).toContain(`${S.headline_year} result`);
-      expect(foot.textContent).toContain('the bar’s length shows how much the assumption matters');
+      expect(container.querySelector('.ex-fc-foot')).toBeNull();
+      const how = container.querySelector('#closure-slope [data-more-info]');
+      expect(how.textContent).toContain(`${S.headline_year} result`);
+      expect(how.textContent).toContain('the bar’s length shows how much the assumption matters');
       expect(container.textContent).not.toMatch(/OG-UK/);
       // the tooltips are gone with the slope panels
       expect(container.querySelectorAll('.ch-tip, .ex-slope-panel')).toHaveLength(0);
@@ -166,35 +167,27 @@ describe('some foreign capital to no foreign capital', () => {
   });
 });
 
-describe('the economy wall', () => {
-  it('eight tiles, one arms control; a title opens a tile and Escape closes it', () => {
+describe('the economy chart', () => {
+  it('one chart; its picker opens to eight measures and draws the one chosen', () => {
     const { container } = wrap(<ResultsTab sub="economy" />, 'tab=explore');
-    expect(container.querySelectorAll('.ex-wall .ex-tile')).toHaveLength(8);
-    // item 37: one versions control, the wall's pill (no chip toggles)
-    expect(container.querySelectorAll('.ex-wall-head .settings-chip')).toHaveLength(1);
-    expect(container.querySelector('.ex-wall-head .settings-chip').getAttribute('aria-label')).toMatch(/versions/i);
-    expect(container.querySelectorAll('.ex-wall-section .chips, .ex-wall-section .control-bar')).toHaveLength(0);
-    // push D, Q6c: one toolbar row: the pill, the legend inline (the
-    // versions in the charts' own stroke colours), then "How to read";
-    // the three hints in its popover, nothing dropped; the unit line stays
-    const head = container.querySelector('.ex-wall-head');
-    expect([...head.children].map((c) => c.className.split(' ').find((k) => /^(settings-chip-wrap|ch-legend|tip-target)$/.test(k)))).toEqual(['settings-chip-wrap', 'ch-legend', 'tip-target']);
-    const sw = [...head.querySelectorAll('.ex-wall-legend li')].slice(0, 3).map((li) => li.querySelector('.ch-swatch').style.getPropertyValue('--sw').toLowerCase());
-    expect(sw).toEqual(S.arms.map((a) => ARM_COLOR[a.id].toLowerCase()));
-    expect(container.querySelectorAll('.ex-version-legend')).toHaveLength(0);
-    const how = head.querySelector('.ex-wall-how');
-    expect(how.getAttribute('aria-label')).toBe('How to read the wall');
-    expect(container.querySelector('.ex-wall-key')).toBeNull();
-    fireEvent.focus(how);
-    expect([...container.querySelectorAll('.ex-wall-key > span')].map((x) => x.textContent.trim())).toEqual(WALL_HINTS.map((h) => h.text));
-    fireEvent.blur(how);
-    expect(container.querySelector('.ex-wall-units').textContent).toBe('Gap vs forecast path: % for levels, pp for rates and shares');
-    const btn = container.querySelector('#tile-C .ex-tile-open');
+    const card = container.querySelector('#economy-chart');
+    expect(container.querySelectorAll('.ex-wall-section .card')).toHaveLength(1);
+    const btn = card.querySelector('.ex-pick-btn');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(card.querySelector('.ex-pick-now').textContent).toContain('GDP');
     fireEvent.click(btn);
     expect(btn.getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('#tile-C .card-finding')).not.toBeNull();
-    fireEvent.keyDown(btn, { key: 'Escape' });
-    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    const opts = [...card.querySelectorAll('.ex-pick-opt')];
+    expect(opts).toHaveLength(8);
+    for (const o of opts) expect(o.querySelector('svg')).not.toBeNull();
+    fireEvent.click(card.querySelector('[data-measure="C"]'));
+    expect(container.querySelector('.ex-pick-now').textContent).toBe('Consumption');
+    expect(container.querySelector('[data-measure="C"]').getAttribute('aria-pressed')).toBe('true');
+    // More info opens with the four plain answers
+    const short = container.querySelector('#economy-chart [data-group="short"]').textContent;
+    for (const h of ['What this is', 'Where it comes from', 'Why it matters', 'Read more']) expect(short).toContain(h);
+    // the stray units line and the reading popover are gone
+    expect(container.querySelector('.ex-wall-units, .ex-wall-how')).toBeNull();
     // old group anchors still land
     for (const id of ['economy-demand', 'economy-factors', 'economy-prices']) expect(container.querySelector(`#${id}`)).not.toBeNull();
   });
@@ -218,13 +211,12 @@ describe('the investment caveat names the cell on screen', () => {
         expect(got.sort()).toEqual(want.sort());
         expect(shownInvestFlags(s.id, closure, 'dn')).toEqual([]);
         const { container, unmount } = wrap(<ResultsTab sub="economy" />, `tab=explore&s=${s.id}&closure=${closure}`);
-        // a closed tile carries no fold: open it
-        fireEvent.click(container.querySelector('#tile-I .ex-tile-open'));
-        const t = container.querySelector('#tile-I').textContent;
+        fireEvent.click(container.querySelector('[data-measure="I"]'));
+        const t = container.querySelector('#economy-chart').textContent;
         for (const w of want) expect(t).toContain(w);
         if (!want.length) expect(t).not.toContain('This scenario, main version');
         // a record-only line links the plausibility note, never the +17% flag
-        for (const a of container.querySelectorAll('#tile-I a')) if (a.textContent === 'larger than any year on record') expect(a.closest('li, p').textContent).not.toMatch(/flag/);
+        for (const a of container.querySelectorAll('#economy-chart a')) if (a.textContent === 'larger than any year on record') expect(a.closest('li, p').textContent).not.toMatch(/flag/);
         unmount();
       });
   // the Fable 5.2 ruling for Vahid (R1): the 15% line adds exactly one

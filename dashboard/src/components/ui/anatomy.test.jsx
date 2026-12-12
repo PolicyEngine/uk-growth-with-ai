@@ -33,12 +33,13 @@ const SLOT = [
   ['card-model-row', 2],
   ['card-finding', 3],
   ['card-unit', 4],
-  ['card-legend', 5],
-  ['chart-plot', 6],
+  ['chart-plot', 5],
+  // a chart's key sits centred under its plot (11 Dec 2026)
+  ['card-legend', 6],
   ['more-info', 8],
   ['story-link', 9],
 ];
-const FIXED = ['How to read', 'How it’s calculated', 'Caveats'];
+const FIXED = ['In short', 'How to read', 'The numbers', 'How it’s calculated', 'Caveats'];
 const slotOf = (el) => SLOT.find(([c]) => el.classList.contains(c))?.[1] ?? null;
 const outsideFold = (card, sel) => [...card.querySelectorAll(sel)].filter((e) => !e.closest('[data-more-info]'));
 const flat = (el) => el.textContent.replace(/\s+/g, ' ').trim();
@@ -89,7 +90,7 @@ const page = (el, query = '') => {
 };
 
 describe('the card shell', () => {
-  it('draws the slots in order, the unit line and legend above the chart', () => {
+  it('draws the slots in order, the unit line above the chart and the legend below it', () => {
     const { container } = page(
       <Card
         id="x"
@@ -152,7 +153,7 @@ describe('the card shell', () => {
     expect(fold.querySelector('.disclosure-toggle').textContent.trim()).toBe('More info');
     expect(fold.querySelector('.disclosure-content').hidden).toBe(true);
     const more = fold.querySelector('[data-more-info]');
-    expect([...more.querySelectorAll('.ex-fin-more-head')].map(flat)).toEqual(FIXED);
+    expect([...more.querySelectorAll('.ex-fin-more-head')].map(flat)).toEqual(['How to read', 'How it’s calculated', 'Caveats']);
     // item 36's rows first under How to read, each head and text with a space
     expect(flat(more.querySelector('[data-group="read"] .ex-fin-more-line'))).toBe('Measure M.');
     for (const t of ['Read.', 'How.', 'Caveat.', 'Note.', 'Essential.']) expect(more.textContent).toContain(t);
@@ -227,10 +228,10 @@ describe('Public finances on the shell (c0-rulings-opus.md rulings 3 and 5)', ()
       const { container, unmount } = page(<ResultsTab sub="finances" />, `tab=explore&sub=finances&s=uk_central&rule=${rule}`);
       const debt = container.querySelector('#debt-gdp');
       // its about.caveats and notes add Caveats after them
-      expect(heads(debt).slice(0, 2), rule).toEqual(['How to read', 'How it’s calculated']);
+      expect(heads(debt).slice(0, 3), rule).toEqual(['In short', 'How to read', 'How it’s calculated']);
       expect(flat(debt.querySelector('[data-group="read"] .ex-fin-more-line b'))).toBe('Measure');
       expect([...debt.querySelectorAll('[data-group="how"] b')].map(flat)).toContain('The debt rule’s start year.');
-      expect(heads(container.querySelector('#tax-gdp'))[0]).toBe('How to read');
+      expect(heads(container.querySelector('#tax-gdp')).slice(0, 2)).toEqual(['In short', 'How to read']);
       unmount();
     }
   });
@@ -241,9 +242,9 @@ describe('Public finances on the shell (c0-rulings-opus.md rulings 3 and 5)', ()
     expect(lines).toHaveLength(1);
     expect(flat(lines[0])).toContain('Some foreign capital');
     expect(flat(lines[0])).toContain('main version');
-    const y = flat(card.querySelector('[data-axis-title="y"]'));
-    expect(y.length).toBeLessThanOrEqual(60);
-    expect(y).not.toMatch(/foreign capital|Both/i);
+    // how it is drawn is in More info, not a loose line above the rows
+    expect(card.querySelector('[data-axis-title="y"]')).toBeNull();
+    expect(flat(card.querySelector('[data-more-info]'))).toContain('Each row has its own scale');
     unmount();
     const { container: c2 } = page(<ResultsTab sub="finances" />, 'tab=explore&sub=finances&closure=central');
     expect(c2.querySelector('#tax-gap .model-line')).toBeNull();

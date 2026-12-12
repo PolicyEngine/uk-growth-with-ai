@@ -2,6 +2,7 @@
 
 import { isValidElement } from 'react';
 import Disclosure from '@/components/ab/Disclosure.jsx';
+import IconLine from '@/components/ui/IconLine.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { mathNodes } from '@/components/ui/MathSym.jsx';
 
@@ -25,10 +26,40 @@ import { mathNodes } from '@/components/ui/MathSym.jsx';
 // line after the groups (push D, Q5a: a card's "See this in the story"
 // link, Card.jsx).
 export const HEADS = [
+  ['short', 'In short'],
   ['read', 'How to read'],
+  ['data', 'The numbers'],
   ['how', 'How it’s calculated'],
   ['caveats', 'Caveats'],
 ];
+
+// Every group and every row is led by an icon (Vahid, 11 Dec: "use icons").
+const GROUP_ICON = { short: 'reading', read: 'canSay', data: 'table', how: 'arithmetic', caveats: 'limit' };
+const LINE_ICON = { ...GROUP_ICON, caveats: 'caveat' };
+const ROW_ICON = {
+  'What this is': 'answers',
+  'Where it comes from': 'source',
+  'Why it matters': 'why',
+  'Read more': 'deeper',
+  Measure: 'measure',
+  'Compared with': 'compare',
+  Settings: 'scenario',
+  Period: 'period',
+  Sample: 'households',
+  'How it is drawn': 'canSay',
+  'Foreign capital': 'foreign',
+  'What moves it': 'range',
+};
+
+// The four plain answers that open a card's More info (Vahid, 11 Dec): what
+// it is, where it comes from, why it matters and where to read more.
+export const EXPLAIN = [
+  ['what', 'What this is'],
+  ['from', 'Where it comes from'],
+  ['why', 'Why it matters'],
+  ['more', 'Read more'],
+];
+export const explainLines = (x) => (x ? EXPLAIN.filter(([k]) => x[k]).map(([k, head]) => ({ key: k, head, text: x[k] })) : []);
 
 // item 36's row labels, in their fixed order within "How to read"
 export const ROWS = ['Measure', 'Compared with', 'Settings', 'Period', 'Sample', 'How it is drawn'];
@@ -50,15 +81,26 @@ export function asLines(node, key = 'n') {
 
 const inline = (t) => typeof t === 'string' || typeof t === 'number';
 
+const isItems = (n) => isValidElement(n) && n.type === Items;
+
 function Line({ g, it }) {
+  // a table of the chart's figures stands alone, the full width of the fold
+  if (it.bare) return <div className="mi-data">{it.text}</div>;
+  const claim = `${g.key}-${it.key}`;
+  // a list of icon-led items brings its own icons
+  if (isItems(it.text) && !it.head)
+    return (
+      <div className="ex-fin-more-line is-list" data-claim={claim}>
+        {it.text}
+      </div>
+    );
   // a <p> only for plain text: a node may hold a list, which a <p> cannot
-  const Tag = inline(it.text) ? 'p' : 'div';
   return (
-    <Tag className="ex-fin-more-line" data-claim={`${g.key}-${it.key}`}>
+    <IconLine as={inline(it.text) ? 'p' : 'div'} concept={ROW_ICON[it.head] ?? LINE_ICON[g.key] ?? 'caveat'} className={`ex-fin-more-line${it.head ? ' has-head' : ''}`} data-claim={claim}>
       {it.head ? <b>{mathNodes(it.head)}</b> : null}
       {it.head ? ' ' : null}
       {mathNodes(it.text)}
-    </Tag>
+    </IconLine>
   );
 }
 
@@ -71,7 +113,9 @@ export default function MoreInfo({ id, groups = [], className = '', children, fo
         <div data-more-info="">
           {shown.map((g) => (
             <div key={g.key} className="ex-fin-more-group" data-group={g.key}>
-              <p className="ex-fin-more-head">{g.title}</p>
+              <IconLine concept={GROUP_ICON[g.key] ?? 'caveat'} className="ex-fin-more-head">
+                {g.title}
+              </IconLine>
               {g.items.map((it) => (
                 <Line key={it.key} g={g} it={it} />
               ))}

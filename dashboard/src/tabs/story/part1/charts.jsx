@@ -245,7 +245,7 @@ export function OutputCanvas({ state, notes }) {
           <text x={startA(2020) + 2} y={T - 8} className="p1-note p1-only-a">
             Pandemic
           </text>
-          <text x={startA(OBR.x[0]) + 2} y={T - 8} className="p1-note p1-only-fc">
+          <text x={narrow ? w - 2 : startA(OBR.x[0]) + 2} y={T - 8} textAnchor={narrow ? 'end' : undefined} className="p1-note p1-only-fc">
             OBR forecast
           </text>
           {/* quarters: they grow from zero once the zoom has landed */}

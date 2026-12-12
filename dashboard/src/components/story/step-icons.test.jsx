@@ -2,7 +2,8 @@
 // icon"): every scrolly step card on every page carries exactly one icon,
 // its own (.scrolly-card-icon, from step.icon), and no second one in its
 // body (check_text rule (a): a step card has exactly one icon; its closing
-// line is a block of its own). Every closing line (.scrolly-takeaway, from
+// line is a block of its own; a list of short rows, .points, has one icon a
+// row: Vahid, 11 Dec 2026). Every closing line (.scrolly-takeaway, from
 // Scrolly, TopicHead and OutputSplit), essential caveat line
 // (.src-essential) and standalone note (the shock's two tile lines are
 // now its step cards' second lines, under the card's one icon)
@@ -27,7 +28,7 @@ describe('every step card leads with one icon', () => {
       for (const card of container.querySelectorAll('.scrolly-step:not(.is-spacer) > .scrolly-card')) {
         n += 1;
         const own = card.querySelector(':scope > .scrolly-card-icon');
-        const k = icons(card).filter((x) => !x.closest('.scrolly-takeaway-in-step')).length;
+        const k = icons(card).filter((x) => !x.closest('.scrolly-takeaway-in-step, .points')).length;
         if (!own || k !== 1) bad.push(`${p[0]} ${card.closest('.scrolly-step').id}: ${own ? `${k} icons` : 'no icon'}: ${card.textContent.trim().slice(0, 70)}`);
       }
       unmount();

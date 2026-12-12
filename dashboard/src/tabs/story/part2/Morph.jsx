@@ -6,7 +6,7 @@ import { useSvgScale } from '@/lib/svgScale.js';
 import Tween from '@/components/story/Tween.jsx';
 import { useIsPhone } from '@/components/story/motion.js';
 import U from '@/data/ukContext.json';
-import { YEARS, SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR, SCENARIOS, SCEN_NAME, ARM_COLOR, ARM_TEXT_COLOR, CENTRAL, BOUND, scenarioById } from '@/tabs/ai/surprise.js';
+import { YEARS, CHART_START, SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR, SCENARIOS, SCEN_NAME, ARM_COLOR, ARM_TEXT_COLOR, CENTRAL, BOUND, scenarioById } from '@/tabs/ai/surprise.js';
 import { EPS2 } from './dir.js';
 import { ChartHover, ModelBadge } from '@/components/story/chart/index.js';
 import { W, H, niceTicks, Tx, placeLabels } from './frame.jsx';
@@ -88,14 +88,12 @@ const lin = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - 
 const X_DOMAIN = [
   [ACT[0]?.[0] ?? YEARS[0], ACT_LAST],
   [ACT[0]?.[0] ?? YEARS[0], Math.max(OBR_LAST, ACT_LAST)],
-  [YEARS[0], LATE_YEAR],
+  [CHART_START, LATE_YEAR],
 ];
 const X_TICKS = [
   ACT.map(([x]) => x).filter((x, i, a) => (x % 5 === 0 && x - a[0] > 1 && a[a.length - 1] - x > 1) || i === 0 || i === a.length - 1),
   [...new Set([ACT[0]?.[0], ...ACT.map(([x]) => x).filter((x) => x % 5 === 0 && x - ACT[0][0] > 1), ACT_LAST, OBR_LAST])],
-  // the first year only when it is not next to the shock year ("2026" and
-  // "2027" collide at 390; check_fontsize, the swap)
-  [...(YEARS.indexOf(SURPRISE_YEAR) > 1 ? [YEARS[0]] : []), SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR],
+  [...new Set([CHART_START, SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR])],
 ];
 
 // The x scale of geometry state k: the gap state leaves a gutter on the
@@ -130,9 +128,10 @@ const tickText = (v, step) => {
 };
 
 const pathOf = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-// the surprise year's index: a scenario line and the UK range start here
-const I0 = YEARS.indexOf(SURPRISE_YEAR);
-// a year before the surprise drawn at the surprise year (form (b))
+// the chart's first year's index: a scenario line and the UK range start
+// here, as the hero's do, on the forecast path
+const I0 = YEARS.indexOf(CHART_START);
+// a year before it drawn at that year (form (b))
 const from0 = (i) => Math.max(i, I0);
 
 // Everything the chart draws in geometry state s (0-2), as coordinates.
@@ -152,13 +151,13 @@ export function morphGeometry(s, gapYs, dom = gapYs) {
   const act = ACT.map(([x, y]) => [X(x), gapState ? zeroY : Yg(y)]);
   // the forecast over the model's years: past its last year it sits on its
   // last point (states 0-1); in state 2 it is the zero line
-  const obr = YEARS.map((yr) => [X(gapState ? yr : Math.min(yr, OBR_LAST)), gapState ? zeroY : Yg(obrAt(Math.min(Math.max(yr, OBR[0]?.[0] ?? yr), OBR_LAST)))]);
+  const obr = YEARS.map((yr) => [X(gapState ? Math.max(yr, CHART_START) : Math.min(yr, OBR_LAST)), gapState ? zeroY : Yg(obrAt(Math.min(Math.max(yr, OBR[0]?.[0] ?? yr), OBR_LAST)))]);
   // the scenario's gap: on the forecast line until state 2. In the gap
-  // states it starts in the surprise year (form (b), as the hero): the
-  // points before it sit on its first point, so no segment joins 2027 to
-  // 2028 and the point count never changes (the morph needs it)
+  // states it starts in the chart's first year (form (b), as the hero): the
+  // points before it sit on its first point, so the point count never
+  // changes (the morph needs it)
   const gap = YEARS.map((yr, i) =>
-    gapState ? [X(Math.max(yr, SURPRISE_YEAR)), Yd(gapYs?.[Math.max(i, I0)] ?? 0)] : [X(Math.min(yr, OBR_LAST)), obr[i][1]],
+    gapState ? [X(Math.max(yr, CHART_START)), Yd(gapYs?.[Math.max(i, I0)] ?? 0)] : [X(Math.min(yr, OBR_LAST)), obr[i][1]],
   );
   return {
     X,
@@ -275,7 +274,7 @@ const lineFrom = (id, sid) => (id === sid ? 2 : id === 'korinek' ? 4 : 3);
 
 // The area between two paths, for the shaded UK range: always the same
 // number of points, so a rescale moves it with the lines. It starts in the
-// surprise year (its left edge a vertical there): the years before sit on it.
+// chart's first year: the years before sit on it.
 function bandPath(X, Y, lo, hi) {
   const at = (i) => YEARS[from0(i)];
   const top = YEARS.map((_, i) => `${i ? 'L' : 'M'}${X(at(i)).toFixed(1)},${Y(hi[from0(i)] ?? 0).toFixed(1)}`).join('');
@@ -647,7 +646,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
             .filter((l) => Number.isFinite(l.ys[i]))
             .map((l) => ({ name: SCEN_NAME[l.id], value: pctS(l.ys[i]), color: l.id === sid ? ARM_COLOR.tfp : 'var(--pe-gray-500)', path: `results.${l.id}.tfp.${cl}.gaps.Y.${yr}` })),
           unit: `GDP gap against the OBR’s central forecast path, %; ${CL_WORDS[cl]}. The macro model works it out.`,
-        })).filter((c) => c.rows.length);
+        })).filter((c) => c.rows.length && c.yr >= CHART_START);
   const tips = tipCols.map((c) => ({ head: String(c.yr), rows: c.rows, unit: c.unit }));
   const colW = tipCols.length > 1 ? Math.max(4, Math.abs(tipCols[1].x - tipCols[0].x)) : 12;
   const label = [
@@ -754,8 +753,11 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
           {/* x ticks: shown in both states, they slide; leaving or arriving,
               they fade in place (tickX) */}
           {allTicks.map((x) => {
-            const on = X_TICKS[k].includes(x);
-            const sx = sc ? `${tickX(x, 1).toFixed(1)},${tickX(x, 2).toFixed(1)},${X_TICKS[1].includes(x) ? 1 : 0},${X_TICKS[2].includes(x) ? 1 : 0}` : undefined;
+            // on a phone the first year and the shock year would collide: the
+            // shaded band already marks the shock year
+            const crowd = lh0 === LH_PHONE && x === SURPRISE_YEAR && x !== CHART_START;
+            const on = X_TICKS[k].includes(x) && !crowd;
+            const sx = sc ? `${tickX(x, 1).toFixed(1)},${tickX(x, 2).toFixed(1)},${X_TICKS[1].includes(x) ? 1 : 0},${X_TICKS[2].includes(x) && !crowd ? 1 : 0}` : undefined;
             return (
               <g key={`x${x}`} className={`p2-mo-x${on ? ' is-on' : ''}`} data-scrub-x={sx} data-tx={`translate(${tickX(x, k).toFixed(1)}px, 0px)`} style={{ transform: `translate(${tickX(x, k).toFixed(1)}px, 0px)` }}>
                 {/* the growth axis's last year sits on the plot's right edge:
@@ -804,7 +806,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
             {lines
               .filter((l) => l.id !== sid)
               .map((l) => {
-                // from the surprise year on (form (b)), the same point count in every state
+                // from the chart's first year on (form (b)), the same point count in every state
                 const d = pathOf(YEARS.map((_, i) => [gG.X(YEARS[from0(i)]), gG.Yd(l.ys[from0(i)])]));
                 const on = s >= from(l.id);
                 return (

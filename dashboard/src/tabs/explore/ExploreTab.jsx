@@ -18,6 +18,9 @@ import { economyAnswer } from '@/tabs/explore/answers.js';
 import SummaryBox, { SummaryLink, SummaryRow } from '@/components/ui/SummaryBox.jsx';
 import { financesFinding } from '@/tabs/ai/financesInfo.js';
 import { taxTitleFor } from '@/tabs/ai/FinancesSection.jsx';
+import Icon from '@/components/ab/Icon.jsx';
+import { iconFor } from '@/lib/concepts.js';
+import { VERSION_CONCEPT, VERSION_TOKEN } from '@/lib/versionColors.js';
 import { ruleSolved } from '@/tabs/ai/surprise.js';
 import { ruleGapText } from '@/tabs/ai/lines.js';
 
@@ -40,27 +43,53 @@ const DATE_NOTE = `The scenario’s AI starts in ${SURPRISE_YEAR}: an assumed da
 // financesInfo.js), the note on what the productivity gain decides, then
 // the tax-gap card's link as a link row. Not solved: the reason, in the
 // box.
+const SIDE_ICON = { above: 'arrowUp', below: 'arrowDown', on: 'equal' };
+const SIDE_WORD = { above: 'above', below: 'below', on: 'on the path' };
 function FinancesAnswer({ st }) {
   const f = ruleSolved(st.rule, st.s) ? financesFinding(st.s, st.closure, st.rule) : null;
   return (
-    <SummaryBox id="fin-finding" scope={<Scope />}>
+    <SummaryBox id="fin-finding" className="is-fin" scope={<Scope />} label={f ? `Debt as a share of GDP in ${HEADLINE_YEAR}` : null} labelIcon="debt">
       {!ruleSolved(st.rule, st.s) ? (
         <SummaryRow icon="provisional">{ruleGapText(st.rule, st.s)}</SummaryRow>
       ) : !f ? (
         <SummaryRow icon="provisional">This combination is not yet solved.</SummaryRow>
       ) : (
         <>
-          <SummaryRow icon="debt" strong data-claim="fin-lead">
-            {f.lead}
-          </SummaryRow>
-          {f.note ? (
-            <SummaryRow icon="productivity" className="fin-note">
-              {f.note}
-            </SummaryRow>
-          ) : null}
-          <SummaryLink tab="explore" sub="finances" anchor="tax-gap">
-            {taxTitleFor(st.s, st.rule)}
-          </SummaryLink>
+          <div className="fin-box">
+            <div className="fin-said">
+              <p className="fin-headline" data-claim="fin-lead">
+                {f.headline}
+              </p>
+              {f.held ? <SummaryRow icon="tax">The tax share still moves</SummaryRow> : null}
+              {f.note ? (
+                <SummaryRow icon="why" className="fin-note">
+                  {f.note}
+                </SummaryRow>
+              ) : null}
+            </div>
+            <ul className="fin-strip" aria-label="Each version against the forecast path">
+              {f.sides.map((v) => (
+                <li key={v.id} data-arm={v.id} data-side={v.side ?? 'none'}>
+                  <span className="fin-strip-icon" style={{ color: VERSION_TOKEN[v.id] }}>
+                    <Icon name={iconFor(VERSION_CONCEPT[v.id])} size={16} />
+                  </span>{' '}
+                  <span className="fin-strip-name">{v.name}</span>{' '}
+                  <span className="fin-strip-side">
+                    {v.side ? <Icon name={SIDE_ICON[v.side]} size={14} /> : null} {v.side ? SIDE_WORD[v.side] : 'not solved'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="fin-also">
+            <span>Also on this page</span>{' '}
+            <SummaryLink tab="explore" sub="finances" anchor="tax-gdp">
+              Tax as a share of GDP
+            </SummaryLink>{' '}
+            <SummaryLink tab="explore" sub="finances" anchor="tax-gap">
+              {taxTitleFor(st.s, st.rule)}
+            </SummaryLink>
+          </div>
         </>
       )}
     </SummaryBox>

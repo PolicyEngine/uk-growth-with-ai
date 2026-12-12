@@ -112,14 +112,14 @@ describe('Scenarios direction icons', () => {
     expect(cell('m-generations', 'uses')).toBe('80 ages (20 to 99), seven earnings groups');
     for (const v of container.querySelectorAll('.mx-setting-v')) expect(v.textContent.trim().split(/\s+/).length, v.textContent).toBeLessThanOrEqual(12);
   });
-  // push D, Q9.3: no More info line that only repeats the card titles
-  it('Method’s grid folds carry no preview of the card titles', () => {
+  // Vahid, 11 Dec 2026: More info sticks to its box (no fold under a grid),
+  // and its line says only "More info"
+  it('keeps every More info inside a card, with no preview', () => {
     const { container } = render(<MethodTab />);
-    for (const f of container.querySelectorAll('.mx-foldgrid .disclosure-toggle')) {
-      expect(f.querySelector('.disclosure-preview')).toBeNull();
-      expect(f.textContent.trim()).toBe('More info');
-    }
-    expect(container.querySelectorAll('.mx-foldgrid').length).toBeGreaterThan(0);
+    const folds = [...container.querySelectorAll('.info-card .disclosure-toggle')];
+    expect(folds.length).toBeGreaterThan(0);
+    for (const f of folds) expect(f.textContent.trim()).toBe('More info');
+    expect(container.querySelector('.mx-foldgrid')).toBeNull();
   });
   // Method redesign (M18 supersedes push D, Q9.4): the Replicate row sits
   // at the foot of each Key settings row's body, at most one; with a code

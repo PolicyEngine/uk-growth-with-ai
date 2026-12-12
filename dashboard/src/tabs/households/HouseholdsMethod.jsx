@@ -1,5 +1,6 @@
 'use client';
 
+import Points from '@/components/ui/Points.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import InfoCard from '@/components/ab/InfoCard.jsx';
 import Card, { SectionHeading } from '@/components/ui/Card.jsx';
@@ -118,21 +119,24 @@ export default function HouseholdsMethod() {
           <div className="model-row">
             <ModelLine />
           </div>
-          <p className="hh-answer">
-            <IconText icon="jobLoss">
-              <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer" title={REFS.ahmadi.title}>
-                The study
-              </a>{' '}
-              removes, for one year, the earnings of randomly chosen employees in a calibrated UK sample, weighted by AI exposure.
-            </IconText>
-          </p>
-          {STATUS ? (
-            <p className="notice-chip">
-              <IconText icon={AI_STUDY.provisional ? 'provisional' : 'version'}>{STATUS}</IconText>
-            </p>
-          ) : null}
-          {/* T5 (round 2, moved from the story's part 3 opener): said once, here */}
-          {AI_STUDY.merged && (AI_FULL_RERUN === false || NO_CLEAN_RERUN) ? <p className="hh-answer hm-rerun">Results come from the merged study and were not re-run from scratch.</p> : null}
+          <Points
+            boxed
+            items={[
+              [
+                'jobLoss',
+                <>
+                  <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer" title={REFS.ahmadi.title}>
+                    The study
+                  </a>{' '}
+                  removes one year’s earnings from randomly chosen employees, weighted by AI exposure
+                </>,
+              ],
+              ['households', 'It uses a sample of UK households, weighted to match the country'],
+              STATUS ? [AI_STUDY.provisional ? 'provisional' : 'version', STATUS] : null,
+              // T5 (round 2, moved from the story's part 3 opener): said once, here
+              AI_STUDY.merged && (AI_FULL_RERUN === false || NO_CLEAN_RERUN) ? ['caveat', 'Results come from the merged study and were not re-run from scratch'] : null,
+            ]}
+          />
         </header>
 
         <section>
@@ -157,7 +161,7 @@ export default function HouseholdsMethod() {
           </SectionHeading>
           <div className="mx-settings">
             <SettingHeads />
-            <SettingRow id="hm-data" setting="Data and model" uses={`Microcosm UK 2024–25; policyengine-uk ${M.policyengine_uk}; ${MODEL_YEAR}`}>
+            <SettingRow id="hm-data" icon="data" setting="Data and model" uses={`Microcosm UK 2024–25; policyengine-uk ${M.policyengine_uk}; ${MODEL_YEAR}`}>
               <p className="mx-setting-lead">
                 <IconText icon="timing">One year, {MODEL_YEAR}.</IconText>
               </p>
@@ -198,7 +202,7 @@ export default function HouseholdsMethod() {
               </div>
               <UsedBy id="hm-data" />
             </SettingRow>
-            <SettingRow id="hm-exposure" setting="AI exposure" uses="C-AIOE, averaged over nine occupation groups">
+            <SettingRow id="hm-exposure" icon="ai" setting="AI exposure" uses="C-AIOE, averaged over nine occupation groups">
               <p className="mx-setting-lead">
                 <IconText icon="measure">The complementarity-adjusted AI occupational exposure index (C-AIOE).</IconText>
               </p>
@@ -216,7 +220,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-exposure" />
             </SettingRow>
-            <SettingRow id="hm-shock" setting="The shock" uses={<><In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced; wages of the rest +<In>{fmtInputPct(M.survivor_wage_pct)}</In>; capital income +<In>{fmtPct1(M.capital_uplift_pct)}</In></>} also={<>A grid from <In>{GRID_PCT[0]}</In> to <In>{GRID_PCT[1]}%</In> displaced</>}>
+            <SettingRow id="hm-shock" icon="shock" setting="The shock" uses={<><In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced; wages of the rest +<In>{fmtInputPct(M.survivor_wage_pct)}</In>; capital income +<In>{fmtPct1(M.capital_uplift_pct)}</In></>} also={<>A grid from <In>{GRID_PCT[0]}</In> to <In>{GRID_PCT[1]}%</In> displaced</>}>
               <p className="mx-setting-lead">
                 <IconText icon="caveat">A scenario input from {l('doorley')}, applied in one year; not estimated from data.</IconText>
               </p>
@@ -262,7 +266,7 @@ export default function HouseholdsMethod() {
               </div>
               <UsedBy id="hm-shock" />
             </SettingRow>
-            <SettingRow id="hm-rules" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Four other rules; wage cuts in place of job loss">
+            <SettingRow id="hm-rules" icon="jobLoss" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Four other rules; wage cuts in place of job loss">
               <p className="mx-setting-lead">
                 <IconText icon="draws">Five rules share out the same expected number of job losses.</IconText>
               </p>
@@ -290,7 +294,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-rules" />
             </SettingRow>
-            <SettingRow id="hm-takeup" setting="Benefits and take-up" uses="Take-up as in the data; no new-style JSA for the newly displaced" also={<>Full take-up of Universal Credit; JSA for <In>{JSA_WEEKS}</In> weeks</>}>
+            <SettingRow id="hm-takeup" icon="takeUp" setting="Benefits and take-up" uses="Take-up as in the data; no new-style JSA for the newly displaced" also={<>Full take-up of Universal Credit; JSA for <In>{JSA_WEEKS}</In> weeks</>}>
               <p className="mx-setting-lead">
                 <IconText icon="takeUp">What a displaced worker can claim, and whether they do.</IconText>
               </p>
@@ -324,7 +328,7 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-takeup" />
             </SettingRow>
-            <SettingRow id="hm-draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, main case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
+            <SettingRow id="hm-draws" icon="draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, main case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
               <p className="mx-setting-lead">
                 <IconText icon="draws">Who is displaced is random: each result is a mean over draws, whose counts the study chose ({l('methods')}).</IconText>
               </p>
@@ -370,54 +374,48 @@ export default function HouseholdsMethod() {
               ['age', 'No reduced hiring of young workers.'],
               ['interest', 'No feedback to prices, interest rates or output.'],
             ].map(([icon, text]) => (
-              <li key={text} className="mx-limit-tile hm-out-tile">
-                <Icon name={iconFor(icon)} size={16} />
-                <span>{text}</span>
-              </li>
+              <IconLine as="li" key={text} concept={icon} className="mx-limit-tile hm-out-tile">
+                {text}
+              </IconLine>
             ))}
           </ul>
-          <p className="hm-text">
-            <IconText icon="link">
+          <IconLine concept="link" className="mx-sources-line hm-out-link">
               For the wider economy, see{' '}
               <NavLink tab="method" sub="how" anchor="m-limits">
                 The macro model&rsquo;s limitations
               </NavLink>
               ; the macro model, {MACRO_ABOUT}, has no unemployment.
-            </IconText>
-          </p>
+          </IconLine>
         </CautionPanel>
 
         <section>
           <SectionHeading id="hm-sources" icon={iconFor('record')} title="Sources" />
           <RefList ids={HOUSEHOLD_REFS} compact />
+          <div className="mx-src-more">
           <IconLine concept="link" className="mx-sources-line">
             All sources, with where each figure is read:{' '}
             <NavLink tab="method" sub="studies" anchor="sources">
               Evidence, sources
             </NavLink>
           </IconLine>
-          <p className="mx-moved" id="hm-vintage" tabIndex={-1}>
-            <IconText icon="revision">
-              Vintages: which study commit and data build the dashboard reads, on{' '}
+          <IconLine concept="revision" className="mx-sources-line" id="hm-vintage" tabIndex={-1}>
+              Which study commit and data build the dashboard reads:{' '}
               <NavLink tab="method" sub="code" anchor="vintages">
                 Data and code
               </NavLink>
-              .
-            </IconText>
-          </p>
-          <ul className="p3-close-links">
-            {/* a citation (check_text exempts [data-cite]) */}
-            <li data-cite="">
-              <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer">
-                <Icon name="arrowRight" size={16} strokeWidth={2} /> {REFS.ahmadi.title} (PDF)
-              </a>
-            </li>
-            <li>
-              <NavLink tab="explore" sub="households" className="p3-close-link">
-                <Icon name="arrowRight" size={16} strokeWidth={2} /> Explore: households
-              </NavLink>
-            </li>
-          </ul>
+          </IconLine>
+          {/* a citation (check_text exempts [data-cite]) */}
+          <IconLine concept="source" className="mx-sources-line" data-cite="">
+            <a href={AHMADI_URL} target="_blank" rel="noopener noreferrer">
+              {REFS.ahmadi.title} (PDF)
+            </a>
+          </IconLine>
+          <IconLine concept="households" className="mx-sources-line">
+            <NavLink tab="explore" sub="households">
+              Explore: households
+            </NavLink>
+          </IconLine>
+          </div>
           <CiteFoot />
         </section>
       </div>

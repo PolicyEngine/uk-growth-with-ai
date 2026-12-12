@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { subscribe } from '@/lib/scrollLoop.js';
 import Sankey from '@/components/story/Sankey.jsx';
 import Scrolly from '@/components/story/Scrolly.jsx';
+import Points from '@/components/ui/Points.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import { ChartHover, ModelBadge, Replay, Pause } from '@/components/story/chart/index.js';
 import { useIsPhone, useReducedMotion } from '@/components/story/motion.js';
@@ -256,7 +257,7 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
   const pour = all ? 2 : seen ? Math.min(s + 1, 2) : 0;
   const [replay, setReplay] = useState(0);
   const [paused, setPaused] = useState(false);
-  const graph = base ? sankeyGraph(base, true) : null;
+  const graph = base ? sankeyGraph(base, true, false, fast) : null;
   const where = `${SCEN_NAME[sid]}, main version, spending follows GDP`;
   const sankeyLabel = base
     ? `Sankey diagram: GDP on the OBR’s central forecast path in ${SPLIT_YEAR}, ${CL_WORDS[cl]}, split into labour income (${share(base.labour)} of every 100) and gross capital income, which splits into net capital income kept in the UK (${share(base.domestic)}), net income paid abroad (${share(base.foreign)}) and depreciation (${share(base.depreciation)}).`
@@ -370,7 +371,7 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
           <ModelBadge model="oguk" />
           <p className="story-figure-title p2-output-title" data-title-fallback={whoPaid ? undefined : ''}>
             <Tx icon="gdp">{whoPaid ?? `Who is paid GDP in ${SPLIT_YEAR}`}</Tx>
-            <OutputSource closure={cap(CL_WORDS[cl])} where={where} />
+            <OutputSource closure={cap(CL_WORDS[cl])} where={where} why={whyNotes(sid, ch, cl, base)} />
           </p>
           {graph && !all ? (
             <span className="p2-output-actions">
@@ -495,13 +496,33 @@ function ownershipLine(sid, ch, cl, base) {
   const x = ch.foreign / net;
   const abroad = x >= 0.175 && x < 0.225 ? 'about a fifth' : fracWord(x);
   if (!abroad) return null;
-  return `Most of the capital added is foreign-owned, but it is small next to the existing stock, most of which is UK-owned. The gain is earned on all capital, so most of capital’s extra income stays in the UK; ${abroad} is paid abroad.`;
+  return {
+    short: `${abroad[0].toUpperCase()}${abroad.slice(1)} of capital’s extra income is paid abroad`,
+    lines: ['Most of the capital added is foreign-owned, but it is small next to the existing stock, most of which is UK-owned.', `The gain is earned on all capital, so most of capital’s extra income stays in the UK; ${abroad} is paid abroad.`],
+  };
+}
+
+// The reasoning behind the card's rows, for the figure's "Sources and
+// notes" button: who owns the capital, the pay test step by step, and why
+// capital does not hold its return.
+function whyNotes(sid, ch, cl, base) {
+  const test = ch ? payTest(sid, cl) : null;
+  if (!test) return [];
+  const own = ownershipLine(sid, ch, cl, base);
+  const short = capitalShort(sid, cl);
+  return [
+    ...test.lines.map((text, i) => ({ icon: ['labourShare', 'breakEven', 'gdp', 'timing'][i], text })),
+    short.lead ? { icon: 'capital', text: short.lead } : null,
+    short.sens ? { icon: 'foreign', text: short.sens } : null,
+    ...(own ? own.lines.map((text) => ({ icon: 'foreign', text })) : []),
+  ]
+    .filter(Boolean)
+    .map((n) => ({ ...n, text: <span data-claim="pay-test">{n.text}</span> }));
 }
 
 function outputSteps(sid, ch, cl, base) {
   const test = ch ? payTest(sid, cl) : null;
   const own = ownershipLine(sid, ch, cl, base);
-  const short = ch ? capitalShort(sid, cl) : { lead: null, sens: null };
   const k = (id, text) => <Key id={`wf-${id}`}>{text}</Key>;
   return [
     {
@@ -523,35 +544,25 @@ function outputSteps(sid, ch, cl, base) {
       title: `${SCEN_NAME[sid]} minus the forecast path`,
       body: ch ? (
         <>
-        <Say>
-          Then the change: each bar is {SCEN_NAME[sid]} minus the forecast path. The last, {k('gdp', 'GDP')}, adds labour income and gross capital income.
-        </Say>
-        {/* who owns the capital, in its own paragraph before the pay test
-            (María's approval note, 11 Dec) */}
-        {test && own ? <p className="p2-paytest" data-claim="ownership">{own}</p> : null}
-        {test ? (
-          <p className="p2-paytest" data-claim="pay-test">
-            {test.lines.join(' ')}{short.lead ? ` ${short.lead}` : null}
-            {/* the pay clause only where the pay rate is below the path
-                (M1 spot-check, Fable 5.2, 24 Nov) */}
-            {test.payBelow ? ' That is why ' : sid === 'uk_central' ? ' That could be why ' : null}
-            {test.payBelow ? (
-              <NavLink tab="explore" sub="economy" anchor="measures">
-                pay ends below the path
-              </NavLink>
-            ) : null}
-            {sid === 'uk_central' ? (
-              <>
-                {test.payBelow ? ', and could be why ' : null}
-                <NavLink tab="method" sub="studies" anchor="imf-gap">
-                  GDP is below the IMF’s
+          <Say>
+            Each bar is {SCEN_NAME[sid]} minus the forecast path. {k('gdp', 'GDP')} is labour plus capital income.
+          </Say>
+          {test ? <Points className="p2-payrows" data-claim="pay-test" items={test.rows} /> : null}
+          {test && own ? <Points className="p2-payrows" data-claim="ownership" items={[['foreign', own.short]]} /> : null}
+          {test && (test.payBelow || sid === 'uk_central') ? (
+            <p className="p2-more p2-paylinks">
+              {test.payBelow ? (
+                <NavLink tab="explore" sub="economy" anchor="measures">
+                  More on pay
                 </NavLink>
-              </>
-            ) : null}
-            {test.payBelow || sid === 'uk_central' ? '.' : null}
-            {short.sens ? ` ${short.sens}` : null}
-          </p>
-        ) : null}
+              ) : null}
+              {sid === 'uk_central' ? (
+                <NavLink tab="method" sub="studies" anchor="imf-gap">
+                  GDP beside the IMF’s
+                </NavLink>
+              ) : null}
+            </p>
+          ) : null}
         </>
       ) : (
         <p>This scenario is not yet solved for the foreign-capital case chosen above.</p>

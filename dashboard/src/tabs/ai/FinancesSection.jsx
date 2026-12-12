@@ -8,12 +8,12 @@ import Finding from '@/components/ui/Finding.jsx';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import DownloadMenu from '@/components/ui/DownloadMenu.jsx';
 import { useNav, NavLink } from '@/lib/nav.jsx';
-import { ruleLabel, closureLabel } from '@/lib/labels.js';
+import { ruleLabel, closureLabel, UNIT } from '@/lib/labels.js';
 import { CHART_COLOURS } from '@/lib/chartTheme.js';
 import { esc } from '@/lib/download.js';
 import {
   S,
-  YEARS, HEADLINE_YEAR, LATE_YEAR, FIRST_YEAR, SURPRISE_YEAR, CENTRAL, BOUND, CLOSURES, SCENARIOS, ARMS, CLOSURE_LABEL, resultAt, ruleSolved, scenarioById, gap, signed, fmt, SCEN_NAME, PENDING,
+  YEARS, HEADLINE_YEAR, LATE_YEAR, CHART_START, SURPRISE_YEAR, CENTRAL, BOUND, CLOSURES, SCENARIOS, ARMS, CLOSURE_LABEL, resultAt, ruleSolved, scenarioById, gap, signed, fmt, SCEN_NAME, PENDING,
 } from '@/tabs/ai/surprise.js';
 import { closuresFor, contextLine, side, primaryClosure } from '@/tabs/ai/lines.js';
 import { PathCard } from '@/tabs/ai/ResultsTab.jsx';
@@ -31,7 +31,6 @@ const WORLD_RATE = AIS.assum?.closure?.world_int_rate_annual;
 import { sourcesItems } from '@/tabs/explore/sources.jsx';
 import { docItem, navItem } from '@/lib/sourceItems.js';
 import { NICS, SET } from '@/lib/dataKeys.js';
-import { AxisTitles } from '@/tabs/explore/axes.jsx';
 import { debtTitle, taxTitle as taxSectionTitle, debtMoreInfo, taxMoreInfo } from '@/tabs/ai/financesInfo.js';
 
 // Results > Public finances: debt/GDP to the debt rule's first year,
@@ -39,8 +38,8 @@ import { debtTitle, taxTitle as taxSectionTitle, debtMoreInfo, taxMoreInfo } fro
 // the fiscal rule. Every number from surprise2028.json through surprise.js;
 // this is the one home of the tax/GDP and debt/GDP figures.
 
-const LONG_YEARS = YEARS.filter((y) => y >= FIRST_YEAR && y <= LATE_YEAR);
-const SHORT_YEARS = YEARS.filter((y) => y >= FIRST_YEAR && y <= HEADLINE_YEAR);
+const LONG_YEARS = YEARS.filter((y) => y >= CHART_START && y <= LATE_YEAR);
+const SHORT_YEARS = YEARS.filter((y) => y >= CHART_START && y <= HEADLINE_YEAR);
 // Debt/GDP in the debt rule's first year with debt repriced at the speed the
 // OBR assumes for UK debt (common fiscal rule): debt_gdp_pp_obr_repricing_late,
 // built by analysis/surprise/build_dashboard_data.py with the method and
@@ -95,7 +94,7 @@ export function debtReviewItems(sid, closure, rule) {
     // review round 3, R3-19: repricing is not a rule
     split ? { key: 'sign', icon: 'rule', text: `Its ${LATE_YEAR} sign, by budget assumption and repricing speed:` } : null,
     split ? { key: 'sides', icon: 'compare', text: sides.map((x) => `${RULE_WORD[x.key]}: ${x.side}`).join('; ').replace(/^./, (c) => c.toUpperCase()) } : null,
-    rule === 'common' ? { key: 'dividend', icon: 'gdp', text: 'Common rule: spending grows with GDP, so growth brings no dividend' } : null,
+    rule === 'common' ? { key: 'dividend', icon: 'gdp', text: 'Common rule: spending grows with GDP, so extra revenue is not saved' } : null,
     { key: 'gilt', icon: 'interest', text: <>Gilt yields rise {ext(OG_RESULT_URLS.giltRate, 'one for one')} with the return on capital</> },
     typeof WORLD_RATE === 'number' ? { key: 'world', icon: 'foreign', text: `The world interest rate stays fixed at ${Math.round(WORLD_RATE * 100)}%` } : null,
   ].filter(Boolean);
@@ -140,7 +139,7 @@ function Cause({ icon, title, axis, ours, theirs, effect, up, tagIcon }) {
   const edge = (x) => (at(x) > 0.8 ? ' at-end' : at(x) < 0.2 ? ' at-start' : '');
   // a lower label right of centre ends at its mark on phones (ph-end), so a
   // long name stays inside the card at the 13px floor (390px)
-  const below = (x) => `${edge(x)}${at(x) > 0.6 && at(x) <= 0.8 ? ' ph-end' : ''}`;
+  const below = (x) => `${edge(x)}${at(x) > 0.6 && at(x) <= 0.8 ? ' ph-end' : at(x) >= 0.2 && at(x) < 0.4 ? ' ph-start' : ''}`;
   return (
     <div className="cause-row">
       <div className="taxgap-label">
@@ -233,10 +232,10 @@ function causesSvg() {
   return { w: W, h: y, markup: out };
 }
 
-export const TAX_TITLE = 'The macro model’s revenue fall is smaller than OBR tax rates imply';
+export const TAX_TITLE = 'Revenue falls less than OBR tax rates imply';
 // The tax card's title: TAX_TITLE only where the sizing says the model's
 // fall is the smaller (taxSized's 'more'); otherwise a neutral title.
-export const taxTitle = (sized) => (sized?.kind === 'more' ? TAX_TITLE : 'The macro model’s revenue gap against OBR tax rates');
+export const taxTitle = (sized) => (sized?.kind === 'more' ? TAX_TITLE : 'Revenue gap against OBR tax rates');
 
 // Highlight the main arm's 2031 end point on the Tax/GDP chart while the
 // link is hovered or focused (the figure's one home is that end label).
@@ -310,6 +309,7 @@ function TaxGapCard({ sid, closure, rule }) {
       // line's note, first in the card's one closed More info
       moreId="tax-gap-more"
       more={[
+        { label: 'How it is drawn', text: 'Each row has its own scale; the filled dot is the macro model.' },
         sized ? { key: 'sized', text: `${sized.text}.${sized.kind === 'more' ? ' The scaling is the rate gap times the labour-share fall, with GDP, returns and consumption held fixed; it is an approximation, not a model run.' : ''}` } : null,
         fall != null
           ? {
@@ -388,7 +388,6 @@ function TaxGapCard({ sid, closure, rule }) {
       {/* three rows of one shape (22 Nov): the tax/GDP gap, then the two
           rates that size it; the model's figure is printed at its mark,
           with a small link to the chart where it is that chart's end point */}
-      <AxisTitles y="Each row on its own scale; the dot is the macro model" />
       <div className="cause-rows">
         <Cause
           icon={iconFor('model')}
@@ -637,7 +636,7 @@ function FiscalRuleCard({ sid }) {
 
 // The debt and tax charts' one unit line (item 36: what the gap is against
 // in full, and the span, are in More info).
-const FIN_UNIT = 'Gap vs forecast path, pp of GDP';
+const FIN_UNIT = UNIT.gdp();
 
 export default function FinancesSection({ sid }) {
   const { st } = useNav();

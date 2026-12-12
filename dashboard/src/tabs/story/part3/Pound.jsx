@@ -13,6 +13,7 @@ import { docItem } from '@/lib/sourceItems.js';
 import { efo, EFO_PAGE } from '@/tabs/ai/links.js';
 import { D, FigureHead, Source, entryClass, useBeat } from './shared.jsx';
 import { DecileOneWhy } from './Deciles.jsx';
+import GuessPound from './GuessPound.jsx';
 
 // Where a lost pound of earnings goes (item 19: back in the Story, clearly
 // labelled). The study's "Household absorption of job loss by baseline
@@ -157,6 +158,7 @@ export default function Pound() {
           </>
         }
       />
+      <GuessPound />
       <Scrolly id="p3-pound" sub={POUND_SUB} steps={POUND_STEPS} graphic={(i, r, ctx) => <PoundFigure ctx={ctx} />} label="Where lost earnings go, by income decile: an OBR-sized run, not the main case" />
     </>
   );

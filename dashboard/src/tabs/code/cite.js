@@ -7,10 +7,10 @@ import { LAST_UPDATED, version } from './ledger.js';
 
 const SITE_URL = 'https://uk-growth-with-ai.vercel.app';
 const year = LAST_UPDATED.slice(0, 4);
-export const CITE_TEXT = `PolicyEngine (${year}). AI and the UK economy: Beyond the forecast. Interactive dashboard, data updated ${LAST_UPDATED}; macro model solves ${version('solves').value}. ${SITE_URL}`;
+export const CITE_TEXT = `PolicyEngine (${year}). AI and the UK economy: who gains and who loses. Interactive dashboard, data updated ${LAST_UPDATED}; macro model solves ${version('solves').value}. ${SITE_URL}`;
 export const CITE_BIB = `@misc{policyengine_ai_uk_${year},
   author       = {{PolicyEngine}},
-  title        = {{AI} and the {UK} economy: Beyond the forecast},
+  title        = {{AI} and the {UK} economy: who gains and who loses},
   year         = {${year}},
   howpublished = {Interactive dashboard},
   url          = {${SITE_URL}},

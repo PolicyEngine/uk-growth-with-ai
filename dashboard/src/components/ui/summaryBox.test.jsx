@@ -68,13 +68,18 @@ describe('Explore › Public finances reuses the summary box (Q6e)', () => {
     expect(intro.querySelector('.model-row .model-scope')).toBeNull();
     const f = financesFinding('uk_central', 'central', 'common');
     const lead = box.querySelector('[data-claim="fin-lead"]');
-    expect(lead.classList.contains('is-strong')).toBe(true);
-    expect(lead.textContent).toBe(f.lead);
-    expect(lead.querySelector('.summary-icon')).not.toBeNull();
+    expect(lead.matches('.fin-headline')).toBe(true);
+    expect(lead.textContent).toBe(f.headline);
+    expect(box.querySelector('.summary-label').textContent).toBe(`Debt as a share of GDP in ${S.headline_year}`);
+    // each version's side, from the data
+    expect([...box.querySelectorAll('.fin-strip li')].map((li) => [li.dataset.arm, li.dataset.side])).toEqual(f.sides.map((x) => [x.id, x.side]));
     const note = box.querySelector('.fin-note');
     expect(note?.textContent ?? null).toBe(f.note);
     if (note) expect(note.querySelector('.summary-icon')).not.toBeNull();
-    const link = box.querySelector('.summary-link a');
+    const links = [...box.querySelectorAll('.fin-also a')];
+    expect(links).toHaveLength(2);
+    expect(links[0].getAttribute('href')).toContain('tax-gdp');
+    const link = links[1];
     expect(link.textContent).toBe(taxTitleFor('uk_central', 'common'));
     expect(link.querySelectorAll('svg')).toHaveLength(1);
     expect(link.getAttribute('href')).toContain('tax-gap');
