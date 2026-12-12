@@ -1164,3 +1164,6 @@ p.hero-sub {
 @keyframes panel-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes view-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media print { .app * { animation: none !important; } }
+/* the compare line sits after a scene whose last card can still be pinned:
+   above it, with room to clear it */
+.guess-compare { position: relative; z-index: 3; margin-top: 72px; background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, #fff); }
