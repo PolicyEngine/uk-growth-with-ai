@@ -71,9 +71,9 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Lint
         run: bun run lint
-      - name: Tests (2027 set, the default)
+      - name: Tests (2027 set)
         run: bun run test:2027
-      - name: Tests (2028 set)
+      - name: Tests (2028 set, the default)
         run: bun run test:2028
       - name: Build
         run: npm run build
