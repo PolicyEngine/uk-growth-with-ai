@@ -1090,3 +1090,29 @@ p.hero-sub {
   .guess-compare-dot.is-actual { animation: gc-slide 0.8s cubic-bezier(.2,.8,.2,1) both; }
 }
 @keyframes gc-slide { from { left: 0; opacity: 0; } }
+
+/* ---- 49. Method: the model in equations ---- */
+.mx-math { margin-top: 24px; }
+.mx-math-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: eq; }
+.mx-math-row {
+  counter-increment: eq;
+  position: relative;
+  padding: 14px 16px 14px 52px;
+  border-top: 1px solid var(--pe-gray-200, #e5e7eb);
+}
+.mx-math-row:first-child { border-top: 0; }
+.mx-math-row::before {
+  content: '(' counter(eq) ')';
+  position: absolute;
+  left: 8px;
+  top: 16px;
+  font-size: 13px;
+  color: var(--pe-gray-500, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+.mx-math-head { margin: 0 0 4px; font-weight: 600; font-size: 16px; }
+.mx-math-eq { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.mx-math-eq .katex-display { margin: 6px 0; text-align: left; }
+.mx-math-eq .katex { font-size: 1.12em; }
+.mx-math-say { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--pe-gray-600, #4b5563); max-width: 46rem; }
+@media (max-width: 600px) { .mx-math-row { padding-left: 40px; } .mx-math-eq .katex { font-size: 1em; } }

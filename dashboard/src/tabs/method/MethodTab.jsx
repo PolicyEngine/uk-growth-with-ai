@@ -1,5 +1,6 @@
 'use client';
 
+import ModelMath from './ModelMath.jsx';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import { docItem } from '@/lib/sourceItems.js';
 import Icon from '@/components/ab/Icon.jsx';
@@ -606,6 +607,8 @@ export default function MethodTab() {
           >
             <ModelDiagram />
           </Card>
+          {/* the same model as equations (Vahid, 12 Dec) */}
+          <ModelMath />
           {/* the three versions, open at rest: the stress-test card prints
               the page's two counted figures (check_numbers reads them) */}
           <ArmsPart />
