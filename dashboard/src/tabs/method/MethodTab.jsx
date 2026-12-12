@@ -1,5 +1,6 @@
 'use client';
 
+import ModelMath from './ModelMath.jsx';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import { docItem } from '@/lib/sourceItems.js';
 import Icon from '@/components/ab/Icon.jsx';
@@ -576,7 +577,7 @@ export default function MethodTab() {
       <OnThisPage tab="method" sub="how" sections={SECTIONS} label="Method contents" />
       <div className="page-body">
         <PageIntro
-          question="How does the macro model turn an AI scenario into these results?"
+          question="How does the macro model work?"
           answer={
             <Points
               boxed
@@ -606,6 +607,8 @@ export default function MethodTab() {
           >
             <ModelDiagram />
           </Card>
+          {/* the same model as equations (Vahid, 12 Dec) */}
+          <ModelMath />
           {/* the three versions, open at rest: the stress-test card prints
               the page's two counted figures (check_numbers reads them) */}
           <ArmsPart />

@@ -150,6 +150,10 @@ function ribbon(l) {
   return `M${P(x0, a0)}C${P(xm, a0)} ${P(xm, a1)} ${P(x1, a1)}L${P(x1, b1)}C${P(xm, b1)} ${P(xm, b0)} ${P(x0, b0)}Z`;
 }
 
+// node geometry rounded to 1/1000 px: the server and the browser can differ
+// in the last digits of the same sum, which React reports as a hydration mismatch
+const r3 = (v) => Math.round(v * 1000) / 1000;
+
 export default function Sankey({
   graphs,
   active = 0,
@@ -480,7 +484,7 @@ export default function Sankey({
               <Tween
                 as="rect"
                 className="sankey-rect"
-                morph={{ x: n.x0, y: n.y0, width: Math.max(n.x1 - n.x0, 1), height: Math.max(nh, 1) }}
+                morph={{ x: r3(n.x0), y: r3(n.y0), width: r3(Math.max(n.x1 - n.x0, 1)), height: r3(Math.max(nh, 1)) }}
                 rx={refined && !tight ? Math.min(3, nh / 2) : undefined}
                 style={n.stroke ? { fill: n.color, stroke: n.stroke, strokeWidth: 1 } : { fill: n.color }}
               />

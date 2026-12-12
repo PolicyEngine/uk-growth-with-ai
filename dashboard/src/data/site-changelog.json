@@ -4,6 +4,11 @@
  "at": "ea2cc1c",
  "entries": [
   {
+   "date": "2026-12-12",
+   "commit": "785ba23",
+   "text": "The site is now ‘AI and the UK economy: four paths to 2036’. The extra AI starts in 2028 again, so every scenario chart starts from one point in 2027. Shorter titles and new part openers; the OBR’s 1.67% shown beside the study’s 7%; two guess cards that compare your guess with the result; the model in equations on Method; links to other AI trackers; smoother motion."
+  },
+  {
    "date": "2026-11-21",
    "commit": "3d1a718",
    "text": "Every chart shows its values on hover, tap or arrow keys; the opening question is now ‘How could AI affect the UK economy?’; the foreign-capital slope chart names its axes; the household study’s ‘leaves out’ block is regrouped."

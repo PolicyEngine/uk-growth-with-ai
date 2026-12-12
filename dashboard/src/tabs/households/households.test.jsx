@@ -43,7 +43,7 @@ const flat = (el) => el.textContent.replace(/\s+/g, ' ').trim();
 describe('HouseholdsExplore', () => {
   it('opens with the model row, the question and three section links, titles only', () => {
     const { container } = render(<HouseholdsExplore />);
-    expect(container.querySelector('.hh-question > span').textContent).toBe('What moves the cost of AI job displacement, and who loses income?');
+    expect(container.querySelector('.hh-question > span').textContent).toBe('What moves the cost, and who loses income?');
     // the model row after the title (item 22): the model line, its first
     // segment a link to the household method, the year from the data
     const line = container.querySelector('.hh-question + .model-row .model-line');

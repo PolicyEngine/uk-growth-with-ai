@@ -14,6 +14,8 @@ import { WelfareShape } from './part2/charts.jsx';
 import { MorphChart } from './part2/Morph.jsx';
 import OutputSplit from './part2/OutputSplit.jsx';
 import { MarkProvider } from '@/components/story/highlight.jsx';
+import GuessGdp from './part2/GuessGdp.jsx';
+import GuessCompare from '@/components/story/GuessCompare.jsx';
 import { shockSteps, morphCardSteps, morphAnswer, whoAnswer, whoNote, MORPH_STATES, MORPH_SCRUB, whoCardSteps, partMarks, Say } from './part2/steps.jsx';
 
 export { scenarioDir } from './part2/steps.jsx';
@@ -126,6 +128,9 @@ export default function Part2({ part }) {
         graphic={(i, reduce, ctx) => <ShockTiles state={i} shock={shock} sid={sid} both={closure === 'both'} ctx={ctx} />}
       />
 
+      {/* a guess before the GDP scene, answered after it (Vahid, 12 Dec) */}
+      <GuessGdp />
+
       {/* the GDP scene: the gap, the four scenarios, then the headline
           figures as its last step (the tiles are in the DOM in every state) */}
       <Scrolly
@@ -137,6 +142,7 @@ export default function Part2({ part }) {
         stepProgress
         graphic={(i, reduce, ctx) => <MorphChart state={MORPH_STATES[i] ?? 4} scrub={i === MORPH_SCRUB && !ctx?.once && !ctx?.inline} sid={sid} cl={cl} />}
       />
+      <GuessCompare k="gdp" actual={gap('uk_central', 'tfp', 'zk0.1', 'Y', HEADLINE_YEAR)} fmt={(x) => `+${x.toFixed(1)}%`} close={0.2} what={`The model, UK central, ${HEADLINE_YEAR}`} />
 
       {b3 ? <StoryBeat id={String(HEADLINE_YEAR)} num={HEADLINE_YEAR} head={b3.head} line={b3.line} from="above" /> : null}
 

@@ -93,8 +93,8 @@ function Fan({ lines, sid, wide, cl }) {
   const lfs = Math.round(sz.label * 10) / 10;
   const L = wide ? 46 : 50;
   // the end-label gutter holds the longest name ("Korinek, substantial (US)")
-  // at the label size
-  const R = wide ? W - Math.max(176, Math.round(lfs * 12.6)) : W - 16;
+  // at the label size, in bold (12.6 em clipped it by a few px: Vahid, 12 Dec)
+  const R = wide ? W - Math.max(190, Math.round(lfs * 14)) : W - 16;
   // the guide labels' row clears the axis title above it at any type size
   // the guide labels ("Extra AI starts", "Extra AI in full") take two rows
   // when the guides are closer than the first label is wide

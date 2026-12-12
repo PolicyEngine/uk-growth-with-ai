@@ -5,6 +5,7 @@ import Scrolly from '@/components/story/Scrolly.jsx';
 import StoryBeat from '@/components/story/StoryBeat.jsx';
 import { Fig, Key, MarkProvider } from '@/components/story/highlight.jsx';
 import PartHead from './PartHead.jsx';
+import IconLine from '@/components/ui/IconLine.jsx';
 import { DSIT_AROUND, EXPOSURE_GROUPS, FACTS, LINKS, MODEL_BASE_VINTAGE, OBR, OBR_LABEL, OBR_VINTAGE, SERIES, SOURCES, pageOf } from './part1/data.js';
 import { AiUseChart, ExposureTiles, LabourBoard, OBR_NAMED, OutputCanvas, P1_MARKS } from './part1/charts.jsx';
 import { Ext, SourceLine, Swap } from './part1/frame.jsx';
@@ -478,6 +479,11 @@ export default function Part1({ part }) {
           );
         }}
       />
+      {/* beyond the UK (Vahid, 12 Dec): trackers from outside PolicyEngine,
+          checked 12 Dec 2026; the full list is on Method, Studies */}
+      <IconLine as="p" concept="external" className="p1-wider">
+        Beyond the UK: <Ext href="https://www.anthropic.com/economic-index">the Anthropic Economic Index</Ext>, <Ext href="https://hai.stanford.edu/ai-index/2026-ai-index-report">Stanford’s AI Index</Ext> and <a href="?tab=method&amp;sub=studies#wider-reading">more trackers</a>.
+      </IconLine>
     </MarkProvider>
   );
 }

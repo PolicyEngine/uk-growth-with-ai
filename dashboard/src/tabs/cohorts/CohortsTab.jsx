@@ -1190,13 +1190,14 @@ export default function WhoGainsTab() {
           </abbr>
         </Lead>
       </SectionHeading>
+      {/* the section's scope as chips under its heading, so they belong to
+          it (Vahid, 12 Dec: "why they are in nowhere") */}
       <Points
-        boxed
-        className="ex-who-scope"
+        className="ex-who-scope is-chips"
         items={[
-          ['scenario', 'UK central only: the birth-year results are solved for this scenario alone'],
-          ['timing', <>Extra AI starts in {ext(SRC.surpriseYear.url, `${D.shock_year} (an assumed date)`)}, as a surprise</>],
-          ['foreign', <>Korinek, substantial (US): in the {ext(PAPER_DRAFT, 'paper draft')}, not yet here</>],
+          ['scenario', 'UK central only'],
+          ['timing', <>AI from {ext(SRC.surpriseYear.url, `${D.shock_year}, an assumed date`)}</>],
+          ['foreign', <>Korinek et al.: in the {ext(PAPER_DRAFT, 'paper draft')}</>],
           both ? ['compare', 'Both is picked: the figures and the chart show each foreign-capital case; the reasons below are for some foreign capital'] : null,
         ].filter(Boolean)}
       />

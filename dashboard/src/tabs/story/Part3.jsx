@@ -11,6 +11,11 @@ import Pound from './part3/Pound.jsx';
 import Changes from './part3/Changes.jsx';
 import { MODEL_YEAR, PAPER_URL } from './part3/shared.jsx';
 import { REFS } from './part3/sources.jsx';
+import { OBR_MARCH_2026 } from './part1/data.js';
+import IconLine from '@/components/ui/IconLine.jsx';
+import D from '@/data/aiStudy2425.json';
+
+const OBR_RATE = `${D.sankey.displacement_rate_pct.toFixed(2)}%`;
 
 // Part 3: a model of households, the uk-ai-study PolicyEngine UK
 // microsimulation of AI job displacement for one year, from
@@ -43,10 +48,17 @@ export default function Part3({ part }) {
           id="7pct"
           num={fmtInputPct(CENTRAL_RATE)}
           head="of employees assumed jobless for a year"
-          line="Sized from an Irish study: a decade of AI adoption (Goldman Sachs) applied in one year; AI-exposed jobs are hit more."
+          line="The study’s main case, sized from an Irish study: a decade of AI adoption (Goldman Sachs) in one year."
           numProps={{ 'data-input': '', 'data-path': 'headline.central_displaced.note' }}
         />
       ) : null}
+      {/* the OBR's own scenario beside the 7% (Vahid, 12 Dec): Box 2.2's rise
+          in equilibrium unemployment, 4.1% to 5.5%, as a share of employees.
+          Its run is job loss only, later in this part (#beat-obr-run). The
+          rate's one quoted home. */}
+      <IconLine concept="compare" className="p3-lead-beside">
+        The <a href={`${OBR_MARCH_2026}#page=35`} target="_blank" rel="noreferrer">OBR’s displacement scenario</a> is smaller: <span data-input="">{OBR_RATE}</span> of employees, run as job loss alone <a href="#beat-obr-run">later in this part</a>.
+      </IconLine>
       <Central />
       <Channels />
       <Deciles />

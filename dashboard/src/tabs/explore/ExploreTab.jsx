@@ -7,10 +7,8 @@ import HouseholdsExplore from '@/tabs/households/HouseholdsExplore.jsx';
 import PageIntro from '@/components/ui/PageIntro.jsx';
 import AnswerStrip from '@/tabs/explore/AnswerStrip.jsx';
 import { sentenceItems } from '@/tabs/explore/direction.jsx';
-import { PagePill } from '@/components/ui/SettingsBar.jsx';
 import { useState } from 'react';
 import { useNav, subOf } from '@/lib/nav.jsx';
-import { pickersFor } from '@/lib/labels.js';
 import { ModelTip } from '@/tabs/story/PartHead.jsx';
 import { HEADLINE_YEAR, SURPRISE_YEAR } from '@/tabs/ai/surprise.js';
 import { cohortNotice } from '@/lib/dataKeys.js';
@@ -106,10 +104,11 @@ function Scope() {
 }
 // The model row: the settings pill, then the scope note where the page has
 // no summary box to carry it (Who gains).
-function Row({ sub, scope = false }) {
+function Row({ scope = false }) {
   return (
     <>
-      <PagePill pick={pickersFor('explore', sub)} sub={sub} />
+      {/* the settings pill lives in the sub-tab header on every page, so it
+          never moves (Vahid, 12 Dec); the row keeps the scope note */}
       {scope ? (
         <span className="model-scope">
           <Scope />
@@ -146,7 +145,7 @@ export default function ExploreTab() {
   if (sub === 'economy')
     body = (
       <>
-        <PageIntro row={<Row sub="economy" />} notes={[DATE_NOTE]} question={`How do pay, national income and GDP move if, from ${SURPRISE_YEAR}, AI does more than the OBR expects?`} answer={answerOf(economyAnswer(st.s, st.closure, st.rule), MAIN)} />
+        <PageIntro row={<Row sub="economy" />} notes={[DATE_NOTE]} question="How do pay, income and GDP move?" answer={answerOf(economyAnswer(st.s, st.closure, st.rule), MAIN)} />
         <ResultsTab sub="income" />
         <ResultsTab sub="economy" />
         <AllScenarios />
@@ -155,7 +154,7 @@ export default function ExploreTab() {
   else if (sub === 'finances')
     body = (
       <>
-        <PageIntro row={<Row sub="finances" />} notes={[DATE_NOTE]} question="What happens to public debt and tax under each fiscal rule?" answer={<FinancesAnswer st={st} />} />
+        <PageIntro row={<Row sub="finances" />} notes={[DATE_NOTE]} question="What happens to debt and tax?" answer={<FinancesAnswer st={st} />} />
         <ResultsTab sub="finances" />
         <AcrossDebt />
       </>
@@ -163,7 +162,7 @@ export default function ExploreTab() {
   else if (sub === 'who')
     body = (
       <>
-        <PageIntro row={<Row sub="who" scope />} notes={[cohortNotice() ?? DATE_NOTE]} question="Who gains and who loses, by birth year and lifetime earnings?" answer={<WhoFinding closure={st.closure} rule={st.wrule} arm={st.arm} />} />
+        <PageIntro row={<Row sub="who" scope />} notes={[cohortNotice() ?? DATE_NOTE]} question="Who gains and who loses?" answer={<WhoFinding closure={st.closure} rule={st.wrule} arm={st.arm} />} />
         <div id="explore-sub-who-inner">
           <WhoGainsTab />
         </div>

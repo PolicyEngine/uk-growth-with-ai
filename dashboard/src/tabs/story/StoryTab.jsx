@@ -12,7 +12,8 @@ import { Items } from '@/components/story/Items.jsx';
 import { Hy } from '@/components/story/Hy.jsx';
 import { URLS } from '@/tabs/ai/links.js';
 import { MACRO_ABOUT } from '@/lib/labels.js';
-import { SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR, RAMP_WORD } from '@/tabs/ai/surprise.js';
+import { SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR, RAMP_WORD, CHART_START } from '@/tabs/ai/surprise.js';
+import { MODEL_YEAR } from './part3/shared.jsx';
 import { Ref } from './part3/sources.jsx';
 import { MODEL_BASE_VINTAGE, OBR_MARCH_2026, OBR_VINTAGE } from './part1/data.js';
 
@@ -39,7 +40,14 @@ export const PARTS = [
     title: 'Where the UK stands',
     model: 'official',
     what: 'the UK economy and jobs so far',
-    question: 'Where do the UK economy and its labour market stand today?',
+    // short question, then one plain sentence (Vahid, 12 Dec: short titles)
+    question: 'Where does the UK stand?',
+    lede: 'Output, jobs, pay and AI use so far, from published statistics.',
+    facts: [
+      { icon: 'record', text: 'ONS and DSIT figures' },
+      { icon: 'forecast', text: 'One forecast: the OBR’s' },
+      { icon: 'ai', text: 'AI use by firms so far' },
+    ],
     line: 'Published statistics only; the one forecast shown is the OBR’s.',
     // `about`: the vitals panel's sources and notes, set by Part1.jsx
     // (VitalsAbout, part1/vitals.jsx), the lead stat block's home
@@ -51,7 +59,13 @@ export const PARTS = [
     title: 'The whole UK economy, year by year',
     model: 'oguk',
     what: `the whole UK economy, year by year to ${LATE_YEAR}`,
-    question: `What happens to output, incomes and the public finances if, from ${SURPRISE_YEAR}, AI does more than the OBR already expects?`,
+    question: 'What if AI moves faster?',
+    lede: `From ${SURPRISE_YEAR}, AI does more than the OBR already expects. Follow output, incomes and the public finances to ${LATE_YEAR}.`,
+    facts: [
+      { icon: 'gdp', text: 'The whole economy' },
+      { icon: 'timing', text: `${CHART_START} to ${LATE_YEAR}` },
+      { icon: 'path', text: 'Gaps against the OBR’s path' },
+    ],
     // the package named once, at first mention (María re-review M16)
     line: (
       <>
@@ -96,7 +110,13 @@ export const PARTS = [
     title: 'One year of job loss, household by household',
     model: 'aistudy',
     what: 'one year of assumed job loss, household by household',
-    question: 'What happens to the public finances, poverty and incomes if some employees lose their jobs to AI?',
+    question: 'What if jobs are lost?',
+    lede: 'Some employees lose their jobs to AI for a year. Follow the public finances, poverty and incomes, household by household.',
+    facts: [
+      { icon: 'households', text: 'Household by household' },
+      { icon: 'timing', text: `One year, ${MODEL_YEAR}` },
+      { icon: 'jobLoss', text: 'Job loss is assumed' },
+    ],
     line: 'One year only, with no change in behaviour.',
     about: (
       <>

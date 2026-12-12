@@ -1113,7 +1113,7 @@ export default function HouseholdsExplore() {
     <div className="hh-page">
       <header className="hh-lead page-intro">
         <h2 className="hh-question page-q">
-          <span>What moves the cost of AI job displacement, and who loses income?</span>
+          <span>What moves the cost, and who loses income?</span>
           <PageNotes
             groups={[
               {

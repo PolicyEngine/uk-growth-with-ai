@@ -1,5 +1,6 @@
 'use client';
 
+import WiderReading from './WiderReading.jsx';
 import { Fragment } from 'react';
 import Icon from '@/components/ab/Icon.jsx';
 import { TipBox } from '@/components/ab/Tip.jsx';
@@ -372,6 +373,7 @@ export default function StudiesTab() {
         <ImfGap />
         <GrowthCheck />
         <RelatedWork />
+        <WiderReading />
         <SectionHeading id="evidence-map" icon={iconFor('table')} title="UK evidence map">
             <IconText icon="source">Official, think-tank, international, private and academic estimates, each with baseline, horizon and check date. Published figures live here.</IconText>
         </SectionHeading>

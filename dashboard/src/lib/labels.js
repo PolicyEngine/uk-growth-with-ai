@@ -1,12 +1,13 @@
-import { HEADLINE_YEAR, LATE_YEAR, SURPRISE_YEAR, ZETA, CENTRAL, S, foreignShareOf, result } from '@/tabs/ai/surprise.js';
+import { HEADLINE_YEAR, LATE_YEAR, SURPRISE_YEAR, ZETA, CENTRAL, S, foreignShareOf, result, SCENARIO_COUNT_WORD } from '@/tabs/ai/surprise.js';
 import { fracWord } from '@/tabs/story/part2/caveats.js';
 
 // The one name of every choice on the page. Tabs, pickers, control bars,
 // tooltips and downloads all read these, so a name cannot drift.
 
 // The series name (Vahid, 18 Nov): the page <title>, the header and the
-// hero's quiet line above the question.
-export const PAGE_TITLE = 'AI and the UK economy: who gains and who loses';
+// hero's quiet line above the question. Since 12 Dec (Vahid's pick of ten):
+// "AI and the UK economy: four paths to 2036", the count and year from the data.
+export const PAGE_TITLE = `AI and the UK economy: ${SCENARIO_COUNT_WORD.toLowerCase()} paths to ${LATE_YEAR}`;
 
 // The macro model's one name and its plain-words account (push D, Q1;
 // Vahid: not "OG-UK"). Readers meet "the macro model" (MACRO), or "the

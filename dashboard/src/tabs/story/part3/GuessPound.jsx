@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import IconLine from '@/components/ui/IconLine.jsx';
 import { D } from './shared.jsx';
+import { setGuess, clearGuess } from '@/components/story/guesses.js';
 
 // "Take a guess first" (design pass, 11 Dec 2026; Fable 5.2 ruling for
 // Vahid): before the lost-pound scene the reader says how much of a lost
@@ -62,12 +63,15 @@ export default function GuessPound() {
           setP(Number(e.target.value));
           setMoved(true);
           setLocked(false);
+          clearGuess('pound');
         }}
       />
       <div className="p3-guess-foot">
         <button type="button" className="p3-guess-btn" onClick={() => {
           setMoved(true);
           setLocked(true);
+          // the scene after it compares (GuessCompare in Pound.jsx)
+          setGuess('pound', p);
         }} aria-disabled={locked || undefined}>
           {locked ? 'Guess locked in' : 'Lock in my guess'}
         </button>
