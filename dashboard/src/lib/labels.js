@@ -7,7 +7,7 @@ import { fracWord } from '@/tabs/story/part2/caveats.js';
 // The series name (Vahid, 18 Nov): the page <title>, the header and the
 // hero's quiet line above the question. Since 12 Dec (Vahid's pick of ten):
 // "AI and the UK economy: four paths to 2036", the count and year from the data.
-export const PAGE_TITLE = `AI and the UK economy: ${SCENARIO_COUNT_WORD} paths to ${LATE_YEAR}`;
+export const PAGE_TITLE = `AI and the UK economy: ${SCENARIO_COUNT_WORD.toLowerCase()} paths to ${LATE_YEAR}`;
 
 // The macro model's one name and its plain-words account (push D, Q1;
 // Vahid: not "OG-UK"). Readers meet "the macro model" (MACRO), or "the
