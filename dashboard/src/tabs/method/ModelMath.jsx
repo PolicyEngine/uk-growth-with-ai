@@ -2,6 +2,7 @@
 
 import { Tex } from '@/lib/katex.jsx';
 import IconLine from '@/components/ui/IconLine.jsx';
+import { MathText } from '@/components/ui/MathSym.jsx';
 
 // The model in equations (Vahid, 12 Dec: "I want more math here"). Each
 // line is checked against its source: production and the two foreign
@@ -77,7 +78,9 @@ export default function ModelMath() {
             <div className="mx-math-eq">
               <Tex tex={r.tex} display />
             </div>
-            <p className="mx-math-say">{r.say}</p>
+            <p className="mx-math-say">
+              <MathText>{r.say}</MathText>
+            </p>
           </li>
         ))}
       </ol>
