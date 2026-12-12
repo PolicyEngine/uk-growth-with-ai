@@ -1116,3 +1116,19 @@ p.hero-sub {
 .mx-math-eq .katex { font-size: 1.12em; }
 .mx-math-say { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--pe-gray-600, #4b5563); max-width: 46rem; }
 @media (max-width: 600px) { .mx-math-row { padding-left: 40px; } .mx-math-eq .katex { font-size: 1em; } }
+
+/* ---- 50. Who else tracks AI and the economy ---- */
+.mx-wider-grid { list-style: none; margin: 12px 0 32px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.mx-wider-card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 14px 16px; border: 1px solid var(--pe-gray-200, #e5e7eb); border-radius: 12px;
+  background: var(--pe-surface, #fff);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.mx-wider-card:hover { border-color: color-mix(in srgb, var(--primary, #2c7a7b) 50%, transparent); transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / 0.06); }
+.mx-wider-who { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--primary, #2c7a7b); }
+.mx-wider-title { display: inline-flex; gap: 6px; align-items: baseline; font-weight: 600; font-size: 16px; color: var(--pe-gray-900, #111827); text-decoration: none; }
+.mx-wider-title:hover span { text-decoration: underline; }
+.mx-wider-line { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
+.p1-wider { max-width: 40rem; margin: 8px auto 40px; font-size: 15px; color: var(--pe-gray-600, #4b5563); }
+@media (prefers-reduced-motion: reduce) { .mx-wider-card { transition: none; } .mx-wider-card:hover { transform: none; } }
