@@ -1166,4 +1166,4 @@ p.hero-sub {
 @media print { .app * { animation: none !important; } }
 /* the compare line sits after a scene whose last card can still be pinned:
    above it, with room to clear it */
-.guess-compare { position: relative; z-index: 3; margin-top: 72px; background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, #fff); }
+.guess-compare { position: relative; z-index: 6; margin-top: 96px; background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, #fff); }
