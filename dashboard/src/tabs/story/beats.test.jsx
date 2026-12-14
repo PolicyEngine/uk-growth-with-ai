@@ -133,17 +133,12 @@ describe('part openers', () => {
     expect(MODELS.aistudy.tip).not.toMatch(/added/);
   });
 
-  it('bridge only into part 4: parts 2 and 3 open after a divider, named by their eyebrow', () => {
+  it('bridges every part to the next: a sentence and a Continue link (Vahid, 14 Dec)', () => {
     const el = story();
-    const bridges = [...el.querySelectorAll('nav.part-links.story-next')];
-    expect(bridges.map((b) => b.querySelector('.part-links-kicker').textContent)).toEqual(['Next: part 4']);
-    // part 4's bridge follows the leaves-out section after part 3 (push D, Q4)
-    expect(bridges.map((b) => b.closest('section').id)).toEqual(['story-leaves-out']);
-    expect(bridges.map((b) => b.querySelector('a').getAttribute('href'))).toEqual(['#story-close']);
-    for (const b of bridges) expect(b.querySelector('.part-links-row')).toBeNull();
-    for (const b of bridges) expect(b.querySelector('.part-links-lead')).toBeNull();
-    // parts 1 and 2 end in a divider; the eyebrows say what each part is
-    expect(el.querySelectorAll('#story-part-1 > hr.part-divider, #story-part-2 > hr.part-divider')).toHaveLength(2);
+    const bridges = [...el.querySelectorAll('nav.part-bridge')];
+    expect(bridges.map((b) => b.querySelector('.part-bridge-kicker').textContent)).toEqual(['Next · Part 2', 'Next · Part 3', 'Next · Part 4']);
+    expect(bridges.map((b) => b.querySelector('a').getAttribute('href'))).toEqual(['#story-part-2', '#story-part-3', '#story-close']);
+    for (const b of bridges) expect(b.querySelector('.part-bridge-lead').textContent.length).toBeGreaterThan(20);
     const eyebrow = (n) => el.querySelector(`#story-part-${n} .part-opener-meta`).textContent;
     expect(eyebrow(1)).toBe('Part 1 · Official statistics: the UK economy and jobs so far');
     expect(eyebrow(2)).toBe(`Part 2 · Macro model: the whole UK economy, year by year to ${S.late_year}`);

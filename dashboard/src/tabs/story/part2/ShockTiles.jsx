@@ -1,5 +1,6 @@
 'use client';
 
+import ScopeLinks from '@/components/story/ScopeLinks.jsx';
 import { TileField } from '@/components/story/primitives.jsx';
 import { useReducedMotion } from '@/components/story/motion.js';
 import { ChartHover, ModelBadge } from '@/components/story/chart/index.js';
@@ -155,10 +156,10 @@ export default function ShockTiles({ state, shock, sid, both = false, ctx }) {
           {/* phones: the short name and no year, so the chip keeps its row
               beside the badge (phone-type-vs-sticky-fable.md, 4) */}
           <span className="p3-long">
-            {SCEN_NAME[sid]} · {cap(CL_WORDS[cl])} · {SPLIT_YEAR}
+            <ScopeLinks text={`${SCEN_NAME[sid]} · ${cap(CL_WORDS[cl])} · ${SPLIT_YEAR}`} />
           </span>
           <span className="p3-short">
-            {scenarioById(sid)?.short ?? SCEN_NAME[sid]} · {cap(CL_WORDS[cl])}
+            <ScopeLinks text={`${scenarioById(sid)?.short ?? SCEN_NAME[sid]} · ${cap(CL_WORDS[cl])}`} />
           </span>
         </p>
       </div>

@@ -3,7 +3,6 @@
 import { TipTarget } from '@/components/ab/Tip.jsx';
 import { Hy } from '@/components/story/Hy.jsx';
 import { MACRO_ABOUT_CAP, MACRO_FOLLOWS } from '@/lib/labels.js';
-import IconLine from '@/components/ui/IconLine.jsx';
 
 // The chapter opener of a story part (Fable's part-opener ruling, 17 Nov):
 // one thin rule above it, then
@@ -56,20 +55,15 @@ export function PartOpener({ part, question, about }) {
       <h2 id={`${part.id}-h`}>{question ?? part.title}</h2>
       {/* the long question as one plain sentence (Vahid, 12 Dec) */}
       {part.lede ? <p className="part-opener-lede">{part.lede}</p> : null}
-      {part.facts?.length ? (
-        <ul className="part-opener-facts">
-          {part.facts.map((f) => (
-            <IconLine key={f.text} as="li" concept={f.icon}>
-              {f.text}
-            </IconLine>
-          ))}
-        </ul>
-      ) : null}
-      {part.line ? <div className="part-opener-about-body part-opener-line">{part.line}</div> : null}
-      {about ? (
+      {/* less on the opener (Vahid, 14 Dec: "too crowded"): no fact chips.
+          The model's key limit stays open (newcomer review item 4) */}
+      {/* the model's key limit opens the fold (Vahid, 14 Dec: "too
+          crowded", twice) */}
+      {about || part.line ? (
         <details className="part-opener-about">
           <summary>About this model</summary>
-          <div className="part-opener-about-body">{about}</div>
+          {part.line ? <div className="part-opener-about-body part-opener-line">{part.line}</div> : null}
+          {about ? <div className="part-opener-about-body">{about}</div> : null}
         </details>
       ) : null}
     </header>

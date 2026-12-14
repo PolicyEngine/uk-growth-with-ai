@@ -1,5 +1,6 @@
 'use client';
 
+import ScopeLinks from '@/components/story/ScopeLinks.jsx';
 import Icon from '@/components/ab/Icon.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { iconFor } from '@/lib/concepts.js';
@@ -228,7 +229,7 @@ export function Figure({ title, titleFallback = false, unit, legend, source = SO
         // phone-type-vs-sticky-fable.md)
         <div className="p2-shock-top p2-chip-top">
           <ModelBadge model={model} />
-          <p className="p2-shock-chip p2-fig-chip">{chip}</p>
+          <p className="p2-shock-chip p2-fig-chip">{typeof chip === 'string' ? <ScopeLinks text={chip} /> : chip}</p>
         </div>
       ) : (
         <ModelBadge model={model} />

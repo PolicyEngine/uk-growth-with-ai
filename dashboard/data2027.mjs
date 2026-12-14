@@ -1,6 +1,6 @@
 // Where the 2027-surprise result file comes from. The full file is in the
-// tree (src/data/surprise2027.json); since 12 Dec 2026 the default is 2028
-// again. The file is read only when NEXT_PUBLIC_DATA=2027 and it exists:
+// tree (src/data/surprise2027.json); since 14 Dec 2026 the default is 2027
+// again (Vahid). The file is read only when NEXT_PUBLIC_DATA=2027 and it exists:
 //   UGAI_SURPRISE2027=/path/to/surprise2027.json   (an override), else
 //   src/data/surprise2027.json.
 // With NEXT_PUBLIC_DATA=2028 the module `ugai-surprise2027` resolves to a
@@ -14,7 +14,7 @@ export const SURPRISE2027_LOCAL = 'src/data/surprise2027.json';
 
 // The absolute path of the 2027 file to read, or null (flag off, or no file).
 export function surprise2027Source(root, env = process.env) {
-  if (String(env.NEXT_PUBLIC_DATA ?? '') !== '2027') return null;
+  if (!['', '2027'].includes(String(env.NEXT_PUBLIC_DATA ?? ''))) return null;
   const p = path.resolve(root, env.UGAI_SURPRISE2027 || SURPRISE2027_LOCAL);
   return existsSync(p) ? p : null;
 }
@@ -27,7 +27,7 @@ export function surprise2027Source(root, env = process.env) {
 export const SURPRISE2028_STUB = 'src/data/surprise2028.absent.js';
 export const COHORTS2028_STUB = 'src/data/cohorts2028.absent.js';
 export function data2028Aliases(env = process.env) {
-  const on = ['', '2028'].includes(String(env.NEXT_PUBLIC_DATA ?? ''));
+  const on = String(env.NEXT_PUBLIC_DATA ?? '') === '2028';
   return {
     'ugai-surprise2028': on ? './src/data/surprise2028.json' : `./${SURPRISE2028_STUB}`,
     'ugai-cohorts2028': on ? './src/data/cohorts2028.json' : `./${COHORTS2028_STUB}`,

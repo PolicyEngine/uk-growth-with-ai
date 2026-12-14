@@ -37,13 +37,16 @@ import { BOUND, CHART_START as START_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIO
 
 // Korinek et al.'s US case is dashed (not calibrated to the UK)
 const LINE = { uk_low: 'uk', uk_central: 'uk', uk_high: 'uk', korinek: 'us' };
-export const HERO_AXIS_TITLE = 'GDP gap against the OBR’s central forecast path, %';
+export const HERO_AXIS_TITLE = 'Gap to the OBR’s central forecast path, %';
 // the baseline's name, in full and short (Vahid's term)
 const BASELINE = 'OBR’s central forecast path';
 const BASELINE_SHORT = 'forecast path';
 // The first year is labelled only when it is not next to the shock year:
 // with the 2027 shock, "2026" and "2027" collide (check_fontsize, the swap).
-const ticks0 = (wide) => [...new Set([START_YEAR, ...(wide || START_YEAR === SURPRISE_YEAR ? [SURPRISE_YEAR] : []), HEADLINE_YEAR, LATE_YEAR])];
+// the start year, the headline year and the end: the shock year, one year
+// after the start, is named on its guide instead ("20262027" ran together)
+// eslint-disable-next-line no-unused-vars
+const ticks0 = (wide) => [...new Set([START_YEAR, HEADLINE_YEAR, LATE_YEAR])];
 const I0 = YEARS.indexOf(START_YEAR);
 
 // The main arm's GDP path for each solved scenario at closure `cl`.
@@ -100,7 +103,8 @@ function Fan({ lines, sid, wide, cl }) {
   // when the guides are closer than the first label is wide
   const crowd = ((HEADLINE_YEAR - SURPRISE_YEAR) / (YEARS.length - 1 - I0)) * (R - L) < 15 * fs * 0.56 + 12;
   const row2 = crowd ? Math.round(fs * 1.25) : 0;
-  const T = Math.max(wide ? 46 : 52, Math.round(fs * 2.3 + 14)) + row2;
+  // room under the guide labels before the top gridline (Vahid, 14 Dec: "fix space and gap")
+  const T = Math.max(wide ? 60 : 64, Math.round(fs * 2.3 + 28)) + row2;
   const B = H - (wide ? 36 : 40);
   const all = lines.flatMap((l) => l.y);
   const top = Math.max(1, Math.ceil(Math.max(0, ...all)));
@@ -159,7 +163,7 @@ function Fan({ lines, sid, wide, cl }) {
       style={{ '--hf-fs': `${fs}px`, '--hf-lfs': `${lfs}px` }}
     >
       <text className="hf-axis-title" data-axis-title="y" data-axis="" x={2} y={fs + 2}>
-        {wide ? HERO_AXIS_TITLE : 'GDP gap vs the OBR’s forecast path, %'}
+        {wide ? HERO_AXIS_TITLE : 'Gap to the OBR’s path, %'}
       </text>
       {ticks.map((v) => (
         <g key={v} data-axis="">
@@ -182,20 +186,16 @@ function Fan({ lines, sid, wide, cl }) {
         {/* one row: each label 5px right of its guide (the x ticks give the
             years); the guides end at the zero line, so the zero label under
             it crosses neither */}
-        <line x1={XY(SURPRISE_YEAR)} x2={XY(SURPRISE_YEAR)} y1={T - 22 - row2} y2={Y(0)} />
-        <text x={XY(SURPRISE_YEAR) + 5} y={T - 10 - row2} textAnchor="start">
-          Extra AI starts
+        <line x1={XY(SURPRISE_YEAR)} x2={XY(SURPRISE_YEAR)} y1={T - 34 - row2} y2={Y(0)} />
+        <text x={XY(SURPRISE_YEAR) + 5} y={T - 20 - row2} textAnchor="start">
+          Extra AI starts, {SURPRISE_YEAR}
         </text>
-        <line x1={XY(HEADLINE_YEAR)} x2={XY(HEADLINE_YEAR)} y1={T - 22} y2={Y(0)} />
-        <text x={XY(HEADLINE_YEAR) + 5} y={T - 10} textAnchor="start">
+        <line x1={XY(HEADLINE_YEAR)} x2={XY(HEADLINE_YEAR)} y1={T - 34} y2={Y(0)} />
+        <text x={XY(HEADLINE_YEAR) + 5} y={T - 20} textAnchor="start">
           Extra AI in full
         </text>
       </g>
       <line className="hf-zero" x1={L} x2={R} y1={Y(0)} y2={Y(0)} />
-      {/* at the left end, under the flat stretch before 2028 */}
-      <text className="hf-zero-label" data-axis="" x={L} y={Y(0) + fs + 3} textAnchor="start">
-        0 = {BASELINE_SHORT}, its own AI included
-      </text>
       {band ? (
         <g className="hf-band-g">
           <path className="hf-band" d={band} />
@@ -291,9 +291,16 @@ export function heroStats(sid, cl) {
 // icon lines under the chart they describe.
 export const heroIntro = () => `${SCENARIO_COUNT_WORD} scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects.`;
 export const heroRead = () => [
-  { key: 'when', concept: 'timing', text: `The change starts in ${SURPRISE_YEAR} as a surprise and is in full from ${HEADLINE_YEAR}.` },
+  { key: 'when', concept: 'timing', text: `The change starts in ${SURPRISE_YEAR}, unannounced before then, and is in full from ${HEADLINE_YEAR}.` },
   { key: 'gap', concept: 'compare', text: 'Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.' },
+  { key: 'zero', concept: 'path', text: `Zero is that path: every scenario follows it until ${SURPRISE_YEAR}.` },
 ];
+// the chart's title: its finding when every line is above the path in the
+// headline year, else what it shows (read from the lines drawn)
+export const heroChartTitle = (lines) =>
+  lines.length && lines.every((l) => l.at > 0)
+    ? `GDP rises above the OBR’s path in every scenario`
+    : `GDP against the OBR’s path, ${lines.length} scenarios`;
 const STAT_ICON = { gdp: 'gdp', pay: 'pay', nni: 'gni' };
 
 export default function Hero() {
@@ -316,9 +323,6 @@ export default function Hero() {
           {/* María re-review M9: how the scenarios are built, then how to
               read the page; count and years from the data */}
           <p className="hero-sub">{heroIntro()}</p>
-          <IconLine concept="answer" tier="meta" className="hero-howto">
-            This icon marks each scene’s key takeaway.
-          </IconLine>
         </div>
         <a className="story-scroll-cue" href="#story-part-1">
           <Icon name="arrowDown" size={16} /> Start with where the UK stands
@@ -359,7 +363,7 @@ export default function Hero() {
                         icon: 'path',
                         text: (
                           <>
-                            The scenario&rsquo;s AI starts in {SURPRISE_YEAR}, as a surprise, and is in full by {HEADLINE_YEAR}. Gaps are against the{' '}
+                            The scenario&rsquo;s AI starts in {SURPRISE_YEAR}, unannounced before then, and is in full by {HEADLINE_YEAR}. Gaps are against the{' '}
                             <NavLink tab="method" anchor={METHOD.shock.id}>
                               OBR&rsquo;s central forecast path
                             </NavLink>
@@ -414,6 +418,9 @@ export default function Hero() {
           {stats ? <LateLine sid={sid} cl={cl} className="hf-late" /> : null}
         </div>
         <div className="hf-chart">
+        {/* the chart's own title, its finding (Vahid, 14 Dec: "better this
+            title"); the axis title under it keeps the unit */}
+        <h3 className="hf-chart-title">{heroChartTitle(lines)}</h3>
         <Fan lines={lines} sid={sid} cl={cl} wide />
         <Fan lines={lines} sid={sid} cl={cl} wide={false} />
         <ul className="hf-legend" aria-label={`The four scenarios, GDP gap in ${HEADLINE_YEAR}`}>
@@ -424,13 +431,18 @@ export default function Hero() {
             </li>
           ))}
         </ul>
-          <div className="hf-read">
-            {heroRead().map((r) => (
-              <IconLine key={r.key} concept={r.concept} tier="ui">
-                {r.text}
-              </IconLine>
-            ))}
-          </div>
+          {/* how to read it, folded (Vahid, 14 Dec: explanations into
+              "More info") */}
+          <details className="hf-more">
+            <summary>More info</summary>
+            <div className="hf-read">
+              {heroRead().map((r) => (
+                <IconLine key={r.key} concept={r.concept} tier="ui">
+                  {r.text}
+                </IconLine>
+              ))}
+            </div>
+          </details>
         </div>
       </figure>
     </section>

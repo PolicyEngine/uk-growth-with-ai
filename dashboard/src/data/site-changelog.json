@@ -4,6 +4,11 @@
  "at": "ea2cc1c",
  "entries": [
   {
+   "date": "2026-12-14",
+   "commit": "17c3b14",
+   "text": "The site is now ‘AI and the UK economy’. The extra AI starts in 2027 again, and every chart starts from one point in 2026. Neutral wording for the timing; part openers with less on them and a bridge between parts; labels on figures link to Method, and Back returns to the same place; Method says which AI channels the macro model includes and leaves out; clearer guess cards and Part 3 rules; fixes for Safari on phones."
+  },
+  {
    "date": "2026-12-12",
    "commit": "785ba23",
    "text": "The site is now ‘AI and the UK economy: four paths to 2036’. The extra AI starts in 2028 again, so every scenario chart starts from one point in 2027. Shorter titles and new part openers; the OBR’s 1.67% shown beside the study’s 7%; two guess cards that compare your guess with the result; the model in equations on Method; links to other AI trackers; smoother motion."

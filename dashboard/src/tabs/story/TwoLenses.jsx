@@ -133,8 +133,8 @@ export const PAY_RESULT = gap(PAY_SID, 'tfp', CENTRAL, 'w');
 // (b) The reason, one sentence, sign-aware: "pay moves in opposite
 // directions" only while the two pay figures differ in sign.
 export function closeWhy(result = PAY_RESULT, input = Number(M.survivor_wage_pct)) {
-  const pay = Math.sign(result) !== Math.sign(input) ? 'and pay moves in opposite directions' : 'and pay is a result in one and an input in the other';
-  return `They differ in years and assumptions, ${pay}, so their numbers sit side by side and are never added or compared.`;
+  const pay = Math.sign(result) !== Math.sign(input) ? 'pay moves in opposite directions' : 'pay is a result in one and an input in the other';
+  return `The two cover different years with different assumptions, and ${pay}. Their figures are shown side by side, never added together.`;
 }
 export const CLOSE_WHY = closeWhy();
 
@@ -264,8 +264,13 @@ export default function TwoLenses() {
         <ul className="close-recap">
           {CLOSE_RECAP.map((r) => (
             <IconLine as="li" key={r.id} concept={r.icon} tier="body" iconClassName="close-ic">
-              <strong>{r.name}</strong>: {r.rest} <span className="close-when">{r.when}</span>
-              {r.end} {r.why}
+              {/* name, what it is, what it is for: three lines (Vahid, 14 Dec) */}
+              <strong className="close-name">{r.name}</strong>
+              <span className="close-what">
+                {r.rest} <span className="close-when">{r.when}</span>
+                {r.end}
+              </span>{' '}
+              <span className="close-for">{r.why}</span>
             </IconLine>
           ))}
         </ul>
@@ -307,6 +312,7 @@ export default function TwoLenses() {
         </div>
         <div className="lens-pay">
           <div className="lens-pay-card is-oguk">
+            <p className="lens-pay-model">The macro model</p>
             <p className="lens-pay-head">Pay is a result</p>
             <p className="lens-pay-fig">
               <NavLink tab="story" anchor="story-headline" className="lens-pay-num" data-axis="">
@@ -314,13 +320,14 @@ export default function TwoLenses() {
               </NavLink>
             </p>
             <p className="lens-pay-sub">
-              pay rates, {SCEN_NAME[PAY_SID]}, {HEADLINE_YEAR}
+              The model works out pay rates: against the forecast path, {SCEN_NAME[PAY_SID]}, {HEADLINE_YEAR}.
             </p>
           </div>
           <span className="lens-pay-arrow" aria-hidden="true">
             <Icon name="arrowLeftRight" size={18} />
           </span>
           <div className="lens-pay-card is-study">
+            <p className="lens-pay-model">The household study</p>
             <p className="lens-pay-head">Pay is an input</p>
             <p className="lens-pay-fig">
               {/* the input's source: part 3's opening beat and its sources */}
@@ -328,7 +335,7 @@ export default function TwoLenses() {
                 +{Number(M.survivor_wage_pct)}%
               </NavLink>
             </p>
-            <p className="lens-pay-sub">for those still in work</p>
+            <p className="lens-pay-sub">The study assumes this rise for those still in work, {MODEL_YEAR}.</p>
           </div>
         </div>
         <div className="lens-pay-src">

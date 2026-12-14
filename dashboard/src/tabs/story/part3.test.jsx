@@ -303,9 +303,9 @@ describe('Part3', () => {
     expect(p3.querySelector('.p3-close, .story-next')).toBeNull();
     expect(p3.nextElementSibling).toBe(sec);
     expect(sec.getAttribute('aria-labelledby')).toBe('p3-close-h');
-    expect([...sec.children].map((c) => c.className.split(' ')[0])).toEqual(['p3-close', 'part-links']);
+    expect([...sec.children].map((c) => c.className.split(' ')[0])).toEqual(['p3-close', 'part-bridge']);
     expect(sec.querySelector('header#q-p3-close h2#p3-close-h').textContent.trim()).toBe(CLOSING_SUB.title);
-    expect(sec.lastElementChild.querySelector('a.story-next-link').getAttribute('href')).toBe('#story-close');
+    expect(sec.lastElementChild.querySelector('a.part-bridge-go').getAttribute('href')).toBe('#story-close');
     expect(sec.nextElementSibling.id).toBe('story-close');
   });
 
@@ -459,8 +459,8 @@ describe('Part3', () => {
     expect(lines[0].textContent).toContain(`${SURPRISE_YEAR} to ${YEARS[YEARS.length - 1]} and beyond`);
     expect(lines[1].textContent).toContain(`one year, ${MODEL_YEAR}`);
     // each line names its method, then why the story needs it (push D, Q2)
-    expect(lines[0].textContent).toContain('The macro model: an overlapping-generations model of the UK economy,');
-    expect(lines[1].textContent).toContain('(PolicyEngine UK): a tax-benefit microsimulation of UK households');
+    expect(lines[0].querySelector('.close-what').textContent).toContain('an overlapping-generations model of the UK economy,');
+    expect(lines[1].querySelector('.close-what').textContent).toContain('a tax-benefit microsimulation of UK households');
     for (const li of lines) expect(li.textContent).toMatch(/\. Needed for [^.]+\.$/);
     // the scope and time lines left the circles; the old foot line and Go deeper are gone
     expect(sec.querySelector('.lens-close, .lens-scope, .lens-time, .go-deeper, .lens-deeper')).toBeNull();

@@ -790,10 +790,15 @@ describe('hero', () => {
     expect(h2.parentElement.querySelector('.hero-sub').textContent).toBe(`Four scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects.`);
     // the rest of the introduction reads under the chart it describes
     expect([...el.querySelectorAll('.hf-read p')].map((p) => p.textContent.trim())).toEqual([
-      `The change starts in ${S.surprise_year} as a surprise and is in full from ${S.headline_year}.`,
+      `The change starts in ${S.surprise_year}, unannounced before then, and is in full from ${S.headline_year}.`,
       'Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.',
+      `Zero is that path: every scenario follows it until ${S.surprise_year}.`,
     ]);
-    expect(h2.parentElement.querySelector('.hero-howto').textContent).toBe('This icon marks each scene’s key takeaway.');
+    // no icon key under the question (Vahid, 14 Dec)
+    expect(el.querySelector('.hero-howto')).toBeNull();
+    // the chart has its own title, and its reading notes sit in a fold
+    expect(el.querySelector('.hf-chart-title').textContent).toBe('GDP rises above the OBR’s path in every scenario');
+    expect(el.querySelector('details.hf-more .hf-read')).not.toBeNull();
     expect(h2.textContent).not.toMatch(/arriv/i);
   });
   it('draws all four lines from the surprise year, each labelled, with axis titles', async () => {
@@ -801,8 +806,9 @@ describe('hero', () => {
     const el = await at('s=uk_central');
     const wide = el.querySelector('svg.hf-svg.is-wide');
     expect(wide.getAttribute('role')).toBe('img');
-    expect(wide.querySelector('[data-axis-title="y"]').textContent).toMatch(/GDP gap against the OBR’s central forecast path, %/);
-    expect(wide.textContent).toContain('0 = forecast path, its own AI included');
+    expect(wide.querySelector('[data-axis-title="y"]').textContent).toMatch(/Gap to the OBR’s central forecast path, %/);
+    // the zero line's note moved to "More info" (Vahid, 14 Dec)
+    expect(wide.textContent).not.toContain('its own AI included');
     expect(wide.textContent).toContain('Extra AI starts');
     expect(wide.textContent).toContain('Extra AI in full');
     expect(wide.getAttribute('aria-label')).toContain(`the extra AI starts in ${S.surprise_year}`);
@@ -811,10 +817,10 @@ describe('hero', () => {
     const solvedIds = S.scenarios.map((s) => s.id).filter((s) => S.results[s].tfp['zk0.1'].status === 'done').sort();
     expect(lines.map((p) => p.dataset.mark).sort()).toEqual(solvedIds);
     if (S.solves_done === S.solves_total) expect(solvedIds).toEqual(['korinek', 'uk_central', 'uk_high', 'uk_low']);
-    // every line starts together in 2027 at the earliest: at 0, the year
-    // before the extra AI, in the 2028 set; on the guide in the 2027 set
+    // every line starts together at 0 in the year before the extra AI, in
+    // both sets (Vahid, 14 Dec: "should start all from one point")
     const { FIRST_YEAR } = await import('@/tabs/ai/surprise.js');
-    const start0 = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
+    const start0 = FIRST_YEAR;
     const i0 = S.years.indexOf(start0);
     const x0 = Number(wide.querySelector('.hf-dot-start').getAttribute('cx'));
     const guide = Number(wide.querySelector('.hf-ann line').getAttribute('x1'));

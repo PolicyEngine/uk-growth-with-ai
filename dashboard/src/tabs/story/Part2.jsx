@@ -14,7 +14,7 @@ import { WelfareShape } from './part2/charts.jsx';
 import { MorphChart } from './part2/Morph.jsx';
 import OutputSplit from './part2/OutputSplit.jsx';
 import { MarkProvider } from '@/components/story/highlight.jsx';
-import GuessGdp from './part2/GuessGdp.jsx';
+import GuessGdp, { gapWords } from './part2/GuessGdp.jsx';
 import GuessCompare from '@/components/story/GuessCompare.jsx';
 import { shockSteps, morphCardSteps, morphAnswer, whoAnswer, whoNote, MORPH_STATES, MORPH_SCRUB, whoCardSteps, partMarks, Say } from './part2/steps.jsx';
 
@@ -117,7 +117,7 @@ export default function Part2({ part }) {
       <PartHead part={part} />
       {/* the part's lead stat block (part openings, approved 22 Nov): the
           surprise year, moved up from after the shock scene */}
-      <StoryBeat lead id={String(SURPRISE_YEAR)} num={SURPRISE_YEAR} head="More AI, sooner, as a surprise" line={`In every scenario, the economy follows the forecast path until ${SURPRISE_YEAR}.`} />
+      <StoryBeat lead id={String(SURPRISE_YEAR)} num={SURPRISE_YEAR} head="AI beyond the OBR’s forecast" line={`In every scenario, the economy follows the forecast path until ${SURPRISE_YEAR}.`} />
 
       <Scrolly
         id="p2-shock"
@@ -142,7 +142,7 @@ export default function Part2({ part }) {
         stepProgress
         graphic={(i, reduce, ctx) => <MorphChart state={MORPH_STATES[i] ?? 4} scrub={i === MORPH_SCRUB && !ctx?.once && !ctx?.inline} sid={sid} cl={cl} />}
       />
-      <GuessCompare k="gdp" actual={gap('uk_central', 'tfp', 'zk0.1', 'Y', HEADLINE_YEAR)} fmt={(x) => `+${x.toFixed(1)}%`} close={0.2} what={`The model, UK central, ${HEADLINE_YEAR}`} />
+      <GuessCompare k="gdp" actual={gap('uk_central', 'tfp', 'zk0.1', 'Y', HEADLINE_YEAR)} fmt={gapWords} close={0.2} what={`The model, UK central, ${HEADLINE_YEAR}`} />
 
       {b3 ? <StoryBeat id={String(HEADLINE_YEAR)} num={HEADLINE_YEAR} head={b3.head} line={b3.line} from="above" /> : null}
 

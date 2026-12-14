@@ -96,7 +96,7 @@ function refLines(sid, closure, rule, chart) {
     {
       key: 'ai',
       head: `Extra AI starts (${SURPRISE_YEAR}).`,
-      text: `The year the scenario’s extra AI begins, as a surprise.${flat ? ' Before it, every line is on the forecast path.' : ''} The date is assumed.`,
+      text: `The year the scenario’s extra AI begins, unannounced before then.${flat ? ' Before it, every line is on the forecast path.' : ''} The date is assumed.`,
     },
   ];
   if (chart === 'debt')

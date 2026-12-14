@@ -36,7 +36,7 @@ const FIXED_FORMS = [
 // file + exact phrase + reason
 const ALLOW = [
   ['lib/dataFlag.js', "const KNOWN = ['2028', '2027'];", 'the flag values'],
-  ['lib/dataFlag.js', "? '2028' : String(raw)", 'the default data set (2028 again since 12 Dec 2026)'],
+  ['lib/dataFlag.js', "? '2027' : String(raw)", 'the default data set (2027 again since 14 Dec 2026)'],
   ['lib/dataKeys.js', 'const COHORTS_BY_YEAR = { 2028: CO2028, 2027: CO2027 };', 'each set’s cohort file'],
   ['lib/dataKeys.js', 'export const VERSIONS = S.surprise_year === 2028 ? V2028 : {', 'the 2028 set’s versions file names its own solves'],
   ['lib/dataKeys.js', 'const METHOD_FACTS_BY_YEAR = { 2028: MF2028, 2027: MF2027 };', 'each set’s method facts'],
@@ -61,7 +61,6 @@ const ALLOW = [
   ['tabs/method/ScenarioMap.jsx', '(FRS 2026, Box 4.1)', 'a publication'],
   ['tabs/method/sources.js', 'surpriseYear: DATA_SET === 2028 ?', 'the 2028 set names its year in surprise.py; another set in driver.sh (R3-16)'],
   ['tabs/story/TwoLenses.jsx', 'Doorley et al. (2026)', 'a citation'],
-  ['tabs/ai/surprise.js', 'FIRST_YEAR >= 2027', 'the first year the charts may draw: earlier years are past (Vahid, 11 Dec 2026)'],
   ['lib/obrOverlap.js', 'export const OBR_YEAR_ONE = 2026;', 'the OBR’s year 1 in BP9 Chart B.4: a property of the source (M1, overlap)'],
 ];
 
