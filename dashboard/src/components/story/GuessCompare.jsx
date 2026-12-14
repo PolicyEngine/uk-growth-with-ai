@@ -13,8 +13,11 @@ export default function GuessCompare({ k, actual, fmt, close, what }) {
   const d = actual - g;
   const verdict = Math.abs(d) <= close ? 'about what you guessed' : d < 0 ? 'less than you guessed' : 'more than you guessed';
   const pct = (v, lo, hi) => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`;
-  const lo = Math.min(0, g, actual);
-  const hi = Math.max(g, actual) * 1.15 || 1;
+  const lo0 = Math.min(0, g, actual);
+  const hi0 = Math.max(0, g, actual);
+  const pad = (hi0 - lo0) * 0.12 || 1;
+  const lo = lo0 < 0 ? lo0 - pad : 0;
+  const hi = hi0 + pad;
   return (
     <aside className="guess-compare" role="status" aria-label="Your guess against the result">
       <IconLine as="p" concept="question" className="guess-compare-line">

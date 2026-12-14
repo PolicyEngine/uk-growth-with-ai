@@ -160,6 +160,12 @@ function ChannelsFigure({ ctx }) {
         })}
         </ol>
       </ChartHover>
+      {/* where to read about each assumption (Vahid, 14 Dec) */}
+      <p className="p3-read-more">
+        Read more: <Ref id="ahmadi">the study’s paper</Ref> ·{' '}
+        <NavLink tab="method" sub="households">Method: household study</NavLink> ·{' '}
+        <NavLink tab="explore" sub="households">Explore: households</NavLink>
+      </p>
       {/* the zero line, labelled (C8): scale, not data */}
       <span className="p3-wf-axis" data-axis="" aria-hidden="true">
         <span className={X(0) < 15 ? 'is-start' : X(0) > 85 ? 'is-end' : undefined} style={{ left: `${X(0)}%` }}>

@@ -243,7 +243,7 @@ export function TimingPart() {
     <>
       {/* #m-timing is the Key settings row this sits in (MethodTab) */}
       <SubHead oldId="s-timing" icon="timing" title="When it happens">
-        <IconText icon="timing">One start in {FIRST_YEAR}, a surprise in {SURPRISE_YEAR}, full weight by {HEADLINE_YEAR}.</IconText>
+        <IconText icon="timing">Starts in {SURPRISE_YEAR} (also run from {FIRST_YEAR}), unannounced before then; full weight by {HEADLINE_YEAR}.</IconText>
       </SubHead>
       <Card
         id="timing"

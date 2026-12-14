@@ -790,10 +790,15 @@ describe('hero', () => {
     expect(h2.parentElement.querySelector('.hero-sub').textContent).toBe(`Four scenarios, not forecasts. In each, AI lowers labour’s share of income and raises productivity, partly overlapping what the OBR already expects.`);
     // the rest of the introduction reads under the chart it describes
     expect([...el.querySelectorAll('.hf-read p')].map((p) => p.textContent.trim())).toEqual([
-      `The change starts in ${S.surprise_year} as a surprise and is in full from ${S.headline_year}.`,
+      `The change starts in ${S.surprise_year}, unannounced before then, and is in full from ${S.headline_year}.`,
       'Each scenario figure is a gap against the OBR’s central forecast path, which already includes some AI.',
+      `Zero is that path: every scenario follows it until ${S.surprise_year}.`,
     ]);
-    expect(h2.parentElement.querySelector('.hero-howto').textContent).toBe('This icon marks each scene’s key takeaway.');
+    // no icon key under the question (Vahid, 14 Dec)
+    expect(el.querySelector('.hero-howto')).toBeNull();
+    // the chart has its own title, and its reading notes sit in a fold
+    expect(el.querySelector('.hf-chart-title').textContent).toBe('GDP rises above the OBR’s path in every scenario');
+    expect(el.querySelector('details.hf-more .hf-read')).not.toBeNull();
     expect(h2.textContent).not.toMatch(/arriv/i);
   });
   it('draws all four lines from the surprise year, each labelled, with axis titles', async () => {
@@ -801,8 +806,9 @@ describe('hero', () => {
     const el = await at('s=uk_central');
     const wide = el.querySelector('svg.hf-svg.is-wide');
     expect(wide.getAttribute('role')).toBe('img');
-    expect(wide.querySelector('[data-axis-title="y"]').textContent).toMatch(/GDP gap against the OBR’s central forecast path, %/);
-    expect(wide.textContent).toContain('0 = forecast path, its own AI included');
+    expect(wide.querySelector('[data-axis-title="y"]').textContent).toMatch(/Gap to the OBR’s central forecast path, %/);
+    // the zero line's note moved to "More info" (Vahid, 14 Dec)
+    expect(wide.textContent).not.toContain('its own AI included');
     expect(wide.textContent).toContain('Extra AI starts');
     expect(wide.textContent).toContain('Extra AI in full');
     expect(wide.getAttribute('aria-label')).toContain(`the extra AI starts in ${S.surprise_year}`);

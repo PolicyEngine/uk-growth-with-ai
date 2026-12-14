@@ -72,7 +72,7 @@ export const INPUTS = [
   { id: 'in-stress-test-gdp-held-at-the-obr-s-centra', group: 'Scenarios', part: 'macro', input: 'Stress test: GDP held at the OBR’s central forecast path', value: `GDP gap 0 in ${HEADLINE_YEAR}`, kind: 'choice', how: 'After the OBR’s displacement scenario, GDP unchanged. The 0.01pp tolerance is a modelling choice.', src: ['efoMarBox22'] },
   { id: 'in-which-pairs-the-three-arms-the-headline', group: 'Scenarios', part: 'macro', input: 'Which pairs, the three arms, the headline', value: '—', kind: 'choice', how: 'The study’s design.', src: ['calibNote', 'fiscalRules'] },
   // timing
-  { id: 'in-the-scenario-s-ai-starts-as-a-surprise-o', group: 'Timing', part: 'macro', input: 'The scenario’s AI starts as a surprise; one starting point', value: `${SURPRISE_YEAR}; ${FIRST_YEAR}`, kind: 'choice', how: `No published source sets ${SURPRISE_YEAR}.`, src: ['surpriseYear'] },
+  { id: 'in-the-scenario-s-ai-starts-as-a-surprise-o', group: 'Timing', part: 'macro', input: 'The scenario’s AI starts unannounced; one starting point', value: `${SURPRISE_YEAR}; ${FIRST_YEAR}`, kind: 'choice', how: `No published source sets ${SURPRISE_YEAR}.`, src: ['surpriseYear'] },
   { id: 'in-linear-four-year-ramp-to-full-weight', group: 'Timing', part: 'macro', input: `Linear ${RAMP_WORD}-year ramp to full weight`, value: `${SURPRISE_YEAR}–${HEADLINE_YEAR}`, kind: 'choice', how: 'No published source; the IMF’s adoption path is convex.', src: ['rampWeights'] },
   { id: 'in-perfect-foresight-after-the-surprise', group: 'Timing', part: 'macro', input: 'Perfect foresight after the surprise', value: '—', kind: 'choice', how: 'OG-Core’s time path iteration.', src: ['fiscalRules'] },
   // the baseline
@@ -139,7 +139,7 @@ const SHORT = {
 export const KEY_INPUTS = new Set([
   'UK central: output at fixed inputs',
   'UK central: labour-share fall (headline)',
-  'The scenario’s AI starts as a surprise; one starting point',
+  'The scenario’s AI starts unannounced; one starting point',
   'Trend productivity growth',
   '2030 debt/GDP target',
   'Share of the extra capital firms want that foreigners supply',

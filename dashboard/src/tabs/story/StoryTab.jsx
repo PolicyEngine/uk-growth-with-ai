@@ -1,5 +1,6 @@
 'use client';
 
+import PartBridge from '@/components/story/PartBridge.jsx';
 import Hero from './Hero.jsx';
 import Part1 from './Part1.jsx';
 import Part2 from './Part2.jsx';
@@ -7,7 +8,6 @@ import Part3 from './Part3.jsx';
 import Closing from './part3/Closing.jsx';
 import StoryRail from './StoryRail.jsx';
 import TwoLenses, { CLOSE_SUB } from './TwoLenses.jsx';
-import NextPart from '@/components/story/NextPart.jsx';
 import { Items } from '@/components/story/Items.jsx';
 import { Hy } from '@/components/story/Hy.jsx';
 import { URLS } from '@/tabs/ai/links.js';
@@ -48,7 +48,6 @@ export const PARTS = [
       { icon: 'forecast', text: 'One forecast: the OBR’s' },
       { icon: 'ai', text: 'AI use by firms so far' },
     ],
-    line: 'Published statistics only; the one forecast shown is the OBR’s.',
     // `about`: the vitals panel's sources and notes, set by Part1.jsx
     // (VitalsAbout, part1/vitals.jsx), the lead stat block's home
   },
@@ -156,13 +155,15 @@ export default function StoryTab() {
       <Hero />
       <section className="story-part" data-part="1" id={PARTS[0].id} aria-labelledby={`${PARTS[0].id}-h`}>
         <Part1 part={PARTS[0]} />
-        {/* the bridges above parts 2 and 3 are gone (part openings, 22
-            Nov): the next part's eyebrow names it; the divider stays */}
-        <hr className="part-divider" />
+        <PartBridge n={2} title={PARTS[1].question ?? PARTS[1].title} to={PARTS[1].id}>
+          That is the UK so far, in published statistics. Part 2 uses the macro model to follow a larger AI change through the whole economy to {LATE_YEAR}.
+        </PartBridge>
       </section>
       <section className="story-part" data-part="2" id={PARTS[1].id} aria-labelledby={`${PARTS[1].id}-h`}>
         <Part2 part={PARTS[1]} />
-        <hr className="part-divider" />
+        <PartBridge n={3} title={PARTS[2].question ?? PARTS[2].title} to={PARTS[2].id}>
+          The macro model has no unemployment. Part 3 uses the household study to look at job loss instead, one year, household by household.
+        </PartBridge>
       </section>
       <section className="story-part" data-part="3" id={PARTS[2].id} aria-labelledby={`${PARTS[2].id}-h`}>
         <Part3 part={PARTS[2]} />
@@ -174,7 +175,9 @@ export default function StoryTab() {
           no rail entry. */}
       <section className="story-leaves" id="story-leaves-out" aria-labelledby="p3-close-h">
         <Closing />
-        <NextPart show n={4} title={CLOSE_SUB.title} to="story-close" />
+        <PartBridge n={4} title={CLOSE_SUB.title} to="story-close">
+          Each model answers a different question. Part 4 sets the two side by side.
+        </PartBridge>
       </section>
       <TwoLenses />
     </div>

@@ -567,14 +567,16 @@ describe('direction icons follow the signs', () => {
     expect(container.textContent).toContain('The forecast path: the macro model’s own, set to the OBR’s March 2026 productivity growth and 2030 debt, its AI included');
   });
 
-  it('shows each model’s key limit open, above the About fold, in parts 2 and 3 (item 4)', async () => {
+  it('puts each model’s key limit first inside the About fold, in parts 2 and 3 (Vahid, 14 Dec)', async () => {
     const { PARTS } = await import('@/tabs/story/StoryTab.jsx');
     const { PartOpener } = await import('@/tabs/story/PartHead.jsx');
     for (const [part, words] of [[PARTS[1], /no unemployment/i], [PARTS[2], /one year/i]]) {
       const { container } = render(<PartOpener part={part} question={part.question} about={part.about} />);
       const line = container.querySelector('.part-opener-line');
       expect(line.textContent).toMatch(words);
-      expect(line.closest('details')).toBeNull();
+      expect(line.closest('details.part-opener-about')).not.toBeNull();
+      // no fact chips on the opener
+      expect(container.querySelector('.part-opener-facts')).toBeNull();
       cleanup();
     }
   });

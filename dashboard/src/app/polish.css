@@ -1183,3 +1183,91 @@ p.hero-sub {
     }
   }
 }
+
+/* ---- 53. 14 Dec (Vahid): calmer hero chart, quieter part openers, one
+   type in step cards ---- */
+.hf-chart-title { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--pe-gray-900, #111827); }
+.hf-more { margin-top: 10px; border-top: 1px solid var(--pe-gray-200, #e5e7eb); padding-top: 8px; }
+.hf-more > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--pe-gray-700, #374151); list-style-position: inside; }
+.hf-more[open] > summary { margin-bottom: 8px; }
+.hf-more .hf-read { margin-top: 0; }
+/* the closing lines under a scene's steps read in the step cards' type */
+.app .scrolly :is(.scrolly-takeaway, .scrolly-takeaway-note),
+.app .scrolly :is(.scrolly-takeaway, .scrolly-takeaway-note) :is(p, span, .icon-line-text) {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--pe-gray-900, #111827);
+}
+@media (max-width: 600px) {
+  .app .scrolly :is(.scrolly-takeaway, .scrolly-takeaway-note),
+  .app .scrolly :is(.scrolly-takeaway, .scrolly-takeaway-note) :is(p, span, .icon-line-text) { font-size: 16px; }
+}
+/* "Beyond the UK" under Part 1's last scene: room above and below, on the
+   scene's own column */
+.app .tab-story .p1-wider { max-width: min(100%, 52rem); margin: 48px auto 72px; padding: 14px 18px; border-radius: 12px; background: var(--pe-gray-50, #f9fafb); line-height: 1.6; gap: 10px; }
+/* GDP guess: either side of the path (14 Dec) */
+.p2-guess-note { margin: 4px 0 14px; font-size: 15px; line-height: 1.5; color: var(--pe-gray-600, #4b5563); }
+.p2-guess-fill { left: var(--g0); width: var(--g); inset: 0 auto 0 var(--g0); transition: left .15s ease, width .15s ease; }
+.p2-guess-fill.is-below { background: color-mix(in srgb, #b45309 60%, white); }
+.p2-guess-zero { position: absolute; top: 0; bottom: 0; left: var(--z); width: 2px; background: var(--pe-gray-500, #6b7280); z-index: 1; }
+.p2-guess-val { left: 50%; transform: translate(-50%, -50%); color: var(--pe-gray-900, #111827); z-index: 2; }
+.p2-guess .p3-guess-ends { position: relative; }
+.p2-guess-mid { position: absolute; transform: translateX(-50%); }
+/* Guess cards and the answer beside them: one 44rem column, centred, with
+   clear room from the scene above (14 Dec "better organize box positions") */
+.app .tab-story :is(.p3-guess, .guess-compare) { max-width: 44rem; margin-left: auto; margin-right: auto; }
+.app .tab-story .guess-compare { margin-top: 160px; margin-bottom: 64px; }
+.p3-guess-btn[aria-disabled] { color: var(--pe-gray-900, #111827); background: #fff; border: 1px solid var(--pe-gray-300, #d1d5db); }
+/* the headline ledger in a step card: number beside the name, every other
+   line across the full card, so the card is shorter and reads in one go */
+.p2-headline-step .stat-tile { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.p2-headline-step .stat-tile > :is(.stat-sub, .stat-extra) { grid-column: 1 / -1; }
+.p2-headline-step .stat-tile .stat-value { font-size: 24px; }
+.p2-headline-step .stat-tile .stat-extra { font-size: 15px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
+/* room between a part's opener and its first scene (14 Dec) */
+.app .tab-story .part-opener + * { margin-top: 56px; }
+/* Part 3, 14 Dec: the paired panels one under another, with room */
+.app .p3-margin-grid { display: flex; flex-direction: column; gap: 28px; }
+.app .p3-margin-grid .p3-margin-group-panels { display: flex; flex-direction: column; gap: 22px; }
+.app .p3-margin-grid .p3-margin-group-panels > * { max-width: 34rem; }
+/* each rule in words, under the plane */
+.p3-rule-defs { margin: 20px 0 0; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
+.p3-rule-defs > div { display: grid; grid-template-columns: 13rem 1fr; gap: 12px; }
+.p3-rule-defs dt { font-weight: 600; color: var(--pe-gray-900, #111827); }
+.p3-rule-defs dd { margin: 0; color: var(--pe-gray-600, #4b5563); }
+.p3-rule-defs .p3-rule-defs-more { display: block; margin-top: 4px; }
+@media (max-width: 600px) { .p3-rule-defs > div { grid-template-columns: 1fr; gap: 0; } }
+.p3-read-more { margin: 16px 0 0; font-size: 15px; color: var(--pe-gray-600, #4b5563); }
+/* guess beside result: "You" above its dot, "Model" below, so close
+   values never print one label over the other */
+.guess-compare-track { margin-top: 26px; margin-bottom: 22px; }
+.guess-compare-dot.is-guess i { top: auto; bottom: 14px; }
+/* Part 4's two models: name, what, what for, on their own lines */
+.close-recap .close-name, .close-recap .close-what, .close-recap .close-for { display: block; }
+.close-recap .close-what { margin-top: 2px; }
+.close-recap .close-for { margin-top: 2px; color: var(--pe-gray-600, #4b5563); }
+.close-recap > li + li { margin-top: 14px; }
+/* the bridge between parts: a calm band, centred, room on both sides */
+.part-bridge { max-width: 40rem; margin: 96px auto 88px; padding: 32px 24px; text-align: center; border-top: 1px solid var(--pe-gray-200, #e5e7eb); border-bottom: 1px solid var(--pe-gray-200, #e5e7eb); }
+.part-bridge-kicker { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--primary, #2c7a7b); }
+.part-bridge-title { margin: 6px 0 0; font-size: 24px; font-weight: 700; line-height: 1.25; color: var(--pe-gray-900, #111827); }
+.part-bridge-lead { margin: 10px auto 0; max-width: 34rem; font-size: 17px; line-height: 1.55; color: var(--pe-gray-600, #4b5563); }
+.part-bridge-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 10px 18px; border-radius: 999px; background: var(--primary, #2c7a7b); color: #fff; font-weight: 600; text-decoration: none; }
+.part-bridge-go:hover { filter: brightness(1.08); }
+/* in-page jumps glide instead of cutting */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* the book button says what it opens (Vahid, 14 Dec: "make it obvious it's
+   clickable"); a CSS word, so the button's name stays its aria-label */
+.src-line-btn { display: inline-flex; align-items: center; gap: 5px; }
+.src-line-btn::after { content: 'Sources'; font-size: 13px; font-weight: 500; color: var(--pe-gray-600, #4b5563); text-decoration: underline; text-decoration-color: var(--pe-gray-300, #d1d5db); text-underline-offset: 3px; }
+.src-line-btn:hover::after { color: var(--primary, #2c7a7b); text-decoration-color: currentColor; }
+@media (max-width: 600px) { .src-line-btn::after { content: none; } }
+/* Part 4's pay pair: which model, what pay is in it, the figure, then a
+   plain sentence; more room, the two halves on one baseline */
+.lens-pay { gap: 20px; padding: 28px 32px; align-items: stretch; }
+.lens-pay-card { display: flex; flex-direction: column; gap: 4px; }
+.lens-pay-model { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--pe-gray-500, #6b7280); }
+.lens-pay-sub { max-width: 22rem; font-size: 15px; line-height: 1.45; }
+.lens-pay-arrow { align-self: center; }
+.lens-pay-src { display: flex; justify-content: flex-end; margin-top: 10px; }

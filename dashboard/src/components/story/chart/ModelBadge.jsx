@@ -1,4 +1,5 @@
 import D from '@/data/aiStudy2425.json';
+import { NavLink } from '@/lib/nav.jsx';
 
 // Which model a figure comes from, top-left of its frame: the model's name
 // as plain meta text (round 1: no icon, no pill).
@@ -12,12 +13,22 @@ export const MODELS = {
   aistudy: { label: studyLabel(), icon: D.provisional ? 'provisional' : 'households' },
 };
 
+const LINK = { oguk: { anchor: 'm-model' }, aistudy: { sub: 'households' } };
+
 export default function ModelBadge({ model, className = '' }) {
   const m = MODELS[model];
   if (!m) return null;
+  // the name links to the model's method (Vahid, 14 Dec)
+  const to = LINK[model];
   return (
     <span className={`ch-badge ${className}`.trim()} data-model={model}>
-      {m.label}
+      {to ? (
+        <NavLink tab="method" sub={to.sub} anchor={to.anchor} className="nav-link scope-link">
+          {m.label}
+        </NavLink>
+      ) : (
+        m.label
+      )}
     </span>
   );
 }

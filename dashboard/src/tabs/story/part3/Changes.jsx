@@ -8,6 +8,7 @@ import { NavLink } from '@/lib/nav.jsx';
 import { fmtBn, fmtMonths, fmtPct1, fmtPctSigned0, fmtPctSigned1, fmtPence, fmtPenceRange, fmtPp } from './format.js';
 import { AxisTitle, D, FigureHead, Key, MarkProvider, MODEL_YEAR, OutsideRebuildFlag, Source, entryClass, ladder, perPound, rule, useBeat, asLines } from './shared.jsx';
 import { Ref } from './sources.jsx';
+import { RULE_DEFS } from '@/tabs/households/figures.js';
 import { ChartHover } from '@/components/story/chart/index.js';
 
 // What changes the answer (round 2): one scene in place of three (who loses
@@ -273,6 +274,19 @@ function RulesPanel({ on }) {
           })}
         </ol>
       </div>
+      {/* what each rule means (Vahid, 14 Dec: "user doesn't know what each
+          assumption is"); Household method's definitions, one home */}
+      <dl className="p3-rule-defs">
+        {RULES.filter((r) => RULE_DEFS[r.id]).map((r) => (
+          <div key={r.id}>
+            <dt>{r.label}</dt>
+            <dd>Who loses work: {RULE_DEFS[r.id]}.</dd>
+          </div>
+        ))}
+        <div className="p3-rule-defs-more">
+          <NavLink tab="method" sub="households">How the rules work, in Method</NavLink>
+        </div>
+      </dl>
       </ChartHover>
       <p className="p3-plane-xtitle" data-mark="r-cost">
         <AxisTitle axis="x">Cost to the public finances, £bn a year</AxisTitle>

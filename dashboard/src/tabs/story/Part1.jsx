@@ -1,5 +1,6 @@
 'use client';
 
+import { NavLink } from '@/lib/nav.jsx';
 import { useEffect } from 'react';
 import Scrolly from '@/components/story/Scrolly.jsx';
 import StoryBeat from '@/components/story/StoryBeat.jsx';
@@ -482,7 +483,7 @@ export default function Part1({ part }) {
       {/* beyond the UK (Vahid, 12 Dec): trackers from outside PolicyEngine,
           checked 12 Dec 2026; the full list is on Method, Studies */}
       <IconLine as="p" concept="external" className="p1-wider">
-        Beyond the UK: <Ext href="https://www.anthropic.com/economic-index">the Anthropic Economic Index</Ext>, <Ext href="https://hai.stanford.edu/ai-index/2026-ai-index-report">Stanford’s AI Index</Ext> and <a href="?tab=method&amp;sub=studies#wider-reading">more trackers</a>.
+        Beyond the UK: <Ext href="https://www.anthropic.com/economic-index">the Anthropic Economic Index</Ext>, <Ext href="https://hai.stanford.edu/ai-index/2026-ai-index-report">Stanford’s AI Index</Ext> and <NavLink tab="method" sub="studies" anchor="wider-reading">more trackers</NavLink>.
       </IconLine>
     </MarkProvider>
   );

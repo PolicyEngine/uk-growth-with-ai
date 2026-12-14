@@ -221,6 +221,18 @@ export const subOf = (st, tab = st.tab) => {
   return tab === st.tab && st.sub ? st.sub : subs[0].id;
 };
 
+// Scroll back to a saved position once the page is tall enough for it
+// (a tab that has just swapped in may still be laying out).
+function restoreY(y) {
+  let tries = 0;
+  const step = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.min(y, Math.max(0, max)), behavior: 'instant' });
+    if (max < y - 2 && tries++ < 40) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 const NavContext = createContext(null);
 
 export function NavProvider({ children }) {
@@ -246,12 +258,29 @@ export function NavProvider({ children }) {
       const url = formatUrl(next, window.location.pathname);
       // an old address is rewritten to its new form
       if (first && url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(null, '', url);
-      if (next.anchor) revealAnchor(next.anchor, { smooth: false });
+      // Back and Forward return to the exact place the reader left
+      // (Vahid, 14 Dec): the position saved on that entry, else its anchor
+      // on this entry the reader had already scrolled: go back there
+      const y = window.history.state?.y;
+      if (typeof y === 'number') restoreY(y);
+      else if (next.anchor) revealAnchor(next.anchor, { smooth: false });
     };
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     read(true);
     const onPop = () => read(false);
+    // any other link that leaves this place (a plain #anchor, another page
+    // of the site): note the position on the entry first, for Back
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || a.target === '_blank' || a.origin !== window.location.origin) return;
+      window.history.replaceState({ ...(window.history.state ?? {}), y: window.scrollY }, '', window.location.href);
+    };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      document.removeEventListener('click', onClick, true);
+    };
   }, []);
 
   // The named tab is now in the DOM: lift the head script's mark (layout.tsx),
@@ -265,7 +294,7 @@ export function NavProvider({ children }) {
     const next = { ...applyPatch(ref.current, patch), anchor: null };
     ref.current = next;
     setSt(next);
-    window.history.replaceState(null, '', formatUrl(next, window.location.pathname));
+    window.history.replaceState(window.history.state, '', formatUrl(next, window.location.pathname));
   }, []);
 
   // A tab, a sub-tab or a section: a new history entry.
@@ -286,7 +315,13 @@ export function NavProvider({ children }) {
       const next = target(tab, opts);
       if (cur.sub) lastSub.current[cur.tab] = cur.sub;
       const url = formatUrl(next, window.location.pathname);
-      if (url !== formatUrl(cur, window.location.pathname)) window.history.pushState(null, '', url);
+      if (url !== formatUrl(cur, window.location.pathname)) {
+        // keep where the reader is on the entry they leave, for Back
+        window.history.replaceState({ ...(window.history.state ?? {}), y: window.scrollY }, '', window.location.href);
+        // carry Next.js's own entry state, or it reloads the page on Back
+        const { y: _y, ...keep } = window.history.state ?? {};
+        window.history.pushState(keep, '', url);
+      }
       if (next.tab !== cur.tab) setSwapTab(next.tab);
       ref.current = next;
       setSt(next);
