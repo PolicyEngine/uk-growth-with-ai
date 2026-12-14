@@ -1313,3 +1313,65 @@ p.hero-sub {
 .ai-ch li { font-size: 15px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
 .ai-ch li b { color: var(--pe-gray-900, #111827); font-weight: 600; }
 .ai-ch-more { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+/* hover on the table-and-bar charts (Vahid, 14 Dec: "all plots hoverable"):
+   the row under the pointer stands out, the others step back */
+@media (hover: hover) {
+  .hh-tbl.has-bar tbody tr:not(.hh-tbl-group), .hh-db-row { transition: opacity 0.12s, background-color 0.12s; }
+  .hh-tbl.has-bar tbody:has(tr:not(.hh-tbl-group):hover) tr:not(.hh-tbl-group):not(:hover),
+  .hh-db-table:has(.hh-db-row:hover) .hh-db-row:not(:hover) { opacity: 0.45; }
+  .hh-tbl.has-bar tbody tr:not(.hh-tbl-group):hover, .hh-db-row:hover { background: color-mix(in srgb, var(--primary, #2c7a7b) 7%, transparent); }
+}
+/* a small tip drawn from data-hover (not page text) */
+.has-hover-tip { position: relative; }
+.has-hover-tip::after {
+  content: attr(data-hover); white-space: pre; position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 20;
+  background: #fff; color: var(--pe-gray-900, #111827); border: 1px solid var(--pe-gray-200, #e5e7eb); border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08); padding: 6px 10px; font-size: 13px; line-height: 1.5; font-weight: 500;
+  opacity: 0; pointer-events: none; transition: opacity 0.12s;
+}
+.has-hover-tip:hover::after { opacity: 1; }
+.ex-dots.has-hover-tip::after { left: 0; right: auto; }
+
+/* ---- More info, consolidated (Vahid, 14 Dec: "fix ui ... and others") ----
+   one white panel; each group a band split by a thin rule; a headed row
+   reads head | text, so the eye runs down one column of labels */
+.more-info [data-more-info] {
+  display: block;
+  padding: 2px 24px;
+  background: var(--pe-surface, #fff);
+  border: 1px solid var(--pe-gray-200, #e5e7eb);
+  border-radius: 12px;
+}
+.more-info .ex-fin-more-group { padding: 18px 0; }
+.more-info .ex-fin-more-group + .ex-fin-more-group { border-top: 1px solid var(--pe-gray-200, #e5e7eb); }
+.more-info .ex-fin-more-head { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.more-info .ex-fin-more-line { max-width: 74ch; font-size: 15px; color: var(--pe-gray-700, #374151); }
+.more-info .ex-fin-more-line + .ex-fin-more-line { margin-top: 12px; }
+.more-info .ex-fin-more-line.has-head {
+  grid-template-columns: var(--il-icon) minmax(8rem, 11rem) minmax(0, 1fr);
+  column-gap: 10px;
+  max-width: none;
+}
+.more-info .ex-fin-more-line.has-head > .icon-line-text { display: contents; }
+.more-info .has-head b { display: block; color: var(--pe-gray-900, #111827); }
+.more-info .has-head .mi-text { max-width: 68ch; }
+.more-info .ex-mi-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+@media (max-width: 600px) {
+  .more-info [data-more-info] { padding: 2px 16px; }
+  .more-info .ex-fin-more-line.has-head { grid-template-columns: var(--il-icon) minmax(0, 1fr); }
+  .more-info .has-head .mi-text { grid-column: 2; }
+}
+.more-info .mi-data { max-width: none; }
+.more-info .ex-mi-grid { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
+.more-info .ex-mi-card > .ex-mi-text:last-child { margin-top: 10px; }
+.summary-link-icon { margin-right: 6px; vertical-align: -2px; color: var(--c-gain-text, #2c7a7b); }
+.scope-model-icon { margin-right: 6px; vertical-align: -2px; color: var(--pe-gray-500, #6b7280); }
+/* head | text only where the panel is wide; in a narrow card the head sits
+   above its text */
+.more-info [data-more-info] { container-type: inline-size; }
+.more-info .ex-fin-more-line.has-head { grid-template-columns: var(--il-icon) minmax(0, 1fr); row-gap: 2px; }
+.more-info .has-head .mi-text { grid-column: 2; }
+@container (min-width: 620px) {
+  .more-info .ex-fin-more-line.has-head { grid-template-columns: var(--il-icon) minmax(8rem, 11rem) minmax(0, 1fr); }
+  .more-info .has-head .mi-text { grid-column: auto; }
+}

@@ -81,10 +81,10 @@ function FinancesAnswer({ st }) {
           </div>
           <div className="fin-also">
             <span>Also on this page</span>{' '}
-            <SummaryLink tab="explore" sub="finances" anchor="tax-gdp">
+            <SummaryLink tab="explore" sub="finances" anchor="tax-gdp" icon="tax">
               Tax as a share of GDP
             </SummaryLink>{' '}
-            <SummaryLink tab="explore" sub="finances" anchor="tax-gap">
+            <SummaryLink tab="explore" sub="finances" anchor="tax-gap" icon="compare">
               {taxTitleFor(st.s, st.rule)}
             </SummaryLink>
           </div>

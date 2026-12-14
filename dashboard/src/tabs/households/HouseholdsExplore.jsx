@@ -860,6 +860,8 @@ const RANK_SHORT = {
   pre_pension: 'Income before pension contributions',
   hbai_excl_large_ppc: <span>{HBAI}, large pension contributors left out</span>,
 };
+// short ranking names for the hover tip (plain text: it is drawn by CSS)
+const RANK_TIP = { hbai: 'Household income (the study)', pre_pension: 'Before pension contributions', hbai_excl_large_ppc: 'Large pension savers left out' };
 function Rankings() {
   const R = D.rankings;
   const [ref, e] = useSeenBeat();
@@ -938,7 +940,14 @@ function Rankings() {
             const vs = R.map((r) => r.values[i]);
             const first = i === 0;
             return (
-              <div role="row" key={i} className={`hh-db-row${first ? ' is-caveat' : ''}`} data-decile={i + 1} style={{ '--beat': `${(first ? 10 : i) * 60}ms` }}>
+              <div
+                role="row"
+                key={i}
+                className={`hh-db-row has-hover-tip${first ? ' is-caveat' : ''}`}
+                // every ranking's value on hover, drawn by CSS from this
+                // attribute so the figure registry does not count it twice
+                data-hover={[`Decile ${i + 1}`, ...R.map((r, k) => `${RANK_TIP[r.id] ?? r.label}: ${fmtDecilePct(vs[k])}`)].join('\n')}
+                data-decile={i + 1} style={{ '--beat': `${(first ? 10 : i) * 60}ms` }}>
                 <span role="rowheader" className="hh-db-label">
                   {i === 0 ? '1 (bottom)' : i === 9 ? '10 (top)' : i + 1}
                 </span>{' '}
@@ -991,7 +1000,7 @@ function Rankings() {
 // left), as points 2 and 3 are close
 const POLICY_LAB = {
   R1_wage_insurance: { lab: 'Wage insurance', pos: 'l', npos: 'l' },
-  R2_uc_circuit_breaker: { lab: 'Higher UC allowance', pos: 't', npos: 'r' },
+  R2_uc_circuit_breaker: { lab: 'Higher UC allowance', pos: 'r', npos: 'r' },
   R3_cap_suspension_taper_cut: { lab: 'Cap suspended, lower taper', pos: 'b', npos: 'l' },
 };
 function Policy() {
