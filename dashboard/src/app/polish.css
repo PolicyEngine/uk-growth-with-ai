@@ -1271,3 +1271,6 @@ p.hero-sub {
 .lens-pay-sub { max-width: 22rem; font-size: 15px; line-height: 1.45; }
 .lens-pay-arrow { align-self: center; }
 .lens-pay-src { display: flex; justify-content: flex-end; margin-top: 10px; }
+/* the guess result: a plain line and track under the scene, not a second
+   box (Vahid, 14 Dec: "why other box") */
+.app .tab-story .guess-compare { border: 0; background: none; box-shadow: none; padding: 0 4px; }

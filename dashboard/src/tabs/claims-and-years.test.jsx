@@ -36,7 +36,7 @@ const FIXED_FORMS = [
 // file + exact phrase + reason
 const ALLOW = [
   ['lib/dataFlag.js', "const KNOWN = ['2028', '2027'];", 'the flag values'],
-  ['lib/dataFlag.js', "? '2028' : String(raw)", 'the default data set (2028 again since 12 Dec 2026)'],
+  ['lib/dataFlag.js', "? '2027' : String(raw)", 'the default data set (2027 again since 14 Dec 2026)'],
   ['lib/dataKeys.js', 'const COHORTS_BY_YEAR = { 2028: CO2028, 2027: CO2027 };', 'each set’s cohort file'],
   ['lib/dataKeys.js', 'export const VERSIONS = S.surprise_year === 2028 ? V2028 : {', 'the 2028 set’s versions file names its own solves'],
   ['lib/dataKeys.js', 'const METHOD_FACTS_BY_YEAR = { 2028: MF2028, 2027: MF2027 };', 'each set’s method facts'],
