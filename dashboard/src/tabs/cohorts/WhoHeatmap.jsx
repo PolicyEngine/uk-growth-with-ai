@@ -72,7 +72,7 @@ export function DotStrip({ m }) {
         Adults who lose, {m.label.toLowerCase()}
       </IconLine>
       <AxisTitles y="One dot = 1 adult in 100" />
-      <div className="ex-dots" role="img" aria-label={`${m.label}: ${solid + range} of 100 dots${range ? `, ${range} of them the range` : ''}`} data-measure={m.id}>
+      <div className="ex-dots has-hover-tip" data-hover={`${m.label}: ${solid + range ? `${solid}${range ? `–${solid + range}` : ''} in 100 adults lose` : 'under 1 in 100 adults loses'}`} role="img" aria-label={`${m.label}: ${solid + range} of 100 dots${range ? `, ${range} of them the range` : ''}`} data-measure={m.id}>
         {Array.from({ length: 100 }, (_, i) => (
           <span key={i} className={`ex-dot${i < solid ? ' is-lose' : i < solid + range ? ' is-range' : ''}`} style={{ transitionDelay: `${Math.min(i, 60) * 3}ms` }} />
         ))}

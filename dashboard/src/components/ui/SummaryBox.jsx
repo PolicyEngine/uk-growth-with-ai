@@ -1,4 +1,5 @@
 import Icon from '@/components/ab/Icon.jsx';
+import { iconFor } from '@/lib/concepts.js';
 import IconLine from '@/components/ui/IconLine.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 
@@ -50,10 +51,12 @@ export function SummaryRow({ icon, strong = false, className = '', children, ...
 }
 
 // The box's link row: the link text, then an arrow.
-export function SummaryLink({ tab, sub, anchor, children }) {
+export function SummaryLink({ tab, sub, anchor, icon, children }) {
   return (
     <p className="summary-row summary-link">
       <NavLink tab={tab} sub={sub} anchor={anchor}>
+        {/* an optional icon for what the link opens (Vahid, 14 Dec: "icons for all") */}
+        {icon ? <Icon name={iconFor(icon)} size={14} className="summary-link-icon" /> : null}
         {children}
         <Icon name="arrowRight" size={14} className="summary-link-arrow" />
       </NavLink>

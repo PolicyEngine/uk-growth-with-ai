@@ -81,7 +81,8 @@ describe('Explore › Public finances reuses the summary box (Q6e)', () => {
     expect(links[0].getAttribute('href')).toContain('tax-gdp');
     const link = links[1];
     expect(link.textContent).toBe(taxTitleFor('uk_central', 'common'));
-    expect(link.querySelectorAll('svg')).toHaveLength(1);
+    // a lead icon for what it opens, and the arrow (14 Dec)
+    expect(link.querySelectorAll('svg')).toHaveLength(2);
     expect(link.getAttribute('href')).toContain('tax-gap');
   });
 });

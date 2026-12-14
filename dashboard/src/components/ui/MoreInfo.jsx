@@ -99,7 +99,8 @@ function Line({ g, it }) {
     <IconLine as={inline(it.text) ? 'p' : 'div'} concept={ROW_ICON[it.head] ?? LINE_ICON[g.key] ?? 'caveat'} className={`ex-fin-more-line${it.head ? ' has-head' : ''}`} data-claim={claim}>
       {it.head ? <b>{mathNodes(it.head)}</b> : null}
       {it.head ? ' ' : null}
-      {mathNodes(it.text)}
+      {/* one box for the text, so a headed row can lay out as head | text */}
+      {it.head ? <span className="mi-text">{mathNodes(it.text)}</span> : mathNodes(it.text)}
     </IconLine>
   );
 }
