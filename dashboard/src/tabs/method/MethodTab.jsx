@@ -1,5 +1,6 @@
 'use client';
 
+import AiChannels from '@/tabs/method/AiChannels.jsx';
 import ModelMath from './ModelMath.jsx';
 import SourceLine from '@/components/ui/SourceLine.jsx';
 import { docItem } from '@/lib/sourceItems.js';
@@ -595,6 +596,8 @@ export default function MethodTab() {
           <SectionHeading id="m-model" icon={iconFor('model')} title="How it works">
             <IconText icon="ai">The macro model has no AI parameter. AI changes two numbers in production.</IconText>
           </SectionHeading>
+          {/* which AI channels are in, and which are out (Vahid, 14 Dec) */}
+          <AiChannels />
           <Card
             id="model-diagram"
             sources={[docItem('OG-UK, the UK calibration', URLS.ogUkFork, 'OG-UK'), docItem('OG-Core, the model it is built on', URLS.ogCore, 'OG-Core')]}
@@ -629,7 +632,7 @@ export default function MethodTab() {
               <ScenariosPart />
               <UsedBy id="m-scenarios" />
             </SettingRow>
-            <SettingRow id="m-timing" icon="timing" setting="When it happens" uses={`A surprise in ${SURPRISE_YEAR}; full weight by ${HEADLINE_YEAR}`}>
+            <SettingRow id="m-timing" icon="timing" setting="When it happens" uses={`Starts in ${SURPRISE_YEAR}, unannounced before then; full weight by ${HEADLINE_YEAR}`}>
               <TimingPart />
             </SettingRow>
             <SettingRow

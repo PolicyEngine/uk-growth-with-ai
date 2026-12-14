@@ -285,7 +285,7 @@ export function TimingPart() {
         </InfoCard>
         <InfoCard
           icon={iconFor('shock')}
-          title={`A surprise in ${SURPRISE_YEAR}`}
+          title={`Starts in ${SURPRISE_YEAR}, unannounced`}
           className="mx-card"
           more={
             <Items

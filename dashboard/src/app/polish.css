@@ -1303,3 +1303,13 @@ p.hero-sub {
 /* card heads: the "Sources" word never runs into the download icon */
 @media (min-width: 601px) { .card-actions > .src-line { margin-right: 10px; } .card-actions { gap: 6px; } }
 @media (min-width: 601px) { .app .card-actions .src-line-btn, .app .story-figure-title .src-line-btn { width: auto; min-width: var(--act, 24px); padding: 0 4px; } }
+/* Method: AI channels in and out of the macro model */
+.ai-ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 16px; margin: 0 0 24px; }
+.ai-ch-col { padding: 18px 20px; border-radius: 12px; border: 1px solid var(--pe-gray-200, #e5e7eb); background: #fff; }
+.ai-ch-col.is-in { border-color: color-mix(in srgb, var(--primary, #2c7a7b) 40%, transparent); }
+.ai-ch-col.is-out { background: var(--pe-gray-50, #f9fafb); }
+.ai-ch-h { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.ai-ch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ai-ch li { font-size: 15px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
+.ai-ch li b { color: var(--pe-gray-900, #111827); font-weight: 600; }
+.ai-ch-more { grid-column: 1 / -1; margin: 0; font-size: 15px; }

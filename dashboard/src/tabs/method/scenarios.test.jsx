@@ -105,7 +105,7 @@ describe('Scenarios direction icons', () => {
     const { RULES } = await import('@/lib/labels.js');
     const { container } = render(<MethodTab />);
     const cell = (id, k) => container.querySelector(`#${id} .mx-setting-${k} .mx-setting-v`).textContent;
-    expect(cell('m-timing', 'uses')).toBe(`A surprise in ${SURPRISE_YEAR}; full weight by ${HEADLINE_YEAR}`);
+    expect(cell('m-timing', 'uses')).toBe(`Starts in ${SURPRISE_YEAR}, unannounced before then; full weight by ${HEADLINE_YEAR}`);
     expect(cell('m-closures', 'uses')).toContain(`ζK = ${ZETA[CENTRAL]}`);
     expect(cell('m-closures', 'also')).toContain(`ζK = ${ZETA[BOUND]}`);
     expect(cell('m-rules', 'uses')).toBe(`${RULES[0].label}; debt rule from ${LATE_YEAR}`);
