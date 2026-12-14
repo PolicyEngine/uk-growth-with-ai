@@ -1167,3 +1167,19 @@ p.hero-sub {
 /* the compare line sits after a scene whose last card can still be pinned:
    above it, with room to clear it */
 .guess-compare { position: relative; z-index: 6; margin-top: 96px; background: color-mix(in srgb, var(--primary, #2c7a7b) 5%, #fff); }
+
+/* ---- 52. WebKit check (14 Dec): on a phone a long equation widened its
+   grid row, so the plain line under it was cut at the card's edge. Rows
+   never grow past the card; only the equation scrolls sideways. The
+   scroll-in fade also ends after 140px, so a tall card is not left faint. */
+.mx-math-list { grid-template-columns: minmax(0, 1fr); }
+.mx-math-row { min-width: 0; }
+.mx-math-eq { max-width: 100%; -webkit-overflow-scrolling: touch; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .app :is(.tab-explore, .tab-method) :is(.card, .info-card, .section-heading, .mx-wider-card, .mx-related-card),
+    .app .tab-story :is(.part-opener, .guess-compare, .p3-guess, .p1-wider) {
+      animation-range: entry 0% entry 140px;
+    }
+  }
+}
