@@ -1155,15 +1155,7 @@ export default function HouseholdsExplore() {
           <ModelLine link />
         </div>
         <SummaryStrip />
-        {/* the section links as outlined pills: anchors, not sticky, no
-            active state (Households redesign, R3) */}
-        <nav className="hh-nav" aria-label="On this page">
-          {SECTIONS.map((s) => (
-            <NavLink key={s.id} tab="explore" sub="households" anchor={s.id} className="pill-link hh-nav-link">
-              {s.title}
-            </NavLink>
-          ))}
-        </nav>
+        {/* no section pills (Vahid, 14 Dec: "remove") */}
       </header>
       <SectionHeading id={cost.id} icon={cost.icon} title={cost.title}>
         {cost.sub}

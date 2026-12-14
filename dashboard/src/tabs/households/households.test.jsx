@@ -54,20 +54,12 @@ describe('HouseholdsExplore', () => {
     expect(line.querySelector('a').getAttribute('href')).toContain('sub=households');
     // no chips, no findings in the nav: three plain links to the sections
     expect(container.querySelector('.hh-findings, .hh-finding, .hh-chip')).toBeNull();
-    const nav = container.querySelector('nav.hh-nav[aria-label="On this page"]');
-    const links = [...nav.querySelectorAll('a')];
-    expect(links.map((a) => a.textContent)).toEqual(['What moves the cost', 'Who loses income', 'Policy responses']);
-    links.forEach((a, i) => expect(a.getAttribute('href').endsWith(`#${SECTIONS[i].id}`)).toBe(true));
+    // no section pills (Vahid, 14 Dec: "remove"); the sections keep their headings
+    expect(container.querySelector('nav.hh-nav')).toBeNull();
     for (const s of SECTIONS) expect(container.querySelector(`#${s.id} h2`).textContent).toBe(s.title);
-    expect(nav.querySelectorAll('svg, select')).toHaveLength(0);
-    // the nav: pills that are links, not sticky, with no active state and
-    // no on-screen label (the aria-label carries it)
-    expect(nav.querySelector('.hh-nav-label, [aria-current], [aria-pressed]')).toBeNull();
-    expect(nav.textContent).not.toContain('On this page');
     // the main-case strip (Households redesign, R2): four link tiles, each
     // to a card that prints its measure, every value a restated figure
     const strip = container.querySelector('ul.hh-strip[aria-label="Main-case headlines"]');
-    expect(strip.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const tiles = [...strip.querySelectorAll(':scope > li > a.hh-tile')];
     expect(tiles.map((a) => a.getAttribute('href').split('#')[1])).toEqual(['hh-cost-lines', 'hh-rules', 'hh-ladder', 'hh-policy']);
     for (const a of tiles) expect(container.querySelector(`#${a.getAttribute('href').split('#')[1]}`)).not.toBeNull();

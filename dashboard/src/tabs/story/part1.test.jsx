@@ -817,10 +817,10 @@ describe('hero', () => {
     const solvedIds = S.scenarios.map((s) => s.id).filter((s) => S.results[s].tfp['zk0.1'].status === 'done').sort();
     expect(lines.map((p) => p.dataset.mark).sort()).toEqual(solvedIds);
     if (S.solves_done === S.solves_total) expect(solvedIds).toEqual(['korinek', 'uk_central', 'uk_high', 'uk_low']);
-    // every line starts together in 2027 at the earliest: at 0, the year
-    // before the extra AI, in the 2028 set; on the guide in the 2027 set
+    // every line starts together at 0 in the year before the extra AI, in
+    // both sets (Vahid, 14 Dec: "should start all from one point")
     const { FIRST_YEAR } = await import('@/tabs/ai/surprise.js');
-    const start0 = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
+    const start0 = FIRST_YEAR;
     const i0 = S.years.indexOf(start0);
     const x0 = Number(wide.querySelector('.hf-dot-start').getAttribute('cx'));
     const guide = Number(wide.querySelector('.hf-ann line').getAttribute('x1'));

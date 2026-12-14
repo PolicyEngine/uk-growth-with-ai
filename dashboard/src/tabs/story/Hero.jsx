@@ -43,7 +43,10 @@ const BASELINE = 'OBR’s central forecast path';
 const BASELINE_SHORT = 'forecast path';
 // The first year is labelled only when it is not next to the shock year:
 // with the 2027 shock, "2026" and "2027" collide (check_fontsize, the swap).
-const ticks0 = (wide) => [...new Set([START_YEAR, ...(wide || START_YEAR === SURPRISE_YEAR ? [SURPRISE_YEAR] : []), HEADLINE_YEAR, LATE_YEAR])];
+// the start year, the headline year and the end: the shock year, one year
+// after the start, is named on its guide instead ("20262027" ran together)
+// eslint-disable-next-line no-unused-vars
+const ticks0 = (wide) => [...new Set([START_YEAR, HEADLINE_YEAR, LATE_YEAR])];
 const I0 = YEARS.indexOf(START_YEAR);
 
 // The main arm's GDP path for each solved scenario at closure `cl`.
@@ -100,7 +103,8 @@ function Fan({ lines, sid, wide, cl }) {
   // when the guides are closer than the first label is wide
   const crowd = ((HEADLINE_YEAR - SURPRISE_YEAR) / (YEARS.length - 1 - I0)) * (R - L) < 15 * fs * 0.56 + 12;
   const row2 = crowd ? Math.round(fs * 1.25) : 0;
-  const T = Math.max(wide ? 46 : 52, Math.round(fs * 2.3 + 14)) + row2;
+  // room under the guide labels before the top gridline (Vahid, 14 Dec: "fix space and gap")
+  const T = Math.max(wide ? 60 : 64, Math.round(fs * 2.3 + 28)) + row2;
   const B = H - (wide ? 36 : 40);
   const all = lines.flatMap((l) => l.y);
   const top = Math.max(1, Math.ceil(Math.max(0, ...all)));
@@ -182,12 +186,12 @@ function Fan({ lines, sid, wide, cl }) {
         {/* one row: each label 5px right of its guide (the x ticks give the
             years); the guides end at the zero line, so the zero label under
             it crosses neither */}
-        <line x1={XY(SURPRISE_YEAR)} x2={XY(SURPRISE_YEAR)} y1={T - 22 - row2} y2={Y(0)} />
-        <text x={XY(SURPRISE_YEAR) + 5} y={T - 10 - row2} textAnchor="start">
-          Extra AI starts
+        <line x1={XY(SURPRISE_YEAR)} x2={XY(SURPRISE_YEAR)} y1={T - 34 - row2} y2={Y(0)} />
+        <text x={XY(SURPRISE_YEAR) + 5} y={T - 20 - row2} textAnchor="start">
+          Extra AI starts, {SURPRISE_YEAR}
         </text>
-        <line x1={XY(HEADLINE_YEAR)} x2={XY(HEADLINE_YEAR)} y1={T - 22} y2={Y(0)} />
-        <text x={XY(HEADLINE_YEAR) + 5} y={T - 10} textAnchor="start">
+        <line x1={XY(HEADLINE_YEAR)} x2={XY(HEADLINE_YEAR)} y1={T - 34} y2={Y(0)} />
+        <text x={XY(HEADLINE_YEAR) + 5} y={T - 20} textAnchor="start">
           Extra AI in full
         </text>
       </g>

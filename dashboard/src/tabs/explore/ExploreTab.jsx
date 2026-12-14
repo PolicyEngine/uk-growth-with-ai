@@ -8,7 +8,7 @@ import PageIntro from '@/components/ui/PageIntro.jsx';
 import AnswerStrip from '@/tabs/explore/AnswerStrip.jsx';
 import { sentenceItems } from '@/tabs/explore/direction.jsx';
 import { useState } from 'react';
-import { useNav, subOf } from '@/lib/nav.jsx';
+import { useNav, subOf, NavLink } from '@/lib/nav.jsx';
 import { ModelTip } from '@/tabs/story/PartHead.jsx';
 import { HEADLINE_YEAR, SURPRISE_YEAR } from '@/tabs/ai/surprise.js';
 import { cohortNotice } from '@/lib/dataKeys.js';
@@ -99,6 +99,11 @@ function Scope() {
     <>
       <ModelTip model="oguk" />
       {SCOPE}
+      {/* which model, and where to read about it (Vahid, 14 Dec) */}
+      {' · '}
+      <NavLink tab="method" anchor="m-model" className="nav-link scope-link">
+        How the model works
+      </NavLink>
     </>
   );
 }

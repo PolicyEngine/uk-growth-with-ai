@@ -1227,10 +1227,12 @@ p.hero-sub {
 .p2-headline-step .stat-tile .stat-extra { font-size: 15px; line-height: 1.45; color: var(--pe-gray-600, #4b5563); }
 /* room between a part's opener and its first scene (14 Dec) */
 .app .tab-story .part-opener + * { margin-top: 56px; }
-/* Part 3, 14 Dec: the paired panels one under another, with room */
-.app .p3-margin-grid { display: flex; flex-direction: column; gap: 28px; }
-.app .p3-margin-grid .p3-margin-group-panels { display: flex; flex-direction: column; gap: 22px; }
-.app .p3-margin-grid .p3-margin-group-panels > * { max-width: 34rem; }
+/* Part 3, 14 Dec: the cost per pound on its own row, then the two
+   panels with the gains added back side by side under it, so the pinned
+   figure still fits a laptop screen */
+.app .p3-margin-grid { display: flex; flex-direction: column; gap: 24px; }
+.app .p3-margin-grid .p3-margin-group-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 32px; }
+.app .p3-margin-grid .is-alone .p3-margin-group-panels > * { max-width: 30rem; }
 /* each rule in words, under the plane */
 .p3-rule-defs { margin: 20px 0 0; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; }
 .p3-rule-defs > div { display: grid; grid-template-columns: 13rem 1fr; gap: 12px; }
@@ -1274,3 +1276,30 @@ p.hero-sub {
 /* the guess result: a plain line and track under the scene, not a second
    box (Vahid, 14 Dec: "why other box") */
 .app .tab-story .guess-compare { border: 0; background: none; box-shadow: none; padding: 0 4px; }
+/* hero chart: title, then the unit, then the plot, each with its own room,
+   on one left edge with the axis labels */
+.hf-chart-title { margin: 0 0 14px; padding-left: 2px; }
+/* the bridge on its own band of colour, full width (Vahid, 14 Dec) */
+.app .tab-story .part-bridge { max-width: none; margin: 96px calc(50% - 50vw) 88px; padding: 56px max(24px, calc(50vw - 20rem)); border: 0; background: color-mix(in srgb, var(--primary, #2c7a7b) 8%, #fff); }
+/* guess cards and their results on the scene's figure column, the box
+   above them (Vahid, 14 Dec: "align this box to top box position") */
+@media (min-width: 901px) {
+  .app .tab-story :is(.p3-guess, .guess-compare) { max-width: none; margin-left: calc(340px + 24px); margin-right: 0; }
+}
+/* Part 3's lead: the comparison line sits apart from the big number */
+.app .tab-story .p3-lead-beside { max-width: 36rem; margin: 20px auto 64px; justify-content: center; font-size: 16px; color: var(--pe-gray-600, #4b5563); }
+/* the rules in words: one row each, icon, name, sentence */
+.p3-rule-defs { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.p3-rule-defs > li.icon-line { display: grid; grid-template-columns: auto 12rem 1fr; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--pe-gray-200, #e5e7eb); }
+.p3-rule-defs > li.is-main { border-color: color-mix(in srgb, var(--primary, #2c7a7b) 45%, transparent); }
+.p3-rule-defs strong { font-weight: 600; color: var(--pe-gray-900, #111827); }
+.p3-rule-defs li span:not(.icon-line-icon) { color: var(--pe-gray-600, #4b5563); }
+.p3-rule-defs .icon-line-text { display: contents; }
+@media (max-width: 700px) { .p3-rule-defs > li.icon-line { grid-template-columns: auto 1fr; } .p3-rule-defs li span:not(.icon-line-icon) { grid-column: 2; } }
+@media (min-width: 601px) { .src-line-btn { width: auto; padding: 0 4px; } .src-line + * { margin-left: 8px; } }
+/* the bridge to part 4 closes the leaves-out band: less air above it */
+.app .tab-story .story-leaves .part-bridge { margin-top: 40px; margin-bottom: 0; }
+.app .tab-story .story-leaves { padding-bottom: 0; }
+/* card heads: the "Sources" word never runs into the download icon */
+@media (min-width: 601px) { .card-actions > .src-line { margin-right: 10px; } .card-actions { gap: 6px; } }
+@media (min-width: 601px) { .app .card-actions .src-line-btn, .app .story-figure-title .src-line-btn { width: auto; min-width: var(--act, 24px); padding: 0 4px; } }

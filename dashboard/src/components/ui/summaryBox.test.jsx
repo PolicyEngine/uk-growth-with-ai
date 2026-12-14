@@ -42,7 +42,7 @@ describe('Explore › Economy opens with one summary box', () => {
     const boxes = intro.querySelectorAll('.page-a .summary-box');
     expect(boxes).toHaveLength(1);
     const box = boxes[0];
-    expect(box.querySelector('.summary-scope').textContent).toBe('Macro model · gaps against the OBR’s central forecast path');
+    expect(box.querySelector('.summary-scope').textContent).toBe('Macro model · gaps against the OBR’s central forecast path · How the model works');
     expect(box.querySelector('.summary-scope .tip-target')).not.toBeNull();
     expect(box.querySelector('.summary-label').textContent).toBe(`Automation + productivity, ${S.headline_year}`);
     expect(box.querySelectorAll('.ex-chips.is-row .ex-chip')).toHaveLength(3);
@@ -64,7 +64,7 @@ describe('Explore › Public finances reuses the summary box (Q6e)', () => {
     const intro = container.querySelector('.page-intro');
     const box = intro.querySelector('.page-a #fin-finding.summary-box');
     expect(box).not.toBeNull();
-    expect(box.querySelector('.summary-scope').textContent).toBe('Macro model · gaps against the OBR’s central forecast path');
+    expect(box.querySelector('.summary-scope').textContent).toBe('Macro model · gaps against the OBR’s central forecast path · How the model works');
     expect(intro.querySelector('.model-row .model-scope')).toBeNull();
     const f = financesFinding('uk_central', 'central', 'common');
     const lead = box.querySelector('[data-claim="fin-lead"]');

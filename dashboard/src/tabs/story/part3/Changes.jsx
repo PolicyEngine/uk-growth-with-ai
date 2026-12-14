@@ -8,7 +8,6 @@ import { NavLink } from '@/lib/nav.jsx';
 import { fmtBn, fmtMonths, fmtPct1, fmtPctSigned0, fmtPctSigned1, fmtPence, fmtPenceRange, fmtPp } from './format.js';
 import { AxisTitle, D, FigureHead, Key, MarkProvider, MODEL_YEAR, OutsideRebuildFlag, Source, entryClass, ladder, perPound, rule, useBeat, asLines } from './shared.jsx';
 import { Ref } from './sources.jsx';
-import { RULE_DEFS } from '@/tabs/households/figures.js';
 import { ChartHover } from '@/components/story/chart/index.js';
 
 // What changes the answer (round 2): one scene in place of three (who loses
@@ -34,6 +33,14 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // number once in the DOM); `place` is the label's side of its dot and the
 // leader's depth. `short`: the phone label (600px and below). What each
 // rule assumes, and its citation, is in the figure's notes (rulesNotes).
+// who loses work under each rule, in plain words with an icon (Vahid, 14
+// Dec: "nicer, icons"); the same rules as RULE_DEFS on Household method
+const RULE_PLAIN = {
+  uniform: ['compare', 'Every employee is equally likely to lose their job.'],
+  junior: ['young', 'Under-25s are more likely to lose their job; each occupation loses the same share as in the main case.'],
+  exposure: ['ai', 'The more an occupation is exposed to AI, the more of its workers lose their jobs.'],
+  compression: ['pay', 'Twice the odds for the top third of earners in jobs with above-median AI exposure.'],
+};
 const RULES = [
   { id: 'uniform', label: 'Uniform', place: { side: 'below', anchor: 'start', lead: 16 }, beat: 100 },
   { id: 'junior', label: 'Younger workers', place: { side: 'below', anchor: 'end', lead: 58 }, beat: 200 },
@@ -276,17 +283,17 @@ function RulesPanel({ on }) {
       </div>
       {/* what each rule means (Vahid, 14 Dec: "user doesn't know what each
           assumption is"); Household method's definitions, one home */}
-      <dl className="p3-rule-defs">
-        {RULES.filter((r) => RULE_DEFS[r.id]).map((r) => (
-          <div key={r.id}>
-            <dt>{r.label}</dt>
-            <dd>Who loses work: {RULE_DEFS[r.id]}.</dd>
-          </div>
+      <ul className="p3-rule-defs">
+        {RULES.filter((r) => RULE_PLAIN[r.id]).map((r) => (
+          <IconLine as="li" key={r.id} concept={RULE_PLAIN[r.id][0]} tier="ui" className={r.central ? 'is-main' : undefined}>
+            <strong>{r.label}</strong>
+            <span>{RULE_PLAIN[r.id][1]}</span>
+          </IconLine>
         ))}
-        <div className="p3-rule-defs-more">
+        <li className="p3-rule-defs-more">
           <NavLink tab="method" sub="households">How the rules work, in Method</NavLink>
-        </div>
-      </dl>
+        </li>
+      </ul>
       </ChartHover>
       <p className="p3-plane-xtitle" data-mark="r-cost">
         <AxisTitle axis="x">Cost to the public finances, £bn a year</AxisTitle>

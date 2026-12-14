@@ -48,7 +48,7 @@ export default function Part3({ part }) {
           id="7pct"
           num={fmtInputPct(CENTRAL_RATE)}
           head="of employees assumed jobless for a year"
-          line="The study’s main case, sized from an Irish study: a decade of AI adoption (Goldman Sachs) in one year."
+          line="The study’s main case: a decade of AI adoption, squeezed into one year."
           numProps={{ 'data-input': '', 'data-path': 'headline.central_displaced.note' }}
         />
       ) : null}
@@ -57,7 +57,7 @@ export default function Part3({ part }) {
           Its run is job loss only, later in this part (#beat-obr-run). The
           rate's one quoted home. */}
       <IconLine concept="compare" className="p3-lead-beside">
-        The <a href={`${OBR_MARCH_2026}#page=35`} target="_blank" rel="noreferrer">OBR’s displacement scenario</a> is smaller: <span data-input="">{OBR_RATE}</span> of employees, run as job loss alone <a href="#beat-obr-run">later in this part</a>.
+        The <a href={`${OBR_MARCH_2026}#page=35`} target="_blank" rel="noreferrer">OBR’s scenario</a> is smaller, <span data-input="">{OBR_RATE}</span>; <a href="#beat-obr-run">it is run later in this part</a>.
       </IconLine>
       <Central />
       <Channels />

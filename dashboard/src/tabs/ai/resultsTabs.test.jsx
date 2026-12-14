@@ -123,13 +123,14 @@ describe('tooltips', () => {
   });
 
   // a past year is not drawn (Vahid, 11 Dec 2026)
-  it('no Explore chart draws a year before 2027', () => {
-    expect(WINDOW_YEARS[0]).toBe(2027);
+  it('no Explore chart draws a year before the last one on the path', async () => {
+    const first = WINDOW_YEARS[0];
+    expect(first).toBe((await import('@/tabs/ai/surprise.js')).SURPRISE_YEAR - 1);
     for (const sub of ['economy', 'finances']) {
       const { container, unmount } = at(`tab=explore&sub=${sub}`);
       const ticks = [...container.querySelectorAll('.linechart svg text')].map((t) => t.textContent.trim()).filter((t) => /^20\d\d$/.test(t));
       expect(ticks.length).toBeGreaterThan(0);
-      expect(ticks.every((t) => Number(t) >= 2027)).toBe(true);
+      expect(ticks.every((t) => Number(t) >= first)).toBe(true);
       unmount();
     }
   });

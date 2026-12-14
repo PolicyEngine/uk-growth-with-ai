@@ -18,9 +18,9 @@ export const LATE_YEAR = S.late_year; // 2036
 export const SURPRISE_YEAR = S.surprise_year; // 2027 or 2028
 export const FIRST_YEAR = S.window[0]; // the solve's starting point: 2026 (2027 set), 2027 (2028 set)
 // A path chart starts in the last year before the extra AI, where every line
-// is on the path, once that year is 2027 or later (a past year is not drawn:
-// Vahid, 11 Dec 2026); else in the shock year itself.
-export const CHART_START = FIRST_YEAR >= 2027 ? FIRST_YEAR : S.surprise_year;
+// is on the path, so all lines leave one point (Vahid, 14 Dec 2026: "should
+// start all from one point", with the 2027 start).
+export const CHART_START = FIRST_YEAR;
 // The years a path chart draws to the headline year: 2027-2030 or 2027-2031.
 export const WINDOW_YEARS = YEARS.filter((y) => y >= CHART_START && y <= S.window[1]);
 // Where the first year drawn is the shock year, its lines already differ.
