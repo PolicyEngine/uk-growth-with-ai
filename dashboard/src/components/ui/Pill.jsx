@@ -19,7 +19,7 @@ import Icon from '@/components/ab/Icon.jsx';
 // whether it is at its default. The text fits its box by dropping whole
 // segments (defaults from the end first, then the others from the end;
 // the first segment never), with " · N more"; never an ellipsis, a wrap or
-// a cut word. The full text is in the title and the accessible name.
+// a cut word: where not even the first fits, the icon alone (data-tight). The full text is in the title and the accessible name.
 //
 // The panel is a dialog: a popover placed from the pill (fixed, so no
 // card's overflow clips it; placed again on scroll and resize), a sheet
@@ -172,6 +172,7 @@ export default function Pill({ title, name, sections, className = '', align = 'l
       const drop = order ? order.split(',').map(Number) : [];
       parts.forEach((p) => p.removeAttribute('hidden'));
       moreEl.setAttribute('hidden', '');
+      btn.current?.removeAttribute('data-tight');
       let k = 0;
       while (k < drop.length && el.scrollWidth > el.clientWidth + 1) {
         parts[drop[k]].setAttribute('hidden', '');
@@ -179,6 +180,8 @@ export default function Pill({ title, name, sections, className = '', align = 'l
         moreEl.textContent = ` ${k} more`;
         moreEl.removeAttribute('hidden');
       }
+      // no room for the first segment either: the icon alone, as on a phone
+      if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) btn.current?.setAttribute('data-tight', '');
       setShown(parts.length - k);
       setMore(k);
     };

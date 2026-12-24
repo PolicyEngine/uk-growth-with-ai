@@ -699,7 +699,7 @@ function Variants() {
 const RULES = [
   { id: 'uniform', n: 1, pos: 'br' },
   { id: 'junior', n: 2, pos: 'th', npos: 'l' },
-  { id: 'exposure', n: 3, main: true, pos: 'br', npos: 'r' },
+  { id: 'exposure', n: 3, main: true, pos: 'r', npos: 'r' },
 ];
 // Card 4's lead: the cheapest and dearest of the four stylised rules, then
 // the extreme case (its cost has its home in this card's table), then the
@@ -1094,7 +1094,7 @@ function Rankings() {
 const POLICY_LAB = {
   R1_wage_insurance: { lab: 'Wage insurance', pos: 'l', npos: 'l' },
   R2_uc_circuit_breaker: { lab: 'Higher UC allowance', pos: 'r', npos: 'r' },
-  R3_cap_suspension_taper_cut: { lab: 'Cap suspended, lower taper', pos: 'b', npos: 'l' },
+  R3_cap_suspension_taper_cut: { lab: 'Cap suspended, lower taper', pos: 't', npos: 'l' },
 };
 function Policy() {
   const P = D.policy;

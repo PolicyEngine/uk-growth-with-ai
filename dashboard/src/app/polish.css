@@ -1523,3 +1523,34 @@ tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gr
 .mx-group-toggle, .mx-row-toggle, #story-hero summary { min-height: 24px; }
 /* WebKit's "pretty" breaks this line early and takes a fourth */
 .story #p3-changes [data-closing], .story #p3-changes [data-closing] * { text-wrap: wrap; }
+
+/* ---- Tablets (601 to 1024px), 25 Dec ---- */
+/* the header's settings button: the icon alone where no word fits whole */
+.settings-chip[data-tight] .settings-chip-text { display: none; }
+@media (max-width: 1024px) {
+  /* Households' cards one below the other, as Explore's other pages: two
+     columns squeezed their titles to four and five lines */
+  .hh-page .card-grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* Across scenarios: the first row sets a fixed table's column widths, so
+   the row heads' width goes on its empty cell */
+@media (min-width: 561px) and (max-width: 1024px) {
+  .ex-mx-tier > td { width: 176px; }
+  /* the ring marks the cell in view, and the key says so */
+  .ex-mx-btn .ex-mx-here { display: none; }
+  .ex-mx-for { display: block; float: none; margin: 2px 0 0 22px; }
+}
+/* the version names on one line where the row has the width */
+@media (min-width: 601px) and (max-width: 899px) {
+  .db-arm { grid-template-columns: 124px minmax(0, 1fr); }
+  .db-axis-head .db-track, .db-axis .db-track { margin-left: 124px; }
+  .db-arm-short { max-width: none; white-space: nowrap; }
+}
+/* the tax-gap rows stack before their labels meet */
+@media (max-width: 900px) {
+  #tax-gap .cause-row { grid-template-columns: minmax(0, 1fr); }
+}
+/* a long label right of its point takes two lines, inside the card */
+.hh-pt-lab.is-r:not(.is-num) { width: max-content; max-width: 150px; white-space: normal; }
+/* the two channel cards start level (over Method's rhythm between blocks) */
+.ai-ch > .ai-ch-col.ai-ch-col { margin: 0; }
