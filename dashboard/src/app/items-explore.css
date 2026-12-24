@@ -2863,7 +2863,7 @@
   .ex-who-tiles.is-both .ex-dd { min-width: 0; white-space: normal; }
   .stat-row.cols-4.ex-who-tiles.is-both .stat-value { font-size: 1.125rem; }
   .ex-who-tiles.is-both .ex-two-v { text-align: right; }
-  .ex-who-tiles.is-both .ex-mtoggle-row .ex-dd { margin-left: auto; text-align: right; }
+  .ex-who-tiles.is-both :is(.ex-mtoggle-row, .ex-stat-rows > li) .ex-dd { margin-left: auto; text-align: right; }
 }
 .ex-two-note {
   margin: 6px 0 0;
