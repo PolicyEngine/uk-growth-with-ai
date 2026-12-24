@@ -94,7 +94,7 @@ export const MAIN_SUB = {
   key: 'main',
   answerTo: 'p3-main-step',
   answer: PRICE_MOVES_COST
-    ? 'Poverty rises by about the same either way; the cost to government depends on what AI costs firms.'
+    ? 'Poverty rises by about the same either way; the cost depends on what AI costs firms.'
     : 'Poverty and the cost to government both depend on what AI costs firms.',
 };
 

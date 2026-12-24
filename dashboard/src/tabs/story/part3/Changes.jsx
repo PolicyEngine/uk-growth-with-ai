@@ -36,7 +36,7 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // Dec: "nicer, icons"); the same rules as RULE_DEFS on Household method
 const RULE_PLAIN = {
   uniform: ['compare', 'Every employee is equally likely to lose their job'],
-  junior: ['young', 'Under-25s more likely; each occupation loses its benchmark share'],
+  junior: ['young', 'Under-25s more likely, within each occupation’s benchmark share'],
   exposure: ['ai', 'More AI-exposed occupations lose more jobs'],
 };
 const RULES = [
@@ -555,7 +555,7 @@ export function changesAnswer(cs = RULES.map((r) => rule(r.id).cost_bn)) {
   // text ran to 28 words
   const first = rulesClaims().costFar ? 'Who loses the job moves cost far more than poverty.' : 'Who loses the job moves the cost.';
   const gains = BW.value > BW.central && BC.value > BC.central && BD.value < BD.central;
-  return gains ? `${first} A larger assumed gain or shorter job loss would bring cost to zero.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
+  return gains ? `${first} Larger gains or shorter job loss would bring cost to zero.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
 }
 
 export function changesSub() {
