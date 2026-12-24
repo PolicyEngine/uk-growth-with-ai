@@ -24,7 +24,7 @@ const ROWS = [
     icon: 'timing',
     head: 'Where AI enters',
     tex: String.raw`\gamma_t = \gamma_0 + \omega_t(\gamma_1-\gamma_0),\quad Z_t = 1 + \omega_t(Z_1 - 1),\quad \omega_t = \min\!\Big(1,\ \tfrac{t-t_0}{4}\Big)`,
-    say: 'Automation raises capital’s weight γ; productivity raises Z. Both ramp in over four years from the year before the shock, t₀.',
+    say: 'Automation raises γ. Productivity Z is set to give the scenario’s gain; it ends below 1, because γ alone lifts output. Both ramp over four years.',
   },
   {
     id: 'labour-share',

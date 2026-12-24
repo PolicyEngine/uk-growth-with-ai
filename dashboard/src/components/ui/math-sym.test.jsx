@@ -36,7 +36,7 @@ describe('MathSym', () => {
       ['GNI − δK, with δ = 0.065 a year', ['delta K', 'delta']],
       ['Labour share = 1 − γ', ['gamma']],
       ['Exactly 1 − γ at ε = 1.', ['gamma', 'epsilon']],
-      ['Capital share γ up; productivity Z up', ['gamma', 'Z']],
+      ['Capital share γ up; productivity Z set to give the gain', ['gamma', 'Z']],
       ['tG1 = 10', ['tG1']],
     ];
     for (const [t, syms] of cases) {

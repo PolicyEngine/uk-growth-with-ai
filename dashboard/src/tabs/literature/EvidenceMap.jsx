@@ -70,7 +70,7 @@ export function ourRows() {
     id: `oguk-${metric}`,
     ours: true,
     institution: 'PolicyEngine (this study)',
-    study: `Macro model, the ${SURPRISE_YEAR} surprise: automation + productivity`,
+    study: `Macro model, extra AI from ${SURPRISE_YEAR}: automation + productivity`,
     url: null,
     year: Number(S.generated_utc.slice(0, 4)),
     metric,

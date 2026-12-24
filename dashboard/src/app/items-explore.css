@@ -2855,6 +2855,16 @@
 }
 .ex-two-v.is-gain { color: var(--gain, var(--pe-teal-700)); }
 .ex-two-v.is-loss { color: var(--loss, var(--pe-gray-900)); }
+/* On a phone the two cases' values do not fit on one line ("16% (solved to
+   the horizon) · 10–12% (first order)" ran 38px past its tile at 390 and
+   68px at 360): the name takes its own line, and the values wrap. */
+@media (max-width: 560px) {
+  .ex-who-tiles.is-both :is(.ex-mtoggle-row, .ex-stat-rows > li) { flex-wrap: wrap; white-space: normal; }
+  .ex-who-tiles.is-both .ex-dd { min-width: 0; white-space: normal; }
+  .stat-row.cols-4.ex-who-tiles.is-both .stat-value { font-size: 1.125rem; }
+  .ex-who-tiles.is-both .ex-two-v { text-align: right; }
+  .ex-who-tiles.is-both :is(.ex-mtoggle-row, .ex-stat-rows > li) .ex-dd { margin-left: auto; text-align: right; }
+}
 .ex-two-note {
   margin: 6px 0 0;
   font-size: var(--fs-caption);
