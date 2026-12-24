@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,7 +86,6 @@ F_DYNT = "paper/dynamics_tables/main.tex"
 
 def paper_macros() -> dict:
     """The paper's printed values (paper/values_generated.tex), name -> text."""
-    import re
     text = (SRC / F_TEX).read_text()
     return {m.group(1): m.group(2) for m in re.finditer(r"\\newcommand\{\\(gen\w+)\}\{([^{}]*)\}", text)}
 
@@ -448,7 +448,16 @@ def main_case() -> dict:
     s = ev["_metadata"]["settings"]["src_f100"]
     assert s["public_ratio"] == 0.5 and s["pay"]["rate"] == 0.0
     pc("genEvPenaltyPct", 100 * s["penalty"], 1)
-    return {"file": F_EV, "key": "steps.pay_on_return (AI free to firms); steps.ai_costs_70pct (AI takes 70% of the saving)",
+    # months out of work and the share of the displaced (whole %, as the paper
+    # prints them), checked against the study's own share of a year's pay lost
+    months = (0, 3, 6, 9, 12)
+    shares = [int(v) for v in re.findall(r"\d+", P["genEvSpellWeights"])]
+    assert len(shares) == len(months) and 98 <= sum(shares) <= 102, shares
+    pen = s["penalty"]
+    lost = sum(w * (m / 12 + (1 - m / 12) * pen) for w, m in zip(shares, months)) / sum(shares)
+    assert abs(lost - x["account_bn"]["lost_pay_share"]) < 0.01, lost
+    return {"file": F_EV, "time_out": [{"months": m, "share_pct": w} for m, w in zip(months, shares)],
+            "key": "steps.pay_on_return (AI free to firms); steps.ai_costs_70pct (AI takes 70% of the saving)",
             "displaced_m": r(x["expected_displaced_m"], 4), "public_displaced_m": r(x["account_bn"]["public_displaced_m"], 4),
             "pay_on_return_pct": r(-100 * s["penalty"], 1), "jsa_takeup_pct": pnum(P, "genEvJsaTakeupPct"), **ends,
             "note": "Expected values, not draws. Counts corporation tax, which the benchmark does not, so their costs are not directly comparable."}

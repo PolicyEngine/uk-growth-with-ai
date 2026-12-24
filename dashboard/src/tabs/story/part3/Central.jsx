@@ -186,7 +186,7 @@ const TAKEUP_RAISES = lad('takeup') > lad('central_20');
 export const CENTRAL_SUB = {
   title: 'The benchmark case',
   icon: 'jobLoss',
-  question: 'What happens in the benchmark case?',
+  question: 'What if no one finds work again that year?',
   hint: 'Watch who steps out of the grid',
   // beat B4 (the 7%) sits above this scene, so its question takes the
   // in-figure form, not the full pinned screen (story-beats-fable.md)

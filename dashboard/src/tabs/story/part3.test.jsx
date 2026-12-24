@@ -12,6 +12,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import D from '@/data/aiStudy2425.json';
 import Part3 from './Part3.jsx';
 import { FIG, counts, storyFigures } from '@/tabs/households/figures.js';
+import { COSTLY_PCT, MAIN_SUB, MC, PRICE_MOVES_COST } from './part3/Main.jsx';
 import { CENTRAL_RATE, CENTRAL_SUB, DISPLACED_TILES, centralRate, centralTiles } from './part3/Central.jsx';
 import { CHANNELS_SUB, waterfall } from './part3/Channels.jsx';
 import { BREAKS, CHANGES_STEPS, PANEL_OF, changesSub, marginClaims, rulesClaims } from './part3/Changes.jsx';
@@ -139,15 +140,15 @@ describe('Part3', () => {
     expect(text).toContain(fmtBn(D.sankey.total.earnings_lost_bn));
   });
 
-  it('runs four Scrolly scenes in the paper order; one step, one sentence, one highlight', () => {
+  it('runs the Scrolly scenes in the paper order, the main case first; one step, one sentence, one highlight', () => {
     const { container } = renderPart();
     const topics = [...container.querySelectorAll('.scrolly > .scene-head[data-scene]')].map((h) => h.dataset.scene);
-    expect(topics).toEqual(['The benchmark case', 'Three channels', 'Where the loss falls', 'Where a lost pound goes', 'What changes the answer']);
+    expect(topics).toEqual(['The main case', 'The benchmark case', 'Three channels', 'Where the loss falls', 'Where a lost pound goes', 'What changes the answer']);
     // the leaves-out list is its own section after the part (push D, Q4)
     expect(container.querySelector('#p3-close-h, .p3-close')).toBeNull();
     // at most two steps a scene, four in the merged one; the step ids links point at are kept
     for (const s of container.querySelectorAll('.scrolly')) expect(s.querySelectorAll('.scrolly-step').length, s.id).toBeLessThanOrEqual(s.id === 'p3-changes' ? 4 : 2);
-    for (const id of ['p3-central-step', 'p3-channels-step', 'p3-deciles-step', 'p3-rules-step', 'p3-margin-step', 'p3-moves-step']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
+    for (const id of ['p3-main-step', 'p3-central-step', 'p3-channels-step', 'p3-deciles-step', 'p3-rules-step', 'p3-margin-step', 'p3-moves-step']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
     expect(container.querySelector('#p3-absorb, #p3-rules, #p3-margin, #p3-moves')).toBeNull();
     expect(container.querySelector('#p3-takeup-step')).toBeNull();
     expect(stepsWithoutHighlight(container)).toEqual([]);
@@ -180,13 +181,13 @@ describe('Part3', () => {
   });
 
   it('gives every Scrolly topic a neutral question, a hint and one closing line; no takeaway, no recap', () => {
-    for (const sub of [CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub(), CLOSE_SUB]) {
+    for (const sub of [MAIN_SUB, CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub(), CLOSE_SUB]) {
       expect(sub.question, sub.title).toMatch(/\?$/);
       expect(sub.question, sub.title).not.toMatch(/\d/);
       expect(sub.takeaway, sub.title).toBeUndefined();
       expect(sub.recap, sub.title).toBeUndefined();
     }
-    for (const sub of [CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub()]) {
+    for (const sub of [MAIN_SUB, CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub()]) {
       expect(sub.hint, sub.title).toBeTruthy();
       expect(sub.answer, sub.title).toBeTruthy();
       expect(sub.answerTo, sub.title).toMatch(/^p3-.*-step$/);
@@ -231,7 +232,7 @@ describe('Part3', () => {
 
   it('titles the axes of every part 3 figure, the value axis "y"', () => {
     const { container } = renderPart();
-    for (const id of ['p3-central', 'p3-channels', 'p3-deciles', 'p3-changes'])
+    for (const id of ['p3-main', 'p3-central', 'p3-channels', 'p3-deciles', 'p3-changes'])
       expect(container.querySelector(`#${id} .scrolly-graphic [data-axis-title="y"]`), id).not.toBeNull();
   });
 
@@ -360,8 +361,11 @@ describe('Part3', () => {
     expect(container.textContent).not.toContain('None in the benchmark case');
     expect(container.textContent).not.toContain('A one-year test, not a forecast');
     expect(container.querySelector('.story-next')).toBeNull();
-    // the dividend and corporation tax asymmetry is said once, in the channels scene
-    expect(container.textContent.match(/corporation tax/gi)).toHaveLength(1);
+    // the benchmark's dividend and corporation tax asymmetry is said once in
+    // its scenes; the handover from the main case, which counts it, says why
+    // the two costs are not compared
+    expect(container.querySelector('.p3-handover').textContent).toMatch(/no corporation tax\..*compare its poverty rise, not cost\.$/);
+    expect([...container.querySelectorAll('.scrolly:not(#p3-main)')].map((s) => s.textContent).join(' ').match(/corporation tax/gi)).toHaveLength(1);
     expect(container.querySelector('#p3-channels .src-essential').textContent).toBe('Dividend tax is counted; corporation tax on the profits is not');
   });
 
@@ -515,7 +519,7 @@ describe('Part3', () => {
     for (const h of container.querySelectorAll('h3.lens-kicker')) expect(h.querySelector('svg')).toBeNull();
     const can = [...container.querySelectorAll('.lens-circle ul.lens-chips')];
     expect(can.map((u) => u.querySelectorAll('li a').length)).toEqual([4, 3]);
-    for (const a of container.querySelectorAll('.lens-circle .lens-chip')) expect(a.getAttribute('href')).toMatch(/#(p2-morph|story-headline|story-output|p2-who|p3-deciles|p3-central-step-2)$/);
+    for (const a of container.querySelectorAll('.lens-circle .lens-chip')) expect(a.getAttribute('href')).toMatch(/#(p2-morph|story-headline|story-output|p2-who|p3-deciles|p3-main-step-2)$/);
     expect([...container.querySelectorAll('.lens-outside ul.lens-chips')].map((u) => u.querySelectorAll('li').length)).toEqual([2, 2]);
     for (const l of LENSES) for (const c of [...l.can, ...l.outside]) expect(c.text.split(/\s+/).length, c.text).toBeLessThanOrEqual(4);
     expect(container.querySelector('.lens-overlap').textContent.trim()).toBe('The public finances');
@@ -681,10 +685,23 @@ describe('Part3', () => {
   it('gives each one-card scene a Replay button and plays it again', () => {
     const { container } = renderPart();
     const buttons = container.querySelectorAll('.ch-icon-btn[aria-label="Replay the animation"]');
-    expect(buttons.length).toBe(5);
+    expect(buttons.length).toBe(6);
     buttons.forEach((b) => expect(b.getAttribute('aria-label')).toBe('Replay the animation'));
     act(() => fireEvent.click(buttons[0]));
-    expect(container.querySelector('#p3-central .p3-scene')).not.toBeNull();
+    expect(container.querySelector('#p3-main .p3-scene')).not.toBeNull();
+  });
+
+  it('leads with the main case: its figures and time out of work are the data’s', () => {
+    const { container } = renderPart();
+    const el = container.querySelector('#p3-main');
+    expect(PRICE_MOVES_COST).toBe(MC.ai_costly.cost_bn > 1.5 * MC.ai_free.cost_bn && Math.abs(MC.ai_costly.poverty_pp - MC.ai_free.poverty_pp) < 0.05);
+    expect(COSTLY_PCT).toBe(70);
+    expect([...el.querySelectorAll('.p3-main-spells .p3-row-value')].map((x) => x.textContent)).toEqual(MC.time_out.map((s) => `${s.share_pct}%`));
+    expect(MC.time_out.map((s) => s.months)).toEqual([0, 3, 6, 9, 12]);
+    expect(el.querySelector('#p3-main-step-2 .p3-step-line').textContent).toBe(`Absolute poverty rises by ${MC.ai_free.poverty_pp.toFixed(2)}pp. The cost is ${fmtBn(MC.ai_free.cost_bn)} a year, or ${fmtBn(MC.ai_costly.cost_bn)} if AI is costly`);
+    // the main case comes before the handover, and the benchmark after it
+    const order = [...container.querySelectorAll('#p3-main, .p3-handover, #p3-central')].map((x) => x.id || 'handover');
+    expect(order).toEqual(['p3-main', 'handover', 'p3-central']);
   });
 
   it('keeps the dividend tax figure on Explore: the story says the asymmetry in words and links there', () => {

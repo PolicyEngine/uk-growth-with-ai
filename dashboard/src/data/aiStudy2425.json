@@ -807,6 +807,28 @@
   },
   "main_case": {
     "file": "results/evidence/evidence_results.json",
+    "time_out": [
+      {
+        "months": 0,
+        "share_pct": 25
+      },
+      {
+        "months": 3,
+        "share_pct": 34
+      },
+      {
+        "months": 6,
+        "share_pct": 18
+      },
+      {
+        "months": 9,
+        "share_pct": 10
+      },
+      {
+        "months": 12,
+        "share_pct": 12
+      }
+    ],
     "key": "steps.pay_on_return (AI free to firms); steps.ai_costs_70pct (AI takes 70% of the saving)",
     "displaced_m": 2.0567,
     "public_displaced_m": 0.2559,

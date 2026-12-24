@@ -110,7 +110,7 @@ export const PARTS = [
     model: 'aistudy',
     what: 'one year of assumed job loss, household by household',
     question: 'What if jobs are lost?',
-    lede: 'Some employees lose their jobs to AI for a year. Follow the public finances, poverty and incomes, household by household.',
+    lede: 'Some employees lose their jobs to AI. Follow the public finances, poverty and incomes, household by household.',
     facts: [
       { icon: 'households', text: 'Household by household' },
       { icon: 'timing', text: `One year, ${MODEL_YEAR}` },

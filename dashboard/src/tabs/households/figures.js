@@ -128,3 +128,10 @@ export function householdsFigures() {
 }
 
 export const counts = (xs) => xs.reduce((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {});
+
+// The main case's Gini change at both ends of AI's cost to firms, "+0.05 to
+// +0.11" (the unit is in the label beside it).
+export const giniRange = (m) => {
+  const v = [m.ai_free.gini_pp, m.ai_costly.gini_pp].sort((a, b) => a - b).map((x) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`);
+  return `${v[0]} to ${v[1]}`;
+};

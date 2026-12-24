@@ -1378,3 +1378,11 @@ p.hero-sub {
   .more-info .ex-fin-more-line.has-head { grid-template-columns: var(--il-icon) minmax(8rem, 11rem) minmax(0, 1fr); }
   .more-info .has-head .mi-text { grid-column: auto; }
 }
+/* Part 3's main case: time out of work beside the results */
+#story-part-3 .p3-main-spells .p3-row { grid-template-columns: 10rem minmax(0, 1fr) 3em; }
+#story-part-3 .p3-main-spells .p3-row-label { grid-column: auto; }
+#story-part-3 .p3-main-spells .p3-main-out { fill: var(--pe-gray-800, #1f2937); }
+@media (max-width: 600px) {
+  #story-part-3 .p3-main { grid-template-columns: minmax(0, 1fr); }
+  #story-part-3 .p3-main-spells .p3-row { grid-template-columns: 9.5rem minmax(0, 1fr) 3em; }
+}

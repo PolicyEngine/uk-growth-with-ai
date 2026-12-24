@@ -59,16 +59,16 @@ describe('HouseholdsExplore', () => {
     for (const s of SECTIONS) expect(container.querySelector(`#${s.id} h2`).textContent).toBe(s.title);
     // the main-case strip (Households redesign, R2): four link tiles, each
     // to a card that prints its measure, every value a restated figure
-    const strip = container.querySelector('ul.hh-strip[aria-label="Benchmark headlines"]');
+    const strip = container.querySelector('ul.hh-strip[aria-label="Main case headlines"]');
     const tiles = [...strip.querySelectorAll(':scope > li > a.hh-tile')];
-    expect(tiles.map((a) => a.getAttribute('href').split('#')[1])).toEqual(['hh-cost-lines', 'hh-rules', 'hh-ladder', 'hh-policy']);
+    expect(tiles.map((a) => a.getAttribute('href').split('#')[1])).toEqual(['hh-main-case', 'hh-main-case', 'hh-main-case', 'hh-policy']);
     for (const a of tiles) expect(container.querySelector(`#${a.getAttribute('href').split('#')[1]}`)).not.toBeNull();
     const resp = D.policy.rows.filter((r) => r.family === 'exposure');
     const costs = resp.map((r) => r.cost_bn);
     expect(tiles.map((a) => a.querySelector('.hh-tile-value').textContent)).toEqual([
-      fmtBn(D.headline.central_cost.value),
-      fmtPp(D.headline.central_poverty.value),
-      fmtGiniPts(D.headline.central_gini.value),
+      `${fmtBn(D.main_case.ai_free.cost_bn)} to ${fmtBn(D.main_case.ai_costly.cost_bn)}`,
+      fmtPp(D.main_case.ai_free.poverty_pp),
+      '+0.05 to +0.11',
       `${fmtBn(Math.min(...costs))} to ${fmtBn(Math.max(...costs))}`,
     ]);
     for (const a of tiles) {
@@ -81,7 +81,7 @@ describe('HouseholdsExplore', () => {
     expect(tiles.map((a) => a.querySelector('.hh-tile-label').textContent)).toEqual(['Net cost to the public finances', 'Absolute poverty', 'Gini', 'Three policy responses']);
     // the responses tile: cost, and the poverty side in words, never cost alone (push E, N13)
     expect(tiles[3].textContent).toContain(resp.every((r) => r.poverty_pp < 0) ? 'cost a year on top of the benchmark case; each lowers poverty' : 'cost a year on top of the benchmark case; poverty effects vary');
-    expect(container.querySelector('.hh-strip-cap').textContent).toBe(`Benchmark case · mean of ${D.headline.central_cost.draws} draws`);
+    expect(container.querySelector('.hh-strip-cap').textContent).toBe('Main case; the policy responses are for the benchmark case');
     // the status comes from the data file: "Provisional" once while the
     // study is provisional, not at all once it is merged
     if (D.provisional === false) {
