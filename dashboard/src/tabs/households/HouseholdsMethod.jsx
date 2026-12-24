@@ -193,6 +193,7 @@ export default function HouseholdsMethod() {
                       { icon: 'version', text: `Release bundle: policyengine.py ${M.policyengine}.` },
                       { icon: 'tax', text: `Income tax, National Insurance and benefits for ${MODEL_YEAR}.` },
                       { icon: 'poverty', text: <>Incomes: {l('hbai', 'DWP Households Below Average Income (HBAI)')}, before and after housing costs.</> },
+                      { icon: 'caveat', text: <>Baseline poverty is <In>{D.baseline.absolute_bhc_pct.value.toFixed(1)}%</In>; official statistics give <In>15.9%</In>.</> },
                       { icon: 'cost', text: 'The cost is the fall in the government balance.' },
                       { icon: 'finances', text: 'It counts income tax, employee and employer NI, and benefits.' },
                       { icon: 'excluded', text: 'Benchmark: no corporation tax; household spending held at baseline.' },
@@ -279,7 +280,7 @@ export default function HouseholdsMethod() {
                   { icon: 'takeUp', text: <>New-style JSA: <In>{D.main_case.jsa_takeup_pct}%</In> of those eligible claim it.</> },
                   { icon: 'workers', text: 'Public-sector employees: half as likely to lose their job.' },
                   { icon: 'tax', text: 'Firms’ saving becomes profit, and corporation tax on it is counted.' },
-                  { icon: 'caveat', text: 'The study found no direct estimate of AI’s cost to firms.' },
+                  { icon: 'caveat', text: 'AI’s cost to firms is the study’s choice; it reports both ends.' },
                 ]}
               />
               <UsedBy id="hm-main" />

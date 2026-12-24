@@ -208,7 +208,7 @@ export const CENTRAL_STEPS = [
       // it. Its source (Doorley et al.) is in the figure's notes.
       CENTRAL_RATE != null ? (
         <>
-          The study assumes these employees lose their jobs to AI and stay <Key id="displaced">jobless all year</Key>
+          The benchmark assumes these employees lose their jobs to AI and stay <Key id="displaced">jobless all year</Key>
         </>
       ) : (
         <>

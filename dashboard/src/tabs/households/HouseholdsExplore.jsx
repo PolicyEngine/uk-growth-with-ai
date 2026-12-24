@@ -289,7 +289,7 @@ function FiveYears() {
           'Even path: a tenth of the job losses each year. Slower path: what UK firms expect.',
           'The columns set what AI costs firms: nothing, or most of the saving. A negative cost is a gain.',
         ],
-        caveats: ['Not to be added to the one-year results.', 'Firms’ saving on every lost job assumes returning workers add new output.'],
+        caveats: ['Not to be added to the one-year results.', 'The gains are a limit, not an estimate: AI must be free and every return to work must add new output.'],
         sources: [<><a href={`${D.source.files_base_url}${FY.file}`} target="_blank" rel="noreferrer">{FY.file}</a>: {FY.key}</>],
       })}
       download={{
