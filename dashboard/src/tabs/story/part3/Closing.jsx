@@ -24,12 +24,12 @@ import { NavLink } from '@/lib/nav.jsx';
 
 // `text` keeps the whole row as one line (16 words or fewer) for tests.
 export const LEFT_OUT = [
-  { id: 'reemploy', icon: 'labour', left: 'Finding another job', assumes: 'Everyone who loses a job stays out of work all year' },
+  { id: 'reemploy', icon: 'labour', left: 'Finding another job', assumes: 'In the benchmark, no one returns to work that year' },
   { id: 'partners', icon: 'households', left: 'Partners working more', assumes: 'Partners’ hours do not change' },
   { id: 'savings', icon: 'savings', left: 'Drawing on savings', assumes: 'No household runs down its savings' },
   { id: 'redundancy', icon: 'benefits', left: 'Redundancy pay', assumes: 'None is paid' },
   // reported awards are paid; only the newly jobless get none (discussion.tex:14)
-  { id: 'jsa', icon: 'takeUp', left: 'New-style Jobseeker’s Allowance', assumes: 'Paid only where the survey already records it' },
+  { id: 'jsa', icon: 'takeUp', left: 'New-style Jobseeker’s Allowance', assumes: 'In the benchmark, paid only where the survey records it' },
   { id: 'young', icon: 'young', left: 'Fewer young people hired', assumes: 'Only existing jobs are lost, not jobs never offered' },
   { id: 'self', icon: 'business', left: 'The self-employed', assumes: 'Job loss and pay changes apply to employees only' },
   { id: 'occ', icon: 'occupations', left: 'Differences within each job group', assumes: 'AI exposure is one score for each of nine groups' },
@@ -57,7 +57,7 @@ export default function Closing() {
         </IconLine>
       </header>
       <div ref={ref} className={`p3-close-card${entry.entered ? ' is-in' : ''}${snap ? ' is-snap' : ''}`}>
-        <p className="p3-close-lead">The first year only, before anyone adapts. Pick a gap to see what the study assumes instead.</p>
+        <p className="p3-close-lead">One year only, before anyone adapts. Pick a gap to see what the study assumes instead.</p>
         <div className="p3-gaps" role="group" aria-labelledby="p3-close-h">
           {LEFT_OUT.map((t) => (
             <button key={t.id} type="button" className="p3-gap" aria-pressed={t.id === pick} aria-controls="p3-gap-says" onClick={() => setPick(t.id)}>

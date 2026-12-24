@@ -58,7 +58,7 @@ story[bn(AI['channels']['sum_bn'])] += 1; story[bn2(AI['channels']['interaction_
 for x in AI['deciles']['values']: story[dpct(x)] += 1
 story[dpct(RK['pre_pension'][0])] += 1; story[dpct(RK['hbai_excl_large_ppc'][0])] += 1
 # 4 what changes the answer: four stylised rules (exposure: step 1; restated there as an axis label)
-for k in ('uniform', 'junior', 'compression'): story[bn(RUL[k]['cost_bn'])] += 1; story[pp(RUL[k]['poverty_pp'])] += 1  # poverty by rule: the story since round 2 (B10)
+for k in ('uniform', 'junior'): story[bn(RUL[k]['cost_bn'])] += 1; story[pp(RUL[k]['poverty_pp'])] += 1  # poverty by rule: the story since round 2 (B10)
 #   job loss against wage cuts, 20-draw bases
 for x in [pence(J['min_p']), pence(J['max_p']), pence(J['government_p']),
           pence(PP['wage_cuts']['government_p']),  # employer NI on neither side since round 2 (job loss's 42p includes it too)
@@ -90,8 +90,15 @@ for k in ('central_20', 'wage_cuts'): hh[pts(LAD[k]['gini_pp'])] += 1
 # full UC take-up and JSA: their home is Explore > Households (#hh-ladder) from round 1
 for k in ('takeup', 'takeup_jsa', 'obr', 'obr_takeup', 'obr_takeup_jsa'):
     hh[bn(LAD[k]['cost_bn'])] += 1; hh[pp(LAD[k]['poverty_pp'])] += 1; hh[pts(LAD[k]['gini_pp'])] += 1
-for k in ('uniform', 'junior', 'compression'): hh[pts(RUL[k]['gini_pp'])] += 1
-hh[bn(RUL['klein_top_loaded']['cost_bn'])] += 1; hh[pp(RUL['klein_top_loaded']['poverty_pp'])] += 1; hh[pts(RUL['klein_top_loaded']['gini_pp'])] += 1
+for k in ('uniform', 'junior'): hh[pts(RUL[k]['gini_pp'])] += 1
+# the main case at both ends, the full-year variant, and the fifth year on both paths
+MC = AI['main_case']; FY = AI['five_years']
+for x in (MC['ai_free'], MC['ai_costly'], MC['ai_free']['full_year_out']):
+    hh[bn(x['cost_bn'])] += 1; hh[pp(x['poverty_pp'])] += 1; hh[pts(x['gini_pp'])] += 1
+for k in ('even', 'survey'):
+    y = FY[k]['years'][-1]
+    for c in ('cost_a_free_bn', 'cost_a_costly_bn', 'cost_b_free_bn', 'cost_b_costly_bn'): hh[bn(y[c])] += 1
+    hh[pp(y['poverty_pp'])] += 1
 # card 4's tie gap (Fable round 6, S4): in the card's More info since push D
 # (Q8.2), restated with data-axis, so not counted here
 for k in ('claim_uc', 'claim_uc_entitled', 'existing_unemployed_claim', 'capital_over_limit', 'other_earner', 'homeowner'):

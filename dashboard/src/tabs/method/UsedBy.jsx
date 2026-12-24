@@ -14,6 +14,7 @@ export const REPLICATE = {
   'hm-data': [{ label: 'data.py', url: study('uk_ai_study/data.py') }, { label: 'BUILD_MANIFEST.json', url: study('results/BUILD_MANIFEST.json') }],
   'hm-exposure': [{ label: 'exposure.py', url: study('uk_ai_study/exposure.py') }],
   'hm-shock': [{ label: 'shocks.py', url: study('uk_ai_study/shocks.py') }, { label: 'central.json', url: study('results/central.json') }],
+  'hm-main': [{ label: 'evidence.py', url: study('statesim/evidence.py') }, { label: 'evidence_results.json', url: study('results/evidence/evidence_results.json') }],
   'hm-rules': [{ label: 'incidence_scenarios.py', url: study('analysis/incidence_scenarios.py') }, { label: 'incidence results', url: study('results/incidence/summary_five.csv') }],
   'hm-takeup': [{ label: 'displaced_takeup_runs.py', url: study('analysis/displaced_takeup_runs.py') }, { label: 'takeup_runs.json', url: study('results/takeup/takeup_runs.json') }],
   'hm-draws': [{ label: 'runner.py', url: study('uk_ai_study/runner.py') }, { label: 'central.json', url: study('results/central.json') }],

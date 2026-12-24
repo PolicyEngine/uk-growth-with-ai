@@ -10,7 +10,7 @@ import { AxisTitle, D, FigureHead, MODEL_YEAR, Key, MarkProvider, Source, entryC
 import { NavLink } from '@/lib/nav.jsx';
 import { ChartHover } from '@/components/story/chart/index.js';
 
-// Step 1, the main case (results.tex, "The central scenario"). The
+// Step 1, the benchmark case (results.tex, "The central scenario"). The
 // scoreboard is the home of the headline figures, each beside its baseline:
 // a number, one label, one sub-line, no icons. Its notes say, once each, that
 // the cost is net of two assumed gains (their sizes are in the next scene)
@@ -110,7 +110,7 @@ const TILE_TIPS = [
       { name: 'People', value: fmtMillions(H.central_displaced.value), icon: 'jobLoss' },
       ...(CENTRAL_RATE == null ? [] : [{ name: 'Share of employees', value: `${CENTRAL_RATE}%`, icon: 'jobLoss' }]),
     ],
-    unit: `Main case, ${MODEL_YEAR}; one tile is one per cent of employees. The household study.`,
+    unit: `Benchmark case, ${MODEL_YEAR}; one tile is one per cent of employees. The household study.`,
     kind: 'input',
   },
 ];
@@ -128,7 +128,7 @@ function CentralFigure({ ctx }) {
     <figure ref={attach} className={entryClass(e, `p3-figure p3-scene`)}>
       <FigureHead
         icon="jobLoss"
-        title={POVERTY_FINDING ? 'Absolute poverty rises more than relative poverty' : `The main case, ${MODEL_YEAR}`}
+        title={POVERTY_FINDING ? 'Absolute poverty rises more than relative poverty' : `The benchmark case, ${MODEL_YEAR}`}
         fallback={!POVERTY_FINDING}
         unit={
           // phones: two lines (phone-type-vs-sticky-fable.md); the tile key
@@ -143,13 +143,13 @@ function CentralFigure({ ctx }) {
       />
       <div className="p3-central">
         {/* hover (M4): the tile grid's one quantity, from the data */}
-        <ChartHover label="Employees assumed displaced in the main case" items={TILE_TIPS}>
+        <ChartHover label="Employees assumed displaced in the benchmark case" items={TILE_TIPS}>
         <div {...markProps('displaced', 'p3-central-tiles')} data-tip={0}>
           <p className="p3-tile-heads">
             <AxisTitle axis="x">Employees</AxisTitle>
             <span className="p3-tile-head-out">Assumed displaced</span>
           </p>
-          <TileField tiles={tiles} width={10 + 1 + GAP_COLS} height={10} size={14} gap={3} label="Tile grid of employees; the tiles set apart in ink are those assumed displaced in the main case" />
+          <TileField tiles={tiles} width={10 + 1 + GAP_COLS} height={10} size={14} gap={3} label="Tile grid of employees; the tiles set apart in ink are those assumed displaced in the benchmark case" />
           <p className="p3-tile-key" data-axis="">
             <AxisTitle axis="y">
               <span className="p3-long">Share of employees, one tile = 1%</span>
@@ -180,13 +180,13 @@ function CentralFigure({ ctx }) {
 // closing line (the scene's own figures, by the same formatters).
 const moveBy = (v) => (v > 0 ? 'rises by' : v < 0 ? 'falls by' : 'changes by');
 const COSTS = H.central_cost.value > 0;
-// whether full take-up costs more than the main case on the same draws
+// whether full take-up costs more than the benchmark case on the same draws
 const lad = (id) => D.ladder.find((r) => r.id === id)?.cost_bn;
 const TAKEUP_RAISES = lad('takeup') > lad('central_20');
 export const CENTRAL_SUB = {
-  title: 'The main case',
+  title: 'The benchmark case',
   icon: 'jobLoss',
-  question: 'What happens in the main case?',
+  question: 'What happens in the benchmark case?',
   hint: 'Watch who steps out of the grid',
   // beat B4 (the 7%) sits above this scene, so its question takes the
   // in-figure form, not the full pinned screen (story-beats-fable.md)
@@ -310,7 +310,7 @@ export default function Central() {
         sub={CENTRAL_SUB}
         steps={asLines(CENTRAL_STEPS)}
         graphic={(i, r, ctx) => <CentralFigure ctx={ctx} />}
-        label="The main case: people displaced, cost, poverty and inequality, beside their baselines"
+        label="The benchmark case: people displaced, cost, poverty and inequality, beside their baselines"
       />
     </MarkProvider>
   );

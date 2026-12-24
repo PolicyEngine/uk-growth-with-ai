@@ -87,7 +87,7 @@ export function perPoundWords() {
     ? 'A pound lost to wage cuts costs more than one lost to job loss'
     : 'A pound lost to job loss costs at least as much as one lost to wage cuts';
 }
-// Card 3: full take-up and JSA against the main case on the same draws.
+// Card 3: full take-up and JSA against the benchmark case on the same draws.
 const L = (id) => D.ladder.find((r) => r.id === id);
 export function takeupWords() {
   const c = L('central_20');
@@ -101,27 +101,19 @@ export function takeupWords() {
 // top-loaded rule's poverty rise, which the stated routes do not explain,
 // and the uniform rule's spread across draws.
 export function rulesReviewWords(rules) {
-  const k = rules.find((r) => r.id === 'klein_top_loaded');
   const u = rules.find((r) => r.id === 'uniform');
   const out = [];
-  const c = rules.find((r) => r.id === 'exposure');
-  const tilt = ['compression', 'klein_top_loaded'].map((id) => rules.find((r) => r.id === id)).filter(Boolean);
-  if (k && rules.every((r) => r.poverty_pp <= k.poverty_pp) && rules.every((r) => r.cost_bn <= k.cost_bn)) out.push('Top-loaded displaces above-median earners, yet raises poverty and cost most.');
-  // Fable round 7, N4: the pattern across rules, said once; why is not in
-  // the study's extract, so it is not explained
-  if (c && tilt.length === 2 && tilt.every((r) => r.poverty_pp > c.poverty_pp)) out.push('Both rules that tilt job loss towards higher earners raise poverty more than the main rule.');
-  if (out.length) out.push('Not decomposed: the study’s published extract does not split the poverty rise by who is displaced.');
   if (u && u.cost_sd_bn >= 0.8 * u.cost_bn) out.push('Uniform: the cost’s spread across draws is about its mean.');
   return out;
 }
 // The data's take-up decisions: full take-up and JSA raise the cost and
-// lower the poverty rise, so the main-case poverty rise is an upper bound
+// lower the poverty rise, so the benchmark poverty rise is an upper bound
 // on that count; its cost is not (economics review, round 1).
 export function takeupBoundWords() {
   const c = L('central_20');
   const vs = [L('takeup'), L('takeup_jsa')].filter(Boolean);
   if (!c || !vs.length || !vs.every((r) => r.cost_bn > c.cost_bn && r.poverty_pp < c.poverty_pp)) return [];
-  return ['With the data’s take-up decisions, the main-case poverty rise is an upper bound; its cost is not.'];
+  return ['With the data’s take-up decisions, the benchmark poverty rise is an upper bound; its cost is not.'];
 }
 // Card 7's caveat (Fable round 7, S5): the two UC changes reach every
 // claimant, the displaced or not; wage insurance only the displaced. The
@@ -150,16 +142,17 @@ export function rulesWords(rules, central = 'exposure') {
   // T15: "least under the main rule" only when every other rule raises it
   // by at least RULE_MARGIN_PP more (Fable round 6, S4: no paired interval
   // is exported, and the headline's spread across draws is about 0.2pp)
-  if (others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP)) return `${lead}, least under the main rule`;
+  if (others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP)) return `${lead}, least under the benchmark rule`;
   // the main rule lowest, but others within the margin: a tie, named when
   // the names fit the 14-word title limit, else counted; the gap itself is
   // in the card's More info (rulesTieWords)
+  if (every && others.every((r) => Math.abs(r.poverty_pp - c.poverty_pp) < RULE_MARGIN_PP)) return 'Poverty rises by about the same under every displacement rule';
   if (atLeast === others.length) {
     // María re-review M11: the title states the result only; the tie and
     // its reason are the card's visible finding (rulesTieFinding)
     return lead;
   }
-  return `${lead}; ${atLeast} of the other ${others.length} raise it at least as much as the main rule`;
+  return `${lead}; ${atLeast} of the other ${others.length} raise it at least as much as the benchmark rule`;
 }
 // the other rules at or above the main rule but within RULE_MARGIN_PP of it
 const nearRules = (rules, central) => {
@@ -173,13 +166,20 @@ const nearRules = (rules, central) => {
 export function rulesTieFinding(rules, central = 'exposure') {
   const c = rules.find((r) => r.id === central);
   const others = rules.filter((r) => r.id !== central);
+  if (c && others.every((r) => Math.abs(r.poverty_pp - c.poverty_pp) < RULE_MARGIN_PP)) {
+    // every rule within the margin, above or below: none is ranked
+    const figs = [...rules].sort((a, b) => a.poverty_pp - b.poverty_pp).map((r) => fmtPp(r.poverty_pp));
+    const head = 'The rules give similar poverty rises, ';
+    const tail = ', too close to rank across draws.';
+    return { head, figs, tail, text: `${head}${figs.slice(0, -1).join(', ')} and ${figs[figs.length - 1]}${tail}` };
+  }
   if (!c || others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP) || others.some((r) => r.poverty_pp < c.poverty_pp)) return null;
   const near = nearRules(rules, central);
   const names = near.map((r) => `the ${ruleName(r.id).toLowerCase()} rule`);
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   const figs = [c, ...near].map((r) => fmtPp(r.poverty_pp));
   // one sentence of at most 25 words (push D, Q8.2: one short lead line)
-  const head = `The main rule (${RULE_DEFS[central]}) and ${list(names)} give the smallest rises, `;
+  const head = `The benchmark rule (${RULE_DEFS[central]}) and ${list(names)} give the smallest rises, `;
   const tail = ', too close to rank across draws.';
   return { head, figs, tail, text: `${head}${list(figs)}${tail}` };
 }
@@ -191,7 +191,7 @@ export function rulesTieWords(rules, central = 'exposure') {
   if (others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP) || others.some((r) => r.poverty_pp < c.poverty_pp)) return null;
   const near = nearRules(rules, central).map((r) => ruleName(r.id).toLowerCase());
   const list = near.length > 1 ? `${near.slice(0, -1).join(', ')} and ${near[near.length - 1]}` : near[0];
-  return `The ${list} ${near.length > 1 ? 'rules are' : 'rule is'} within ${rulesGap(rules, central)} of the main rule on poverty.`;
+  return `The ${list} ${near.length > 1 ? 'rules are' : 'rule is'} within ${rulesGap(rules, central)} of the benchmark rule on poverty.`;
 }
 // The runs outside the study's rebuild: a caveat line while the data file
 // lists any (method.outside_rebuild).
@@ -209,9 +209,111 @@ const about = ({ how, caveats, sources }) => ({
 // a lead of one or two sentences, each its own line
 const Lead = ({ children }) => <>{[children].flat().filter(Boolean).map((s, i) => <p key={i} className="hh-lead-s">{s}</p>)}</>;
 
+// --- 0. The study's main case, at both ends of AI's cost to firms -----------
+// Beside it, the benchmark (the Story's figures, restated). The benchmark
+// counts no corporation tax, so its cost is not set against the main case's.
+const MC = D.main_case;
+function MainCase() {
+  const A = MC.ai_free;
+  const B = MC.ai_costly;
+  const H = D.headline;
+  const row = (id, label, x, main) => ({ id, label, main, cells: [fmtBn(x.cost_bn), fmtPp(x.poverty_pp), fmtGiniPts(x.gini_pp)] });
+  return (
+    <Card
+      id="hh-main-case"
+      icon="users"
+      title={A.cost_bn < B.cost_bn && Math.abs(A.poverty_pp - B.poverty_pp) < 0.05 ? 'AI’s price to firms moves the cost, and barely moves poverty' : 'The cost depends on AI’s price to firms'}
+      about={about({
+        how: [
+          'Most displaced workers return within the year, at lower pay. Firms’ saving becomes taxable profit.',
+          <>
+            <NavLink tab="method" sub="households" anchor="hm-main">What the main case assumes</NavLink>
+          </>,
+        ],
+        caveats: ['The benchmark counts no corporation tax, so the two costs are not directly comparable.', 'One year’s effect, with all job losses at its start.'],
+        sources: [`${MC.file}: ${MC.key}`],
+      })}
+      download={{
+        title: 'The main case at both ends',
+        context: CTX,
+        table: {
+          columns: ['case', 'cost_bn', 'poverty_pp', 'gini_pp'],
+          rows: [
+            ['main case, AI free to firms', A.cost_bn, A.poverty_pp, A.gini_pp],
+            ['main case, AI takes most of the saving', B.cost_bn, B.poverty_pp, B.gini_pp],
+            ['main case, AI free, jobless all year', A.full_year_out.cost_bn, A.full_year_out.poverty_pp, A.full_year_out.gini_pp],
+            ['benchmark case (no corporation tax)', H.central_cost.value, H.central_poverty.value, H.central_gini.value],
+          ],
+        },
+      }}
+    >
+      <ValueTable
+        caption="The main case and the benchmark: cost, poverty and Gini change"
+        rowHead="Case"
+        cols={COLS3}
+        rows={[
+          row('ai_free', 'Main case, AI free to firms', A, true),
+          row('ai_costly', <>Main case, AI takes <span data-input="">{100 - B.saving_kept_by_firms_pct}%</span> of the saving</>, B, true),
+          row('full_year', 'As the first, but jobless all year', A.full_year_out),
+          { id: 'benchmark', label: 'Benchmark case', cells: [<Ax key="c">{fmtBn(H.central_cost.value)}</Ax>, <Ax key="p">{fmtPp(H.central_poverty.value)}</Ax>, <Ax key="g">{fmtGiniPts(H.central_gini.value)}</Ax>] },
+        ]}
+      />
+      <IconLine concept="caveat" className="hh-note">
+        The benchmark leaves out corporation tax, so compare its poverty rise, not its cost.
+      </IconLine>
+    </Card>
+  );
+}
+
+// --- 0b. The same shock over five years ---------------------------------------
+// The last year only; every year is in the download. Never added to or
+// netted with the one-year results (the study's own caution).
+const FY = D.five_years;
+const lastYear = (k) => FY[k].years[FY[k].years.length - 1];
+function FiveYears() {
+  const E = lastYear('even');
+  const S5 = lastYear('survey');
+  const COSTLY = 100 - MC.ai_costly.saving_kept_by_firms_pct;
+  const rows = (k, label, y) => [
+    { id: k, group: label },
+    { id: `${k}-a`, label: 'Firms save the pay lost that year', cells: [fmtBn(y.cost_a_free_bn), fmtBn(y.cost_a_costly_bn)] },
+    { id: `${k}-b`, label: 'Firms save the full cost of every lost job', cells: [fmtBn(y.cost_b_free_bn), fmtBn(y.cost_b_costly_bn)] },
+  ];
+  return (
+    <Card
+      id="hh-five-years"
+      icon="clock"
+      title="Spread over years, the cost depends on what firms save"
+      about={about({
+        how: [
+          'Even path: a tenth of the job losses each year. Slower path: what UK firms expect.',
+          'The columns set what AI costs firms: nothing, or most of the saving. A negative cost is a gain.',
+        ],
+        caveats: ['Not to be added to the one-year results.', 'Firms’ saving on every lost job assumes returning workers add new output.'],
+        sources: [<><a href={`${D.source.files_base_url}${FY.file}`} target="_blank" rel="noreferrer">{FY.file}</a>: {FY.key}</>],
+      })}
+      download={{
+        title: 'The shock over five years',
+        context: CTX,
+        table: { columns: ['path', ...Object.keys(E)], rows: ['even', 'survey'].flatMap((k) => FY[k].years.map((y) => [k, ...Object.values(y)])) },
+      }}
+    >
+      <ValueTable
+        caption={`Net cost in ${E.year}, in ${FY.price_year} prices`}
+        rowHead="Path and what firms save"
+        cols={['AI free', <span key="c">AI takes <span data-input="">{COSTLY}%</span></span>]}
+        rows={[...rows('even', 'Even path', E), ...rows('survey', 'Slower path', S5)]}
+      />
+      <IconLine concept="timing" className="hh-note">
+        Net cost in {E.year}, the fifth year, in {FY.price_year} prices. Poverty: {fmtPp(E.poverty_pp)} on the even path, {fmtPp(S5.poverty_pp)} on the slower one.
+      </IconLine>
+    </Card>
+  );
+}
+
 // --- 1. The cost by tax and benefit (50 draws): a diverging waterfall -------
 // Each line grows from where the line above ends; the landing bar is the
-// net, the main-case cost, whose home is story step 1 (data-axis here).
+// net, the benchmark cost, whose home is story step 1 (data-axis here).
 const SHORT = { other_income_tax: 'Income tax on earnings (net)' };
 // Grouped by sign (Households redesign, R5): the lines that add to the cost
 // first, then those that lower it, each group in the data's order; no
@@ -271,7 +373,7 @@ function CostByTax() {
       unit={<span data-axis-title="y">Change in each line, £bn a year</span>}
       more={[
         { label: 'Measure', text: 'Positive is a cost to the public finances.' },
-        // the main-case cost: its home is story step 1
+        // the benchmark cost: its home is story step 1
         { label: 'The total', text: <>The eight lines sum to a net cost of <Ax>{fmtBn(C.total_bn)}</Ax> a year.</> },
         { label: 'Sample', text: `Mean of ${C.draws} draws.` },
         { label: 'How it is drawn', text: 'Each line starts where the line above ends; the net bar starts at zero. Lines that add to the cost come first.' },
@@ -282,7 +384,7 @@ function CostByTax() {
           'Each line is that item of the government balance, baseline to shocked.',
           '“Income tax on earnings (net)” is net of tax on the wage gains of those who keep their jobs.',
           <>
-            Tax on dividends and savings rises because the main case raises interest and dividend income by <span data-input="">{fmtInputPct(D.method.capital_uplift_pct)}</span>.
+            Tax on dividends and savings rises because the benchmark case raises interest and dividend income by <span data-input="">{fmtInputPct(D.method.capital_uplift_pct)}</span>.
           </>,
         ],
         caveats: [
@@ -315,8 +417,8 @@ function CostByTax() {
                 cells: [bnLine(r.cost_bn)],
               },
             ]),
-            // the net, the main-case cost: its home is story step 1
-            { id: 'net', main: true, label: 'Net cost (main case)', bar: bar(net.from, net.to, 'is-net', rows.length), cells: [<Ax key="n">{fmtBn(net.to)}</Ax>] },
+            // the net, the benchmark cost: its home is story step 1
+            { id: 'net', main: true, label: 'Net cost (benchmark case)', bar: bar(net.from, net.to, 'is-net', rows.length), cells: [<Ax key="n">{fmtBn(net.to)}</Ax>] },
           ]}
         />
         <IconLine concept="caveat" className="hh-note" data-caveat="dividends">
@@ -453,13 +555,13 @@ function PerPound() {
 }
 
 // --- 3. Every variant: one cost × poverty plane, then its table ---------------
-// The main case on 20 draws and wage cuts (their cost and poverty have
+// The benchmark case on 20 draws and wage cuts (their cost and poverty have
 // their home in the Story's margin step: data-axis here), full take-up and
 // JSA (home here), and the OBR-sized runs, a different, smaller shock in
-// their own group and colour. Arrows: main case to full take-up to JSA,
+// their own group and colour. Arrows: benchmark case to full take-up to JSA,
 // within each group; none joins the groups.
 const VARIANTS = [
-  { id: 'central_20', n: 1, label: 'Job loss (main case)', main: true, story: true, lab: 'Main case', pos: 'l', npos: 't' },
+  { id: 'central_20', n: 1, label: 'Job loss (benchmark case)', main: true, story: true, lab: 'Benchmark case', pos: 'l', npos: 't' },
   { id: 'takeup', n: 2, label: 'Full Universal Credit (UC) take-up for the displaced', lab: 'Full take-up', pos: 't', npos: 't' },
   { id: 'takeup_jsa', n: 3, label: 'Full take-up and 26 weeks of Jobseeker’s Allowance (JSA)', lab: 'Plus JSA', pos: 'r' },
   { id: 'wage_cuts', n: 4, label: 'Wage cuts of the same gross size', story: true, lab: 'Wage cuts', pos: 'tl' },
@@ -474,14 +576,14 @@ export const VARIANT_ARROWS = [
   ['obr_takeup', 'obr_takeup_jsa'],
 ];
 // Card 3's lead (push D, Q8.4: it supports the title): full take-up, then
-// JSA, against the main case on the same draws, from the data.
+// JSA, against the benchmark case on the same draws, from the data.
 export function takeupLead() {
   const c = L('central_20');
   const steps = [c, L('takeup'), L('takeup_jsa')].filter(Boolean);
   const up = steps.length > 1 && steps.every((r, i) => !i || (r.cost_bn > steps[i - 1].cost_bn && r.poverty_pp < steps[i - 1].poverty_pp));
   return up
-    ? `On the same ${c.draws} draws, each step from the main case raises the cost and lowers the poverty rise.`
-    : `Full take-up and JSA are compared with the main case on the same ${c.draws} draws.`;
+    ? `On the same ${c.draws} draws, each step from the benchmark case raises the cost and lowers the poverty rise.`
+    : `Full take-up and JSA are compared with the benchmark case on the same ${c.draws} draws.`;
 }
 // Card 3's More info: wage cuts against job loss on the same 20 draws.
 function marginLead() {
@@ -503,7 +605,7 @@ function Variants() {
   const yMax = Math.max(...xs.map((r) => r.poverty_pp)) * 1.15;
   const row = (v) => {
     const r = ladder(v.id);
-    // the main case and wage cuts: cost and poverty restated from the Story
+    // the benchmark case and wage cuts: cost and poverty restated from the Story
     const home = (x) => (v.story ? <Ax>{x}</Ax> : x);
     return {
       id: v.id,
@@ -524,7 +626,7 @@ function Variants() {
           rowHead="Variant"
           cols={COLS3}
           rows={[
-            { id: 'g-main', group: 'Main shock' },
+            { id: 'g-main', group: 'Benchmark shock' },
             ...VARIANTS.filter((v) => !v.group).map(row),
             {
               id: 'g-obr',
@@ -541,7 +643,7 @@ function Variants() {
       more={[
         { label: 'Measure', text: 'Absolute poverty before housing costs; the Gini on its 0 to 100 scale.' },
         // the count from the variants drawn, not a literal (item 36, E12)
-        { label: 'Sample', text: `${[...new Set(xs.map((r) => r.draws))].join(' or ')} draws, the same seeds as the main case.` },
+        { label: 'Sample', text: `${[...new Set(xs.map((r) => r.draws))].join(' or ')} draws, the same seeds as the benchmark case.` },
       ]}
       download={{
         title: 'Every variant of the shock',
@@ -551,13 +653,13 @@ function Variants() {
       about={about({
         how: [
           takeupLead(),
-          'Take-up, JSA and wage cuts reuse seeds 0 to 19 of the main case.',
+          'Take-up, JSA and wage cuts reuse seeds 0 to 19 of the benchmark case.',
           marginLead(),
           <>
-            On those {L('central_20').draws} draws the main case costs <Ax>{fmtBn(L('central_20').cost_bn)}</Ax>; the {L('central_50')?.draws ?? D.cost_components.draws}-draw headline is <Ax>{fmtBn(D.cost_components.total_bn)}</Ax>.
+            On those {L('central_20').draws} draws the benchmark case costs <Ax>{fmtBn(L('central_20').cost_bn)}</Ax>; the {L('central_50')?.draws ?? D.cost_components.draws}-draw headline is <Ax>{fmtBn(D.cost_components.total_bn)}</Ax>.
           </>,
         ],
-        caveats: ['The OBR-sized shock is a different, smaller shock (no wage or capital-income change), not a step from the main case.', `It is sized to ${OBR_SCENARIO}.`, ...takeupBoundWords(), ...FLAG],
+        caveats: ['The OBR-sized shock is a different, smaller shock (no wage or capital-income change), not a step from the benchmark case.', `It is sized to ${OBR_SCENARIO}.`, ...takeupBoundWords(), ...FLAG],
         sources: [
           'results/robustness/dividend_coverage_draws.csv (run central)',
           'results/takeup/takeup_draws.csv',
@@ -572,7 +674,7 @@ function Variants() {
       <div className={entryClass(e, 'hh-plane-wrap')} ref={ref}>
         <Plane
           on={e.on}
-          label="Scatter: cost against the poverty rise for each variant; arrows run from the main case to full take-up to JSA, within each group"
+          label="Scatter: cost against the poverty rise for each variant; arrows run from the benchmark case to full take-up to JSA, within each group"
           points={VARIANTS.map((v) => ({ id: v.id, n: v.n, npos: v.npos, group: v.group, ring: v.main, name: v.label, lab: v.lab, pos: v.pos, x: ladder(v.id).cost_bn, y: ladder(v.id).poverty_pp }))}
           arrows={VARIANT_ARROWS}
           xMax={xMax}
@@ -587,7 +689,7 @@ function Variants() {
   );
 }
 
-// --- 4. Five displacement rules: the same plane, 50 draws --------------------
+// --- 4. Three displacement rules: the same plane, 50 draws --------------------
 // Cost and poverty under the four stylised rules have their home in the
 // Story's rules step, the main rule's three figures in step 1: restated,
 // data-axis. The top-loaded extreme case is on the scale (x to £30bn).
@@ -597,8 +699,6 @@ const RULES = [
   { id: 'uniform', n: 1, pos: 'br' },
   { id: 'junior', n: 2, pos: 'th', npos: 'l' },
   { id: 'exposure', n: 3, main: true, pos: 'br', npos: 'r' },
-  { id: 'compression', n: 4, pos: 'r' },
-  { id: 'klein_top_loaded', n: 5, own: true, pos: 'l', npos: 'l' },
 ];
 // Card 4's lead: the cheapest and dearest of the four stylised rules, then
 // the extreme case (its cost has its home in this card's table), then the
@@ -607,20 +707,12 @@ function rulesLead() {
   const four = RULES.filter((r) => !r.own).map((r) => rule(r.id));
   const lo = four.reduce((a, b) => (b.cost_bn < a.cost_bn ? b : a));
   const hi = four.reduce((a, b) => (b.cost_bn > a.cost_bn ? b : a));
-  const K = rule('klein_top_loaded');
   return {
     lead: (
       <>
-        Of the four stylised rules, the cost runs from <Ax>{fmtBn(lo.cost_bn)}</Ax> under {ruleName(lo.id)} to <Ax>{fmtBn(hi.cost_bn)}</Ax> under {ruleName(hi.id)}.
+        Across the three rules, the cost runs from <Ax>{fmtBn(lo.cost_bn)}</Ax> under {ruleName(lo.id)} to <Ax>{fmtBn(hi.cost_bn)}</Ax> under {ruleName(hi.id)}.
       </>
     ),
-    // More info (push D, Q8.2): the extreme case, and the title's tie with
-    // its gap (rulesGap), restated
-    more: [
-      <>
-        The top-loaded extreme case costs <Ax>{fmtBn(K.cost_bn)}</Ax>.
-      </>,
-    ].filter(Boolean),
   };
 }
 // the tie finding, its figures marked as restated (their home is part 3)
@@ -643,7 +735,7 @@ function Rules() {
   const all = RULES.map((r) => rule(r.id));
   const xMax = Math.ceil((Math.max(...all.map((r) => r.cost_bn)) * 1.05) / 10) * 10;
   const yMax = Math.max(...all.map((r) => r.poverty_pp)) * 1.12;
-  const label = (x) => (x.main ? `${ruleName(x.id)} (main case)` : ruleName(x.id));
+  const label = (x) => (x.main ? `${ruleName(x.id)} (benchmark case)` : ruleName(x.id));
   return (
     <Card
       id="hh-rules"
@@ -682,16 +774,16 @@ function Rules() {
       more={[
         { label: 'Measure', text: 'Absolute poverty before housing costs; the Gini on its 0 to 100 scale.' },
         { label: 'Sample', text: `${rule('uniform').draws} draws, the same seeds for every rule.` },
-        { label: 'Not ranked', text: `Rules whose poverty rises are within ${RULE_MARGIN_PP}pp of the main rule’s are not ranked. The margin is this page’s choice, narrower than the spread of a single draw.` },
+        { label: 'Not ranked', text: `Rules whose poverty rises are within ${RULE_MARGIN_PP}pp of the benchmark rule’s are not ranked. The margin is this page’s choice, narrower than the spread of a single draw.` },
       ]}
       download={{
-        title: 'Five rules for who loses the job',
+        title: 'Three rules for who loses the job',
         context: CTX,
         table: { columns: ['rule', 'draws', 'cost_bn', 'cost_sd_bn', 'poverty_bhc_pp', 'gini_points'], rows: D.rules.map((r) => [ruleName(r.id), r.draws, r.cost_bn, r.cost_sd_bn, r.poverty_pp, r.gini_pp]) },
       }}
       about={about({
         read: [rulesTieFinding(D.rules) ? <TieFinding key="tie" f={rulesTieFinding(D.rules)} /> : rulesLead().lead],
-        how: ['Every rule displaces the same expected number of employees.', 'Wage and capital-income changes are the same under every rule.', ...(rulesTieFinding(D.rules) ? [rulesLead().lead] : []), ...rulesLead().more],
+        how: ['Every rule displaces the same expected number of employees.', 'Wage and capital-income changes are the same under every rule.', ...(rulesTieFinding(D.rules) ? [rulesLead().lead] : [])],
         caveats: [
           'The rules are the study’s stylised designs.',
           ...rulesReviewWords(D.rules),
@@ -883,7 +975,7 @@ function Rankings() {
         { label: 'How to read', text: 'The bar is the study’s ranking; the dots are the two other rankings.' },
         ...(lead ? [{ label: 'The top', text: <Ax>{lead}</Ax> }] : []),
         { label: 'Measure', text: 'Disposable income before housing costs.' },
-        { label: 'Settings', text: 'The main case.' },
+        { label: 'Settings', text: 'The benchmark case.' },
         { label: 'Sample', text: `${D.deciles.draws} draws.` },
       ]}
       download={{
@@ -989,9 +1081,9 @@ function Rankings() {
 }
 
 // --- 7. Policy responses (50 draws): the cost and poverty plane, then its table
-// (Households redesign, R7). Three points, the responses on the main-case
+// (Households redesign, R7). Three points, the responses on the benchmark
 // shock, numbered in the study's order, no ring, no arrow, no guide: all
-// three are on the main case, so none is "the main case". y is the change
+// three are on the benchmark case, so none is "the benchmark case". y is the change
 // in absolute poverty, zero at the top. The costing basis is shown under
 // the plane. The table keeps the study's order, with wage insurance under
 // the two other displacement rules as indented sub-rows. No ranking words,
@@ -1043,7 +1135,7 @@ function Policy() {
       }
       more={[
         { label: 'How to read', text: 'Lower on the chart is a larger fall in poverty; further right is a higher cost.' },
-        { label: 'Compared with', text: 'The main case after the shock, not today.' },
+        { label: 'Compared with', text: 'The benchmark case after the shock, not today.' },
         { label: 'Sample', text: `${P.rows[0].draws} draws.` },
       ]}
       download={{
@@ -1056,7 +1148,7 @@ function Policy() {
       }}
       about={about({
         how: [
-          'Each response is simulated on top of the main-case shock.',
+          'Each response is simulated on top of the benchmark shock.',
           'Poverty lines are held at their shocked values.',
           'Wage insurance is an untaxed transfer that means tests ignore.',
           'The indented rows are wage insurance again, under the other two displacement rules.',
@@ -1108,16 +1200,17 @@ function DetailLink() {
 
 // The page's three sections, for the nav under the question: titles only.
 export const SECTIONS = [
-  { id: 'hh-cost', title: 'What moves the cost', icon: iconFor('finances'), sub: 'Which taxes and benefits change, and what makes the total larger or smaller' },
+  { id: 'hh-main', title: 'The study’s main case', icon: iconFor('scenario'), sub: 'UK evidence on time out of work, pay on return and firms’ saving' },
+  { id: 'hh-cost', title: 'What moves the cost', icon: iconFor('finances'), sub: 'The benchmark case: which taxes and benefits change, and what moves the total' },
   { id: 'hh-who', title: 'Who loses income', icon: iconFor('workers'), sub: 'Who would claim support, and which income groups lose' },
-  { id: 'hh-responses', title: 'Policy responses', icon: iconFor('policy'), sub: 'Three examples, each added to the main case' },
+  { id: 'hh-responses', title: 'Policy responses', icon: iconFor('policy'), sub: 'Three examples, each added to the benchmark case' },
 ];
 
 // The head: the question (with the sources-and-notes icon: the paper, the
 // housing-costs basis, the story's headlines), the model row (the household
 // study's model line, item 22), the three section links.
 export default function HouseholdsExplore() {
-  const [cost, who, resp] = SECTIONS;
+  const [main, cost, who, resp] = SECTIONS;
   return (
     <div className="hh-page">
       <header className="hh-lead page-intro">
@@ -1166,6 +1259,13 @@ export default function HouseholdsExplore() {
         <SummaryStrip />
         {/* no section pills (Vahid, 14 Dec: "remove") */}
       </header>
+      <SectionHeading id={main.id} icon={main.icon} title={main.title}>
+        {main.sub}
+      </SectionHeading>
+      <div className="card-grid cols-2">
+        <MainCase />
+        <FiveYears />
+      </div>
       <SectionHeading id={cost.id} icon={cost.icon} title={cost.title}>
         {cost.sub}
       </SectionHeading>

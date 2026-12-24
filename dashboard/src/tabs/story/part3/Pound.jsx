@@ -107,7 +107,7 @@ function PoundFigure({ ctx }) {
   return (
     <figure ref={attach} className={entryClass(e, 'p3-figure p3-scene p3-pound')}>
       <FigureHead
-        kicker={<>{hy('OBR-sized')} run · not the main case</>}
+        kicker={<>{hy('OBR-sized')} run · not the benchmark case</>}
         icon="pay"
         title={TAX_MORE ? 'Lower tax absorbs more of the lost earnings than benefits' : 'Where lost earnings go, by income decile'}
         fallback={!TAX_MORE}
@@ -160,7 +160,7 @@ export default function Pound() {
         }
       />
       <GuessPound />
-      <Scrolly id="p3-pound" sub={POUND_SUB} steps={POUND_STEPS} graphic={(i, r, ctx) => <PoundFigure ctx={ctx} />} label="Where lost earnings go, by income decile: an OBR-sized run, not the main case" />
+      <Scrolly id="p3-pound" sub={POUND_SUB} steps={POUND_STEPS} graphic={(i, r, ctx) => <PoundFigure ctx={ctx} />} label="Where lost earnings go, by income decile: an OBR-sized run, not the benchmark case" />
       <GuessCompare k="pound" actual={S.tax_benefit_share_pct} fmt={(v) => `${Math.round(v)}p`} close={5} what="The study, before employers’ NI" />
     </>
   );

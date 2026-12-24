@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import IconLine from '@/components/ui/IconLine.jsx';
-import Icon from '@/components/ab/Icon.jsx';
 import Scrolly from '@/components/story/Scrolly.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { fmtBn, fmtMonths, fmtPct1, fmtPctSigned0, fmtPctSigned1, fmtPence, fmtPenceRange, fmtPp } from './format.js';
@@ -20,13 +19,13 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // inactive ones transparent and inert), so each figure is in the DOM once;
 // on phones (the figure drawn once) the panels stack, all shown.
 //
-// Homes: each rule's cost (the exposure rule's is the main case's, step
+// Homes: each rule's cost (the exposure rule's is the benchmark case's, step
 // 1: restated here as an axis label), the pence per pound and the 20-draw
 // costs and poverty rises of the two margins, and the break-evens. Each
 // rule's poverty rise has its home on Explore > Households (position only
 // here, a read-out on hover or focus).
 
-// ---- panel A: four stylised rules (50 paired draws) -----------------------
+// ---- panel A: three stylised rules (50 paired draws) -----------------------
 // One cost x poverty plane, both axes from zero (charts-finale-fable.md A):
 // cost runs left to right while the poverty rise stays nearly flat. Each
 // rule's name and values are one direct label (an <ol> over the plot: each
@@ -37,22 +36,23 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // Dec: "nicer, icons"); the same rules as RULE_DEFS on Household method
 const RULE_PLAIN = {
   uniform: ['compare', 'Every employee is equally likely to lose their job.'],
-  junior: ['young', 'Under-25s are more likely to lose their job; each occupation loses the same share as in the main case.'],
+  junior: ['young', 'Under-25s are more likely to lose their job; each occupation loses the same share as in the benchmark case.'],
   exposure: ['ai', 'The more an occupation is exposed to AI, the more of its workers lose their jobs.'],
-  compression: ['pay', 'Twice the odds for the top third of earners in jobs with above-median AI exposure.'],
 };
 const RULES = [
   { id: 'uniform', label: 'Uniform', place: { side: 'below', anchor: 'start', lead: 16 }, beat: 100 },
   { id: 'junior', label: 'Younger workers', place: { side: 'below', anchor: 'end', lead: 58 }, beat: 200 },
-  { id: 'exposure', label: 'Main: by AI exposure', short: 'Main: AI exposure', central: true, place: { side: 'below', anchor: 'start', lead: 16 }, beat: 0 },
-  { id: 'compression', label: 'Exposed higher earners', place: { side: 'above', anchor: 'end', lead: 16 }, beat: 300 },
+  { id: 'exposure', label: 'Benchmark: by AI exposure', short: 'Benchmark: AI exposure', central: true, place: { side: 'below', anchor: 'start', lead: 16 }, beat: 0 },
 ];
 // the panel head is a finding (story-finding-titles-fable.md): the main
-// rule's cost is neither the cheapest nor the dearest of the four
-const MAIN_BETWEEN = (() => {
+// rule's cost against the others', or the neutral head on a tie
+const RULES_TITLE = (() => {
   const costs = RULES.map((r) => rule(r.id).cost_bn);
   const c = rule('exposure').cost_bn;
-  return c > Math.min(...costs) && c < Math.max(...costs);
+  const others = RULES.filter((r) => r.id !== 'exposure').map((r) => rule(r.id).cost_bn);
+  if (others.every((x) => x < c)) return 'The benchmark rule costs the most of the three';
+  if (c > Math.min(...costs) && c < Math.max(...costs)) return 'The benchmark case’s cost sits between the other rules’';
+  return null;
 })();
 // The plane's domain: cost £0-12bn, the poverty rise 0-3.3pp.
 const X_MAX = 12;
@@ -181,18 +181,13 @@ function RulesPanel({ on }) {
   const cy = py(c.poverty_pp);
   return (
     <div className={`p3-plane${on ? ' is-on' : ''}${hot ? ' is-hot' : ''}`}>
-      <p className="p3-group-head p3-group-first" data-title-fallback={MAIN_BETWEEN ? undefined : ''}>
-        {MAIN_BETWEEN ? 'The main case’s cost sits between the other rules’' : `Four rules for who loses the job, ${rule('uniform').draws} draws each`}
+      <p className="p3-group-head p3-group-first" data-title-fallback={RULES_TITLE ? undefined : ''}>
+        {RULES_TITLE ?? `Three rules for who loses the job, ${rule('uniform').draws} draws each`}
       </p>
-      <p className="story-figure-unit p3-group-unit">{`Cost to the public finances, £bn a year, against the absolute poverty rise, pp. Four rules, ${rule('uniform').draws} draws each.`}</p>
+      <p className="story-figure-unit p3-group-unit">{`Cost to the public finances, £bn a year, against the absolute poverty rise, pp. Three rules, ${rule('uniform').draws} draws each.`}</p>
       <div className="p3-plane-heads">
         <span data-mark="r-poverty" className="p3-plane-ytitle">
           <AxisTitle axis="y">Absolute poverty rise, pp</AxisTitle>
-        </span>
-        <span className="p3-plane-stress" style={{ '--beat': '300ms' }}>
-          <span className="p3-long">Top-loaded extreme case: off the scale</span>
-          <span className="p3-short">Extreme case: off scale</span>
-          <Icon name="arrowRight" size={14} />
         </span>
       </div>
       {/* hover (M4): each rule's cost, poverty rise and Gini, the one tooltip */}
@@ -272,7 +267,7 @@ function RulesPanel({ on }) {
                     r.label
                   )}
                 </span>
-                {/* the main case's figures have their home in step 1: restated (data-axis) */}
+                {/* the benchmark case's figures have their home in step 1: restated (data-axis) */}
                 <span className="p3-plane-vals">
                   <span {...restate}>{fmtBn(d.cost_bn)}</span> · <span {...restate}>{fmtPp(d.poverty_pp)}</span>
                 </span>
@@ -351,7 +346,7 @@ const GROSS = D.per_pound_20.gross_cut_bn;
 function MarginPanel({ on }) {
   const maxC = Math.max(JOB.cost_bn, CUT.cost_bn) * 1.15;
   const maxP = Math.max(JOB.poverty_pp, CUT.poverty_pp) * 1.15;
-  const aria = { job: 'Job loss: the main case on these draws', cut: 'Wage cuts of the same gross size' };
+  const aria = { job: 'Job loss: the benchmark case on these draws', cut: 'Wage cuts of the same gross size' };
   return (
     <>
       <p className="p3-group-head p3-group-first" data-title-fallback={CL.povertyMore === 'job' ? undefined : ''}>
@@ -411,7 +406,7 @@ function MarginPanel({ on }) {
         </div>
       </div>
       <IconLine concept="draws" tier="ui" className="p3-margin-note">
-        Means of {D.per_pound_20.draws} paired draws, so job loss differs slightly from the main case above. Job loss alone: {fmtPenceRange(J.min_p, J.max_p)} across them.
+        Means of {D.per_pound_20.draws} paired draws, so job loss differs slightly from the benchmark case above. Job loss alone: {fmtPenceRange(J.min_p, J.max_p)} across them.
       </IconLine>
     </>
   );
@@ -424,15 +419,15 @@ function BreakEvenPanel({ on }) {
         {BREAKS.every((b) => Number.isFinite(b.value)) ? 'Any one of three changes brings the cost to zero' : 'What sets the cost to zero'}
       </p>
       <p className="story-figure-unit p3-group-unit">
-        <AxisTitle axis="y">Main setting, then break-even setting</AxisTitle>, for each of three assumptions; the other two held at main settings.
+        <AxisTitle axis="y">Benchmark setting, then break-even setting</AxisTitle>, for each of three assumptions; the other two held at benchmark settings.
       </p>
-      <ChartHover label="The break-even setting of each of three assumptions" items={BREAKS.map((b) => ({ head: b.label, rows: [{ name: 'Main setting (assumed)', value: b.centralText, icon: 'scenario' }, { name: 'Break-even (computed)', value: b.valueText, icon: 'breakEven' }], unit: `The cost to the public finances is zero at the break-even setting, the other two held at main settings. ${MODEL_YEAR}, the household study.` }))}>
+      <ChartHover label="The break-even setting of each of three assumptions" items={BREAKS.map((b) => ({ head: b.label, rows: [{ name: 'Benchmark setting (assumed)', value: b.centralText, icon: 'scenario' }, { name: 'Break-even (computed)', value: b.valueText, icon: 'breakEven' }], unit: `The cost to the public finances is zero at the break-even setting, the other two held at benchmark settings. ${MODEL_YEAR}, the household study.` }))}>
       <ol className="p3-ch-be" data-mark="breakeven">
         {BREAKS.map((b, i) => (
           <li key={b.id} className="p3-ch-be-row" data-row={`be-${b.id}`} data-mark={`be-${b.id}`} data-tip={i} style={{ '--beat': `${i * 200}ms` }}>
             <span className="p3-row-label">{b.label}</span>{' '}
             <span className="p3-ch-be-from">
-              <span className="p3-ch-be-cap">Main</span> <span data-input="">{b.centralText}</span>
+              <span className="p3-ch-be-cap">Benchmark</span> <span data-input="">{b.centralText}</span>
             </span>
             <span className={`p3-ch-be-arrow${on ? ' is-on' : ''}`} aria-hidden="true" />{' '}
             <span className="p3-ch-be-to">
@@ -453,14 +448,13 @@ const rulesNotes = () => [
   { icon: 'timing', text: `All three tests: ${MODEL_YEAR}, the household study` },
   { icon: 'scenario', text: 'Uniform: every employee equally likely' },
   { icon: 'scenario', text: <>Younger workers: higher odds under 25, after <Ref id="klein">Klein Teeselink (2025)</Ref></> },
-  { icon: 'scenario', text: 'Main: in proportion to AI exposure' },
-  { icon: 'scenario', text: <>Exposed higher earners: expertise compression, after <Ref id="autor">Autor (2024)</Ref></> },
+  { icon: 'scenario', text: 'Benchmark: in proportion to AI exposure' },
   { icon: 'draws', text: `${rule('uniform').draws} paired draws per rule` },
   {
     icon: 'inequality',
     text: (
       <NavLink tab="explore" sub="households" anchor="hh-rules">
-        Gini changes by rule, and a top-loaded extreme case
+        Gini changes by rule
       </NavLink>
     ),
   },
@@ -468,14 +462,14 @@ const rulesNotes = () => [
 
 const marginNotes = () => [
   { icon: 'tax', text: 'Both pence figures include employer NI' },
-  { icon: 'draws', text: 'Job loss here is the main case, on the same draws as the wage cuts' },
+  { icon: 'draws', text: 'Job loss here is the benchmark case, on the same draws as the wage cuts' },
   { icon: 'wageCut', text: <>Wage cuts in place of job loss, after <Ref id="acemoglu">Acemoglu and Restrepo (2022)</Ref></> },
   marginClaims().perPoundMore === 'cut' ? { icon: 'why', text: 'A pay cut loses tax at the worker’s marginal (last-pound) rate, a lost job at the average rate, and benefits replace little here' } : null,
 ];
 
 const breakEvenNotes = () => [
   { icon: 'arithmetic', text: 'Interpolated between runs' },
-  { icon: 'draws', text: <>The wage row is {BE.wage.draws === 1 ? 'one draw' : `${BE.wage.draws} draws`}; the others, {BE.capital.draws} paired draws</> },
+  { icon: 'draws', text: BE.wage.draws === BE.capital.draws ? <>Each row: {BE.capital.draws} draws</> : <>The wage row is {BE.wage.draws === 1 ? 'one draw' : `${BE.wage.draws} draws`}; the others, {BE.capital.draws} paired draws</> },
   { icon: 'timing', text: 'The time row comes from a half-year run that also removes Universal Credit a real spell would pay; the true break-even is probably shorter' },
   {
     icon: 'takeUp',
@@ -494,7 +488,7 @@ function ChangesSource() {
   return (
     <Source
       files={[rule('uniform').file, D.per_pound_20.file, J.file, BE.wage.file, BE.capital.file, BE.duration.file]}
-      refs={['klein', 'autor', 'acemoglu', 'jsa']}
+      refs={['klein', 'acemoglu', 'jsa']}
       groups={[
         { title: 'Who loses the job', notes: rulesNotes() },
         { title: 'Job loss or wage cuts', notes: marginNotes() },
@@ -640,7 +634,7 @@ const MARKS = {
   breakeven: { color: 'var(--pe-gray-800)', shape: 'none', label: 'the three break-even settings' },
 };
 
-const LABEL = 'What changes the answer: the cost and poverty rise under four rules for who loses the job; job loss against wage cuts; the break-even settings of three assumptions';
+const LABEL = 'What changes the answer: the cost and poverty rise under three rules for who loses the job; job loss against wage cuts; the break-even settings of three assumptions';
 
 export default function Changes() {
   return (

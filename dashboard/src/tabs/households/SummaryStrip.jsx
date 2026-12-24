@@ -7,9 +7,9 @@ import { D } from '@/tabs/story/part3/shared.jsx';
 import { fmtBn, fmtPp } from '@/tabs/story/part3/format.js';
 import { fmtGiniPts } from './figures.js';
 
-// The main-case strip at the head of Explore > Households (Households
+// The benchmark strip at the head of Explore > Households (Households
 // redesign, Fable 5.2 ruling for Vahid, R2): four link tiles, each a figure
-// of the main case on its draws, and each a link to the card that prints
+// of the benchmark case on its draws, and each a link to the card that prints
 // that measure. Every value restates its home (the Story, or card 7), so it
 // carries data-axis and adds nothing to the page's figure count. Not a
 // card and not a figure: a list of links. No tint by sign: these are not
@@ -29,7 +29,7 @@ export function stripTiles(d = D) {
       key: 'responses',
       label: `${inWords(resp.length)} policy responses`,
       value: `${fmtBn(Math.min(...costs))} to ${fmtBn(Math.max(...costs))}`,
-      sub: resp.every((r) => r.poverty_pp < 0) ? 'cost a year on top of the main case; each lowers poverty' : 'cost a year on top of the main case; poverty effects vary',
+      sub: resp.every((r) => r.poverty_pp < 0) ? 'cost a year on top of the benchmark case; each lowers poverty' : 'cost a year on top of the benchmark case; poverty effects vary',
       icon: iconFor('policy'),
       anchor: 'hh-policy',
       draws: resp.every((r) => r.draws === resp[0]?.draws) ? resp[0]?.draws : null,
@@ -44,7 +44,7 @@ export default function SummaryStrip() {
   const same = tiles[3].draws === draws;
   return (
     <div className="hh-strip-wrap">
-      <ul className="hh-strip" aria-label="Main-case headlines">
+      <ul className="hh-strip" aria-label="Benchmark headlines">
         {tiles.map((t) => (
           <li key={t.key}>
             <NavLink tab="explore" sub="households" anchor={t.anchor} className="hh-tile">
@@ -63,7 +63,7 @@ export default function SummaryStrip() {
           </li>
         ))}
       </ul>
-      <p className="hh-strip-cap">{`Main case · mean of ${draws} draws`}</p>
+      <p className="hh-strip-cap">{`Benchmark case · mean of ${draws} draws`}</p>
     </div>
   );
 }

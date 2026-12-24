@@ -108,10 +108,10 @@ export const LENSES = [
     icon: 'households',
     can: [
       { text: 'Who loses income', to: 'p3-deciles', scene: 'where the loss falls' },
-      // the main case's second step lights poverty and the Gini together;
+      // the benchmark case's second step lights poverty and the Gini together;
       // inequality has no scene or step of its own
-      { text: 'Poverty', to: 'p3-central-step-2', scene: 'the main case' },
-      { text: 'Inequality', to: 'p3-central-step-2', scene: 'the main case' },
+      { text: 'Poverty', to: 'p3-central-step-2', scene: 'the benchmark case' },
+      { text: 'Inequality', to: 'p3-central-step-2', scene: 'the benchmark case' },
     ],
     outside: [
       { text: 'Change over time', tip: 'The years after the first: recovery and prices' },

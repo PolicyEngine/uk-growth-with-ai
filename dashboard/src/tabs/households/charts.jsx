@@ -13,7 +13,7 @@ import ChartHover from '@/components/story/chart/ChartHover.jsx';
 
 // Part 3's scenes, for each card's one story link (Card `story`).
 export const STEP = {
-  central: { name: 'the main case', anchor: 'p3-central-step' },
+  central: { name: 'the benchmark case', anchor: 'p3-central-step' },
   rules: { name: 'who loses the job', anchor: 'p3-rules-step' },
   margin: { name: 'job loss against wage cuts', anchor: 'p3-margin-step' },
   deciles: { name: 'where the loss falls', anchor: 'p3-deciles-step' },
@@ -200,7 +200,7 @@ export function Bar({ value, max, parts, fill = 'is-neutral', thin = false, dela
 // value in its own cell under a column head, right-aligned. Rows:
 //   { group: node }                       a group head (16px, 600)
 //   { id, label, cells: [node], bar?, marker?: { tone, ring, n }, main?, sub?, muted? }
-// The main case: ring marker, label weight 600 (`main`). A sub-row is
+// The benchmark case: ring marker, label weight 600 (`main`). A sub-row is
 // indented and muted (`sub`). On a narrow card the label takes its own
 // line and the values sit under the column heads (`stack`, the default),
 // or label, bar and values stay on one line (`inline`), or the bar and
