@@ -1472,7 +1472,7 @@ p.hero-sub {
   .app #p2-shock .scrolly-card { min-height: 0; }
   /* its first card is the longest: the same savings on larger phones too */
   .app #p2-who .scrolly-graphic-inner { padding-block: clamp(6px, calc(100svh - 740px), 12px) clamp(8px, calc(100svh - 740px), 12px); }
-  .app #p2-who .scrolly-graphic { padding-bottom: clamp(2px, calc(100svh - 740px), 10px); }
+  .app #p2-who .scrolly-graphic { padding-bottom: clamp(3px, calc(100svh - 740px), 10px); }
   .app #p2-who .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 736px), 15px); }
   .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 740px), 16px); }
 }
@@ -1491,7 +1491,8 @@ p.hero-sub {
   .mx-sens, .mx-sens tbody { display: block; }
   .mx-sens thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .mx-sens tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--pe-gray-100); }
-  .mx-sens tr > th { display: block; position: static; padding: 0 0 4px; border: 0; }
+  .mx-sens tr > th { display: block; position: static; max-width: none; width: auto; padding: 0 0 4px; border: 0; }
+  .mx-sens tr.is-main > td { padding-right: 18px; }
   .mx-sens tr.mx-sens-group { padding: 12px 0 0; border: 0; }
   .mx-sens tr > td { display: flex; align-items: baseline; gap: 2px; padding: 2px 0; border: 0; }
   .mx-sens td[data-measure]::before { content: attr(data-measure); margin-right: auto; padding-right: 6px; font-size: var(--fs-micro); font-weight: 400; color: var(--pe-gray-600); text-align: left; white-space: normal; }
@@ -1499,3 +1500,26 @@ p.hero-sub {
   .ex-sg .ex-sg-cell { padding: 6px 8px; text-align: left; white-space: normal; }
   .ex-sg .ex-sg-was { justify-content: flex-start; }
 }
+@media (max-width: 600px) {
+  /* Data and code: each table row a labelled block, nothing off the side */
+  .is-stack .ledger-table, .is-stack .ledger-table tbody { display: block; width: 100%; min-width: 0; }
+  .is-stack .ledger-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-stack .ledger-table tr { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--pe-gray-200); background: none; }
+  .is-stack .ledger-table :is(th, td) { display: block; width: auto !important; padding: 0; border: 0; background: none; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .is-stack .ledger-table tbody tr:nth-child(even):not(.table-group) > * { background: none; }
+  .is-stack .ledger-table th[scope='row'] { order: -1; font-weight: 600; }
+  .is-stack .ledger-table td { position: relative; min-height: 20px; padding-left: 96px; }
+  .is-stack .ledger-table td::before { content: attr(data-th); position: absolute; left: 0; top: 0; color: var(--pe-gray-600); font-size: var(--fs-micro); line-height: 1.6; }
+  .is-stack .ledger-table tr.table-group { padding: 16px 0 4px; }
+  /* a range's zero line starts under its label, not on it */
+  .mx-rb-zero { top: 0; }
+  .mx-src { margin-top: 12px; }
+}
+@media (max-width: 340px) { .mx-math-eq .katex { font-size: 0.94em; } }
+/* contrast: an amber value on the strongest amber tint, grey notes on the study's own row */
+.ex-sg .ex-sd-val.is-loss { color: #92400e; }
+tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gray-600); }
+/* a toggle is at least 24px tall */
+.mx-group-toggle, .mx-row-toggle, #story-hero summary { min-height: 24px; }
+/* WebKit's "pretty" breaks this line early and takes a fourth */
+.story #p3-changes [data-closing], .story #p3-changes [data-closing] * { text-wrap: wrap; }
