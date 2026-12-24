@@ -77,12 +77,15 @@ const sizes = rest.length >= 2 ? Array.from({ length: rest.length >> 1 }, (_, i)
 // card at widths <= 480px (coordinator ruling, Opus stand-in, Fable
 // unavailable, 19 Nov; checks-pushC.md, known phone exception).
 const HOLD_EXEMPT = [{ step: 'p2-headline', maxW: 480 }];
+// On a phone the same goes for any scene's last card that Scrolly marks too
+// tall for the room (data-tall): the chart lets go as the card meets it, so
+// both leave together. A tall card before the last is still a miss.
 const exempt = (id, W) => HOLD_EXEMPT.some((e) => e.step === id && W <= e.maxW);
 const FIRST = Number(process.env.FIRST ?? 0.6);
 const NEXT = Number(process.env.NEXT ?? 0.4);
 const TICK = Number(process.env.TICK ?? 20);
 // BROWSER=webkit runs Playwright's WebKit (an approximation of Safari)
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let misses = 0;
 const JUMP = process.env.JUMP ?? '1';
 for (const [W, H] of JUMP === 'only' || process.env.SANKEY === 'only' || process.env.HOLDS === '0' ? [] : sizes) {
@@ -103,7 +106,8 @@ for (const [W, H] of JUMP === 'only' || process.env.SANKEY === 'only' || process
         const r = { top: Math.max(r0.top, (g ?? s).getBoundingClientRect().top), bottom: r0.bottom };
         const cards = [...s.querySelectorAll('.scrolly-step')].map((li, i) => (li.classList.contains('is-spacer') ? -1 : i)).filter((i) => i >= 0);
         const ids = [...s.querySelectorAll('.scrolly-step')].map((li) => li.id);
-        return { id: s.id, top: r.top + scrollY, bottom: r.bottom + scrollY, cards, ids };
+        const tallLast = !!s.querySelectorAll('.scrolly-step')[cards.at(-1)]?.querySelector('.scrolly-card[data-tall]');
+        return { id: s.id, top: r.top + scrollY, bottom: r.bottom + scrollY, cards, ids, tallLast };
       }),
   );
   const lines = [];
@@ -153,7 +157,7 @@ for (const [W, H] of JUMP === 'only' || process.env.SANKEY === 'only' || process
     }
     const per = b.cards.map((i) => held[i] ?? 0);
     const view = b.cards.map((i) => inView[i] ?? 0);
-    const need = b.cards.map((i, k) => (exempt(b.ids[i], W) ? 0 : Math.round((k === 0 ? FIRST : NEXT) * H)));
+    const need = b.cards.map((i, k) => (exempt(b.ids[i], W) || (W <= 480 && b.tallLast && k === b.cards.length - 1) ? 0 : Math.round((k === 0 ? FIRST : NEXT) * H)));
     const bad = per.some((v, k) => v < need[k]) || overlaps.size > 0;
     if (bad) misses++;
     lines.push(`  ${bad ? 'MISS' : 'ok  '} ${b.id}: stuck ${per.join(', ')}px (need ${need[0]}, then ${need[1] ?? '-'}; in view ${view.join(', ')}px)${overlaps.size ? `; closing line over a step at ${[...overlaps].slice(0, 3).join(', ')}` : ''}`);

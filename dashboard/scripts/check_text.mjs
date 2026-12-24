@@ -93,7 +93,7 @@ const MAX_ICONS = 220;
 const MAX_BAND = 12;
 const BAND = 800;
 // BROWSER=webkit runs Playwright's WebKit (an approximation of Safari)
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
 let total = 0;
 // ONLY=who,finances limits the pages

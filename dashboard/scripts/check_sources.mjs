@@ -40,7 +40,7 @@ const OTHER = {
   'household-method': '/?tab=method&sub=households',
 };
 // BROWSER=webkit runs Playwright's WebKit (an approximation of Safari)
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let fails = 0;
 const say = (name, out) => {
   console.log(`${name}: ${out.length}`);
@@ -132,6 +132,8 @@ async function openAll(page) {
     await b.scrollIntoViewIfNeeded();
     await b.focus();
     await page.keyboard.press('Enter');
+    // up to 1s: a busy machine or WebKit may take longer than a frame or two
+    await page.waitForFunction((i) => document.querySelector(`[data-check-src="${i}"]`).getAttribute('aria-expanded') === 'true', i, { timeout: 1000 }).catch(() => {});
     await page.waitForTimeout(60);
     const r = await page.evaluate((i) => {
       const b = document.querySelector(`[data-check-src="${i}"]`);

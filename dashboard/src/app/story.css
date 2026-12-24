@@ -2609,6 +2609,10 @@
     position: relative;
     top: auto;
   }
+  /* not stuck, so no hold: its spacer would only be blank page under it */
+  .scrolly.is-scene.has-foot > .scrolly-steps > .scrolly-step:not(.is-spacer):has(.scrolly-card[data-tall])::after {
+    height: 24px;
+  }
 }
 /* 768-900px, a figure drawn once (not sticky): its cards sit side by side
    directly under it, not stacked down the page (the second card was up to

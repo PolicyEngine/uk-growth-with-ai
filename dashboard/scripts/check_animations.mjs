@@ -32,7 +32,7 @@ const base = process.argv[2] ?? 'http://localhost:4360';
 const W = Number(process.argv[3] ?? 1280);
 const H = Number(process.argv[4] ?? 800);
 const SPEED = Number(process.env.SPEED ?? 24);
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'no-preference' });
 
 // figure roots: [name, selector of the block to scroll to, selector of the

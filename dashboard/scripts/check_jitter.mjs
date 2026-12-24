@@ -30,7 +30,7 @@ const sizes = rest.length >= 2 ? Array.from({ length: rest.length >> 1 }, (_, i)
 const STEP = Number(process.env.STEP ?? 1.5);
 const WIN = Number(process.env.WIN ?? 240);
 const WK = process.env.BROWSER === 'webkit';
-const browser = WK ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = WK ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let bad = 0;
 for (const [W, H] of sizes) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, reducedMotion: process.env.REDUCE === '1' ? 'reduce' : 'no-preference' })).newPage();
@@ -142,7 +142,7 @@ for (const [W, H] of sizes) {
   // must not move. REDUCE=1 has no stages.
   const stages = await page.evaluate(() => [...document.querySelectorAll('.q-stage[data-q]')].map((s) => ({ id: s.dataset.q, top: s.getBoundingClientRect().top + scrollY, h: s.offsetHeight })));
   for (const st of stages) {
-    const res = await page.evaluate(async ({ st, STEP }) => {
+    const res = await page.evaluate(async ({ st, STEP, MOVE }) => {
       const s = document.querySelector(`.q-stage[data-q="${st.id}"]`);
       const card = s.querySelector('.q-stage-card');
       window.scrollTo({ top: Math.max(0, st.top - 0.45 * innerHeight), behavior: 'instant' });
@@ -196,11 +196,11 @@ for (const [W, H] of sizes) {
           const m = -d;
           if (m < -0.5) out.push(`card moved ${d.toFixed(2)}px against the page`);
           else if (m > STEP + 0.5) out.push(`card moved ${d.toFixed(2)}px, more than the step`);
-          else if (Math.abs(d) >= 1 && m < STEP - 0.25) out.push(`card moved ${d.toFixed(2)}px`);
+          else if (Math.abs(d) >= 1 && m < MOVE - 0.25) out.push(`card moved ${d.toFixed(2)}px`);
         }
       }
       return { held, out };
-    }, { st, STEP });
+    }, { st, STEP, MOVE: WK ? Math.floor(STEP) : STEP }); // WebKit scrolls whole pixels
     for (const m of res.out) misses.push({ block: `q-stage ${st.id}`, card: 'hold', at: 0, writes: 0, down: m, dx: '' });
     if (!res.held) misses.push({ block: `q-stage ${st.id}`, card: 'hold', at: 0, writes: 0, down: 'never held', dx: '' });
   }

@@ -14,14 +14,17 @@
 //
 //   bun scripts/check_gaps.mjs http://localhost:4360 [width] [height]
 //   MOTION=1 bun scripts/check_gaps.mjs http://localhost:4360 1280 800
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:4360';
-const W = Number(process.argv[3] ?? 1280);
-const H = Number(process.argv[4] ?? 800);
+// a laptop, and a phone as its browser shows the page with its bars up
+// (an 844px-high iPhone shows 664px), unless a size is given
+const sizes = process.argv[4] ? [[Number(process.argv[3]), Number(process.argv[4])]] : [[1280, 800], [390, 664]];
 const MAX_GAP = Number(process.env.MAX_GAP ?? 120);
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const MOTION = process.env.MOTION === '1';
+let failed = false;
+for (const [W, H] of sizes) {
 const page = await (await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: MOTION ? 'no-preference' : 'reduce' })).newPage();
 await page.goto(base + '/', { waitUntil: 'networkidle' });
 const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -104,7 +107,10 @@ for (let y = 0; y < height - H; y += Math.round(H / 3)) {
   gaps.push(r.gap);
   if (r.gap > worst.gap) worst = { gap: r.gap, y: y + r.at };
 }
-await browser.close();
+await page.close();
 const over = gaps.filter((g) => g > MAX_GAP).length;
 console.log(`${W}x${H}${MOTION ? ' (motion on)' : ''}: page ${height}px; largest blank band ${worst.gap}px at y=${worst.y}; ${over} of ${gaps.length} positions over ${MAX_GAP}px`);
-process.exit(worst.gap > MAX_GAP ? 1 : 0);
+if (worst.gap > MAX_GAP) failed = true;
+}
+await browser.close();
+process.exit(failed ? 1 : 0);

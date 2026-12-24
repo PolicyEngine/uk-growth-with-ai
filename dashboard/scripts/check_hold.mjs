@@ -184,7 +184,7 @@ export async function holdProbe(browser, base, env = process.env, log = console.
 
 if (import.meta.main ?? process.argv[1]?.endsWith('check_hold.mjs')) {
   const base = process.argv[2] ?? 'http://localhost:4360';
-  const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   const m = await holdProbe(browser, base);
   await browser.close();
   console.log(m ? `${m} holds outside a declared hold` : 'hold probe: ok');
