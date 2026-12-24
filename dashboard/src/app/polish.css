@@ -1451,5 +1451,5 @@ p.hero-sub {
 /* The headline card is taller than the chart beside it on laptop screens: the
    scene runs to the card's end, so the chart stays pinned beside it and both
    end together before the next topic (check_spacing, check_gaps). */
-@media (min-width: 901px) and (max-height: 860px) { #p2-morph .scrolly-steps { padding-bottom: 97px; } }
+@media (min-width: 901px) and (max-height: 860px) { #p2-morph .scrolly-steps { box-sizing: content-box; padding-bottom: 97px; } }
 @media (min-width: 901px) and (max-height: 760px) { #p2-morph .scrolly-steps { padding-bottom: 16px; } }
