@@ -3,7 +3,6 @@
 import Scrolly from '@/components/story/Scrolly.jsx';
 import CountUp from '@/components/story/CountUp.jsx';
 import { ChartHover } from '@/components/story/chart/index.js';
-import { Essential } from '@/components/ui/SourceLine.jsx';
 import { NavLink } from '@/lib/nav.jsx';
 import { giniRange } from '@/tabs/households/figures.js';
 import { fmtBn, fmtInputPct, fmtPct1, fmtPp, fmtPpSpread, fmtShare } from './format.js';
@@ -83,7 +82,6 @@ function MainFigure({ ctx }) {
           ))}
         </ul>
       </div>
-      <Essential icon="caveat">What AI costs firms is the study’s choice</Essential>
     </figure>
   );
 }
@@ -143,6 +141,7 @@ function MainSource() {
           title: 'Assumptions',
           notes: [
             { icon: 'timing', text: 'Time out of work is fitted to ONS unemployment durations. The shares are rounded, so they may not sum to 100.' },
+            { icon: 'caveat', text: 'What AI costs firms is the study’s choice, not an estimate; it reports both ends.' },
             { icon: 'tax', text: 'Pay that firms save becomes profit, and corporation tax on it is counted.' },
             { icon: 'scenario', text: <NavLink tab="method" sub="households" anchor="hm-main">Method, the main case</NavLink> },
           ],
