@@ -564,7 +564,7 @@ const VARIANTS = [
   { id: 'central_20', n: 1, label: 'Job loss (benchmark case)', main: true, story: true, lab: 'Benchmark case', pos: 'l', npos: 't' },
   { id: 'takeup', n: 2, label: 'Full Universal Credit (UC) take-up for the displaced', lab: 'Full take-up', pos: 't', npos: 't' },
   { id: 'takeup_jsa', n: 3, label: 'Full take-up and 26 weeks of Jobseeker’s Allowance (JSA)', lab: 'Plus JSA', pos: 'r' },
-  { id: 'wage_cuts', n: 4, label: 'Wage cuts of the same gross size', story: true, lab: 'Wage cuts', pos: 'tl' },
+  { id: 'wage_cuts', n: 4, label: 'Wage cuts of the same gross size', story: true, lab: 'Wage cuts', pos: 'tl', npos: 't' },
   { id: 'obr', n: 5, label: 'Job loss alone', group: 'b', npos: 'l' },
   { id: 'obr_takeup', n: 6, label: 'Full UC take-up', group: 'b', lab: 'OBR-sized shock', pos: 'b', npos: 't' },
   { id: 'obr_takeup_jsa', n: 7, label: 'Full take-up and JSA', group: 'b' },
@@ -677,6 +677,7 @@ function Variants() {
           label="Scatter: cost against the poverty rise for each variant; arrows run from the benchmark case to full take-up to JSA, within each group"
           points={VARIANTS.map((v) => ({ id: v.id, n: v.n, npos: v.npos, group: v.group, ring: v.main, name: v.label, lab: v.lab, pos: v.pos, x: ladder(v.id).cost_bn, y: ladder(v.id).poverty_pp }))}
           arrows={VARIANT_ARROWS}
+          keyItems={[...VARIANTS.filter((v) => !v.group).map((v) => [v.n, v.lab]), ['5–7', 'OBR-sized shock: cases 1–3 again']]}
           xMax={xMax}
           yMax={yMax}
           xUnit={(t) => `£${t}bn`}

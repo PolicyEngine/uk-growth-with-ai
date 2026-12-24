@@ -1476,3 +1476,26 @@ p.hero-sub {
   .app #p2-who .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 736px), 15px); }
   .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 740px), 16px); }
 }
+
+/* ===== phone pass on Explore and Method, 25 Dec ===== */
+/* the settings live in the bar: an empty model row takes no room */
+.model-row:empty { display: none; }
+/* the key to a narrow plane's numbered dots */
+.hh-plane-key { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--chart-fs-tick); line-height: 1.35; color: var(--pe-gray-700); }
+.hh-plane-key b { display: inline-block; min-width: 28px; font-weight: 600; color: var(--pe-gray-900); }
+.mx-math-eq .is-narrow { display: none; }
+@media (max-width: 600px) {
+  .mx-math-eq .is-wide { display: none; }
+  .mx-math-eq .is-narrow { display: inline; }
+  /* the sensitivities: each setting over its four measures, nothing off the side */
+  .mx-sens, .mx-sens tbody { display: block; }
+  .mx-sens thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mx-sens tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--pe-gray-100); }
+  .mx-sens tr > th { display: block; position: static; padding: 0 0 4px; border: 0; }
+  .mx-sens tr.mx-sens-group { padding: 12px 0 0; border: 0; }
+  .mx-sens tr > td { display: flex; align-items: baseline; gap: 2px; padding: 2px 0; border: 0; }
+  .mx-sens td[data-measure]::before { content: attr(data-measure); margin-right: auto; padding-right: 6px; font-size: var(--fs-micro); font-weight: 400; color: var(--pe-gray-600); text-align: left; white-space: normal; }
+  /* the sensitivity cells: measure, value and comparison on one left edge */
+  .ex-sg .ex-sg-cell { padding: 6px 8px; text-align: left; white-space: normal; }
+  .ex-sg .ex-sg-was { justify-content: flex-start; }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { hy } from '@/components/story/Hy.jsx';
 import { isValidElement, useRef } from 'react';
 import Icon from '@/components/ab/Icon.jsx';
 import SharedIconLine from '@/components/ui/IconLine.jsx';
@@ -177,7 +178,7 @@ export default function Card({
       <header className="card-head">
         <h3>
           {icon ? <Icon name={icon} size={18} className="card-icon" /> : null}
-          <span>{title}</span>
+          <span>{hy(title)}</span>
         </h3>
         {/* the card's actions, one group at its top right (push D, Q5b;
             Vahid: "better align"): the book icon (sources) and the download

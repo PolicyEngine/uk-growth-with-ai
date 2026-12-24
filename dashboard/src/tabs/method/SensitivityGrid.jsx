@@ -57,22 +57,22 @@ export const sensTable = () => ({
   rows: SENS_ROWS.map((row) => [row.group ? `${row.group}: ${row.label}` : row.label, ...SLOPE_MEASURES.map((m) => (held(row.arm, m.v) ? 'held' : fmt(valueAt(row, m.v), 2)))]),
 });
 
-function Cell({ row, v, main }) {
+function Cell({ row, v, main, name }) {
   if (held(row.arm, v))
     return (
-      <td className="mx-sens-cell is-held" title={`GDP held on the forecast path in ${HEADLINE_YEAR} by design`}>
+      <td data-measure={name} className="mx-sens-cell is-held" title={`GDP held on the forecast path in ${HEADLINE_YEAR} by design`}>
         held
       </td>
     );
   const x = valueAt(row, v);
-  if (x == null) return <td className="mx-sens-cell is-pending">not solved</td>;
+  if (x == null) return <td data-measure={name} className="mx-sens-cell is-pending">not solved</td>;
   const c = row === main ? null : valueAt(main, v);
   const flip = flipOf(x, c, v);
   const d = c == null ? null : x - c;
   const dir = d == null ? null : Math.abs(d) < 0.005 ? 'onPath' : d > 0 ? 'gapUp' : 'gapDown';
   const word = { onPath: 'the same as', gapUp: 'higher than', gapDown: 'lower than' }[dir];
   return (
-    <td className={`mx-sens-cell${flip ? ' is-flip' : ''}`} data-flip={flip ? '' : undefined}>
+    <td data-measure={name} className={`mx-sens-cell${flip ? ' is-flip' : ''}`} data-flip={flip ? '' : undefined}>
       <span data-axis="">
         <span className="mx-sens-v" data-path={pathOf(row, v)}>
           {fmt(x, 2)}
@@ -140,7 +140,7 @@ export default function SensitivityGrid() {
             <tr className="is-main">
               <th scope="row">{main.label}</th>
               {SLOPE_MEASURES.map((m) => (
-                <Cell key={m.v} row={main} v={m.v} main={main} />
+                <Cell key={m.v} row={main} v={m.v} main={main} name={m.label} />
               ))}
             </tr>
           </tbody>
@@ -155,7 +155,7 @@ export default function SensitivityGrid() {
                 <tr key={row.label}>
                   <th scope="row">{mathNodes(row.label)}</th>
                   {SLOPE_MEASURES.map((m) => (
-                    <Cell key={m.v} row={row} v={m.v} main={main} />
+                    <Cell key={m.v} row={row} v={m.v} main={main} name={m.label} />
                   ))}
                 </tr>
               ))}
