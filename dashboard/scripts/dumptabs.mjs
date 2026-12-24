@@ -82,6 +82,19 @@ await Promise.all(SCEN.map(async (s) => {
     }
     // Axis ticks are scale, not data: hidden before reading the text.
     res[s][t] = await page.evaluate(readTab, [elId, '[data-axis]', MORE_MARK]);
+    // Economy draws one measure at a time (MeasurePicker): each in turn, its
+    // chart's text on one key, `<tab>:measures`
+    if (sub === 'economy') {
+      const all = [];
+      for (const v of await page.locator('.ex-pick-opt[data-measure]').evaluateAll((l) => l.map((b) => b.dataset.measure))) {
+        // a pick closes the list
+        if ((await page.locator('.ex-pick-btn').getAttribute('aria-expanded')) !== 'true') await page.locator('.ex-pick-btn').click();
+        await page.locator(`.ex-pick-opt[data-measure="${v}"]`).click();
+        await page.waitForTimeout(250);
+        all.push(`[[${v}]]\n${(await page.evaluate(readTab, [elId, '[data-axis]', MORE_MARK])).split(MORE_MARK)[0]}`);
+      }
+      res[s][`${t}:measures`] = all.join('\n');
+    }
     if (hh) {
       // as the story: quoted inputs (data-input) are not results
       res[s][t] = await page.evaluate(readTab, [elId, '[data-axis], [data-input]', MORE_MARK]);

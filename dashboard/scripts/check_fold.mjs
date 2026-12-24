@@ -75,6 +75,7 @@ for (const [w, h, touch] of [
   const tab = process.env.BROWSER === 'webkit' ? 'Alt+Tab' : 'Tab';
   await page.keyboard.press(`Shift+${tab}`);
   await page.keyboard.press(tab);
+  await page.waitForTimeout(600); // the page scrolls smoothly to the focus
   const ring = await page.evaluate((SEL) => {
     const a = document.activeElement;
     const cs = getComputedStyle(a);

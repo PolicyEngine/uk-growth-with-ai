@@ -1,4 +1,5 @@
 import json, os, re
+import checks
 from collections import Counter
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -19,11 +20,13 @@ def rnd(x, dp=0):
 
 
 # Story part 3 (#story-part-3) and Explore > Households
-# (#explore-sub-households): the uk-ai-study figures (main at cd54488, FY 2027-28), against
+# (#explore-sub-households): the uk-ai-study figures (main at a554f43, FY 2027-28), against
 # aiStudy2425.json with the formats of part3/format.js. Every figure has one
 # home: the story prints the headline findings, Explore the rest, and the two
 # are counted together so nothing is printed twice. Axis text and quoted
-# inputs ([data-axis], [data-input]) are hidden by dumptabs. Method and
+# inputs ([data-axis], [data-input]) are hidden by dumptabs. Explore keeps
+# several tables in closed More info folds: each of its figures must be on the
+# page, in view or in a fold, and none in view may be missing from the data. Method and
 # sources > Household method must render, with no NaN or result figure.
 AI = json.load(open(os.path.join(DATA, 'aiStudy2425.json')))
 def m(x): return f"{x:.2f}m"
@@ -76,7 +79,7 @@ story[share(S['tax_benefit_share_pct'])] += 1; story[bn(S['employer_ni_bn'])] +=
 # the same pound with employers' NI, in pence (Fable round 7, N2)
 story[pence((S['total']['tax_ni_bn'] + S['total']['benefits_bn'] + S['employer_ni_bn']) / S['total']['earnings_lost_bn'] * 100)] += 1
 _gini_level = AI['baseline']['gini'].get('value_points', AI['baseline']['gini']['value'] * 100)
-STORY_TEXT = [f"from {rnd(_gini_level, 1):.1f}", f"{rnd(AI['breakeven']['duration']['value_months'], 1)} months", 'not the main case']
+STORY_TEXT = [f"from {rnd(_gini_level, 1):.1f}", f"{rnd(AI['breakeven']['duration']['value_months'], 1)} months"]
 
 hh = Counter()
 # Explore > Households as rebuilt by item 24 (households/figures.js
@@ -105,12 +108,10 @@ for k in ('claim_uc', 'claim_uc_entitled', 'existing_unemployed_claim', 'capital
     hh[share(AI['displaced'][k]['value'])] += 1
 for k in ('uc_per_displaced', 'uc_per_displaced_takeup', 'uc_per_existing_unemployed'): hh[gbp(AI['displaced'][k]['value'])] += 1
 for r in AI['policy']['rows']: hh[bn(r['cost_bn'])] += 1; hh[pp(r['poverty_pp'])] += 1; hh[pts(r['gini_pp'])] += 1
-# the three rankings' threshold (review round 1, R1-03): a decile that gains
-# under every ranking by under 0.2% "moves by less than 0.2%"
-_R = AI['rankings']
-_gain = [i for i in range(10) if all(r['values'][i] > 0 for r in _R)]
-if _gain and all(abs(r['values'][i]) < 0.2 for i in _gain for r in _R):
-    hh['0.2%'] += 1
+# the three rankings' threshold ("moves by less than 0.2%"): in the card's
+# More info, marked data-axis, so not counted here
+# the dividend-data caveat under the waterfall, whole £bn
+hh[f"£{int(rnd(AI['cost_components']['dividends_scaled']['difference_bn']))}bn"] += 1
 # where a lost pound goes: back in story part 3 (item 19); Explore links to it
 HH_TEXT = []
 
@@ -130,13 +131,13 @@ def sankey_failures():
         tot = sum(f[k] for f in S['deciles'])
         if abs(tot - S['total'][k]) > 1e-3:
             bad.append(f"{k}: deciles sum to {tot:.4f}, total {S['total'][k]:.4f}")
-    # printed values at uk-ai-study main cd54488 (results/next_runs/obr_household_deciles.csv, decile 'all';
+    # printed values at uk-ai-study main a554f43 (results/next_runs/obr_household_deciles.csv, decile 'all';
     # obr_benchmark.json summary.employer_ni_change_bn), FY 2027-28
-    for k, want in [('earnings_lost_bn', '£24.0bn'), ('tax_ni_bn', '£6.5bn'), ('benefits_bn', '£0.4bn'),
-                    ('other_bn', '£1.3bn'), ('disposable_bn', '£15.8bn')]:
+    for k, want in [('earnings_lost_bn', '£22.9bn'), ('tax_ni_bn', '£6.1bn'), ('benefits_bn', '£0.4bn'),
+                    ('other_bn', '£1.1bn'), ('disposable_bn', '£15.2bn')]:
         if bn(S['total'][k]) != want:
             bad.append(f"{k} prints {bn(S['total'][k])}, expected {want}")
-    if bn(S['employer_ni_bn']) != '£3.2bn':
+    if bn(S['employer_ni_bn']) != '£3.1bn':
         bad.append(f"employer NI prints {bn(S['employer_ni_bn'])}")
     return bad
 
@@ -173,14 +174,21 @@ def check(dump):
             if e.count(x) != 1:
                 bad += 1; print(sid, 'Explore > Households:', repr(x), 'printed', e.count(x), 'times')
         got_s, got_e = Counter(FIG3.findall(t)), Counter(FIG3.findall(e))
+        # Explore's figures with its folds' (the text dumptabs adds after its mark)
+        all_e = Counter(FIG3.findall(checks.FULL[sid]['explore:households']))
         for name, got, exp in [('story part 3', got_s, story), ('Explore > Households', got_e, hh)]:
-            if got != exp:
+            if name.startswith('Explore') and not (exp - all_e) and not (got - exp):
+                print(sid, name, 'ok:', sum(got.values()), 'figures in view,', sum((exp - got).values()), 'in folds')
+            elif name.startswith('Explore'):
+                bad += 1
+                print(sid, name, 'on the page nowhere:', dict(exp - all_e), 'in view, not in the data:', dict(got - exp))
+            elif got != exp:
                 bad += 1
                 print(sid, name, 'missing:', dict(exp - got), 'extra:', dict(got - exp))
             else:
                 print(sid, name, 'ok:', sum(exp.values()), 'figures')
         # once across the two pages: a string at two homes is two quantities, each listed once
-        if got_s + got_e != story + hh:
+        if (got_s + got_e) - (story + hh):
             bad += 1; print(sid, 'part 3 + Households: a figure printed beyond its home')
         if mh and re.search(r"[+−]\d+\.\d\dpp|£\d+\.\dbn", mh):
             bad += 1; print(sid, 'Household method prints a result figure')

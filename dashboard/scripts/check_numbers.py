@@ -14,7 +14,8 @@ header; with Both, the closed-capital value beside it); Income and output,
 the four-measure card (one value per arm and measure at the closure picked;
 with Both, the closed-capital value as screen-reader text; the main arm's
 GDP, wage and GNI as a muted reference row linked to the story); Economy,
-each line's headline-year end label, on all eight tiles (GNI and GDP too); Public finances, the debt/GDP and tax/GDP end labels and the tax
+each line's headline-year end label, for each of the eight measures its picker
+offers (dumptabs draws them in turn, on the key ':measures'); Public finances, the debt/GDP and tax/GDP end labels and the tax
 card (its model figure only with closed capital, when the chart's end
 label is a different number); the foreign-capital dumbbells, last on
 Income, one-decimal values with no unit, checked in order on their own. Signed figures with a unit (+0.57%, -1.6pp) are pulled from the page
@@ -32,6 +33,8 @@ dump = json.load(open(sys.argv[1]))
 # they read the text before it; the fold's text stays in the dump for the
 # checks that only need a figure to be present.
 MORE_MARK = '[[more info]]'
+# checks/part3.py reads the folds too: figures moved into them (push D)
+full_dump = dump
 dump = {sid: {k: (v.split(MORE_MARK)[0] if isinstance(v, str) else v) for k, v in tabs.items()} for sid, tabs in dump.items()}
 D = active_data.load_surprise(sys.argv[2] if len(sys.argv) > 2 else None)
 Y = D['years']; H = D['headline_year']; LATE = D['late_year']
@@ -55,7 +58,10 @@ def held(arm, v, x):
     return 0.0 if arm == 'ss' and v == 'Y' and x is not None and abs(x) <= R4_TOL_PP else x
 
 NUM = re.compile(r"[+−]?\d+\.\d+(?:%|pp)")
-# the economy wall: every tile's lines end in their headline-year value,
+# the Story's part 2 also states a few unsigned figures in sentences
+# (checks/part2.py checks those): only signed ones, and a zero, are gaps
+SIGNED = re.compile(r"[+−]\d+\.\d+(?:%|pp)|(?<![\d.+−])0\.00(?:%|pp)")
+# Economy: every measure's lines end in their headline-year value,
 # national income (NNI, M1: it leads, GNI beside it in the open tile's
 # finding) and GDP included (item 13, 18 Nov: values on every panel)
 ECON = [('NNI', '%', 1), ('Y', '%', 1), ('C', '%', 1), ('I', '%', 1), ('K', '%', 1), ('L', '%', 1), ('r_bp', 'pp', 0.01), ('labour_share_pp', 'pp', 1)]
@@ -115,6 +121,9 @@ def expected(sid, mode):
             # last printed digit in every year, same printed end value) prints
             # no end value (ResultsTab)
             if x is not None and not coincides(sid, arm, main, v, k): add(held(arm, v, x) * k, 2, unit)  # Economy end labels, 2dp (ResultsTab endDp)
+        # GNI (before depreciation) in the national income measure's note, main arm
+        if arm == ARMS[0]:
+            add(g(sid, arm, main, 'GNI'), 2, '%')
         # Public finances: debt/GDP late-year and tax/GDP headline-year end labels
         if not coincides(sid, arm, main, 'debt_gdp_pp', 1, [y for y in Y if D['window'][0] <= y <= LATE]):
             add(g(sid, arm, main, 'debt_gdp_pp', LATE), 2, 'pp')
@@ -149,7 +158,17 @@ for sid in dump:
         if any(k not in dump[sid] for k in keys):
             bad += 1; print(sid, mode, 'not in the dump'); continue
         exp = expected(sid, mode)
-        got = Counter(NUM.findall('\n'.join(dump[sid][k] for k in keys)))
+        econ = keys[SUBS.index('economy')]
+        if f'{econ}:measures' not in dump[sid]:
+            bad += 1; print(sid, mode, 'Economy: its measures are not in the dump'); continue
+        blocks = dict(re.findall(r'\[\[(\w+)\]\]\n(.*?)(?=\n\[\[|\Z)', dump[sid][f'{econ}:measures'], re.S))
+        if sorted(blocks) != sorted(v for v, _, _ in ECON):
+            bad += 1; print(sid, mode, 'Economy: the picker offers', sorted(blocks))
+        # drawn at load: GDP, the picker's first measure
+        if NUM.findall(dump[sid][econ]) != NUM.findall(blocks.get('Y', '')):
+            bad += 1; print(sid, mode, 'Economy: the page does not open on GDP')
+        got = Counter(SIGNED.findall(dump[sid][keys[0]]))
+        got += Counter(NUM.findall('\n'.join([*blocks.values(), *(dump[sid][k] for k in keys[1:] if k != econ)])))
         if got != exp:
             bad += 1
             print(sid, mode, 'missing:', dict(exp - got), 'extra:', dict(got - exp))
@@ -184,7 +203,7 @@ print('raw-solve recompute mismatches:', raw_bad, f'({raw_run} done cells checke
 # ClosureSlope.jsx): a row per measure and version, each with its some- and
 # no-foreign-capital value at the headline year to one decimal and no unit
 # (so outside NUM and the multiset above). The card's text runs from its
-# title to its note under the figure ("Each row shows"); its one-decimal
+# title to the key under the figure ("Some foreign capital (main case)"); its one-decimal
 # figures there, in order, are the rows' values (GDP, NNI, GNI, pay rate;
 # versions in data order; some, then none; a missing value prints no
 # figure). The axis ("Forecast path", the ticks) is data-axis, which the
@@ -197,8 +216,10 @@ def end_text(x):
 for sid in dump:
     for mode in ('', ':closed', ':both'):
         t = dump[sid].get(f'results:income{mode}', '')
-        k = t.find('Each row shows')
-        j = t.rfind(SLOPE_TITLE, 0, k) if k >= 0 else -1
+        j = t.find(SLOPE_TITLE)
+        k = t.find('Some foreign capital (main case)', j) if j >= 0 else -1
+        if k < 0:
+            j = -1
         want = []
         for v in ['Y', 'NNI', 'GNI', 'w']:
             for arm in ARMS:
@@ -358,14 +379,16 @@ if cross is not None:
     print(f'who crossing year ok: {cross}{tail}' if bad == bad_cross else f'who crossing year: {cross}{tail}')
 # Across scenarios (#explore-part-all: on Economy, and on the All scenarios
 # sub-tab while it exists; results:all) prints:
-#   - the zk0.5 sensitivity dot rows: each scenario and arm's headline-year
-#     GDP, GNI, NNI and wage gaps once, every shown gap equal to its raw solve
+#   - the zk0.5 sensitivity table: the scenario in view, each arm's
+#     headline-year GDP, GNI, NNI and wage gaps once (the dump opens every
+#     scenario in turn), every shown gap equal to its raw solve
 #     over that closure's continuation;
 #   - the matrix explorer at load (main arm, GDP): every solved scenario x
 #     closure x fiscal-rule cell's headline-year gap once, the cell in view
 #     too (the address's scenario, central closure, common rule): its figure
 #     has its home in the story's headline tiles, and the matrix prints it as
-#     a muted reference value linked to that home (reference-row rule).
+#     a muted reference value linked to that home (reference-row rule); and
+#     each scenario's two inputs in its column head, one decimal.
 # Method no longer prints the table.
 RULE_RES = {'common': D['results'], **{k: v['results'] for k, v in (('fixed', D.get('rules', {}).get('fixed_spending', {})), ('dn', D.get('rules', {}).get('debt_neutral', {}))) if v}}
 def matrix(view):
@@ -376,15 +399,19 @@ def matrix(view):
                 r = res.get(sid_, {}).get('tfp', {}).get(cl_, {'status': 'pending'})
                 if r['status'] == 'done':
                     exp[signed(r['gaps']['Y'][Y.index(H)], 2) + '%'] += 1
+    for s_ in D['scenarios']:
+        exp[signed(-s_['labour_share_fall_pp'], 1) + 'pp'] += 1
+        exp[signed(s_['tfp_gain_pct'], 1) + '%'] += 1
     return exp
 for cl, sens in D.get('sensitivity', {}).items():
-    exp = Counter()
+    exp = {}
     for sid, arms in sens['results'].items():
+        exp[sid] = Counter()
         for a, r in arms.items():
             if r['status'] != 'done':
                 continue
             for v in ['Y', 'GNI', 'NNI', 'w']:
-                exp[signed(r['gaps'][v][Y.index(H)], 2) + '%'] += 1
+                exp[sid][signed(r['gaps'][v][Y.index(H)], 2) + '%'] += 1
             if not active_data.HAVE_OUT:
                 continue
             s_ = json.load(open(f"{OUT}/{cl}/{r['label']}.json"))['series']
@@ -397,7 +424,7 @@ for cl, sens in D.get('sensitivity', {}).items():
         if 'results:all' not in dump[sid]:
             bad += 1; print(sid, 'results:all not in the dump'); continue
         got = Counter(NUM.findall(dump[sid]['results:all']))
-        want = exp + matrix(sid)
+        want = exp.get(sid, Counter()) + matrix(sid)
         if got != want:
             bad += 1
             print(sid, 'all scenarios', cl, 'missing:', dict(want - got), 'extra:', dict(got - want))
@@ -421,6 +448,7 @@ for cl, sens in D.get('sensitivity', {}).items():
 import importlib, pkgutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks
+checks.FULL = full_dump
 for m in sorted(pkgutil.iter_modules(checks.__path__), key=lambda m: m.name):
     bad += importlib.import_module(f'checks.{m.name}').check(dump)
 bad += raw_bad
