@@ -19,7 +19,7 @@ const STATUS = D.provisional === false ? (D.status ?? null) : 'provisional';
 const PR = D.source.pr_url ?? PR_URL;
 
 export const FILES = [
-  ['The main case', 'results/robustness/central_monte_carlo.json'],
+  ['The benchmark case', 'results/robustness/central_monte_carlo.json'],
   ['Cost by tax and benefit', D.cost_components.file],
   ['Channels', D.channels.file],
   ['Take-up and JSA', 'results/takeup/takeup_draws.csv, results/takeup/takeup_runs.json'],

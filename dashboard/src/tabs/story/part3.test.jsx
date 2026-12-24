@@ -12,6 +12,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import D from '@/data/aiStudy2425.json';
 import Part3 from './Part3.jsx';
 import { FIG, counts, storyFigures } from '@/tabs/households/figures.js';
+import { COSTLY_PCT, MAIN_SUB, MC, PRICE_MOVES_COST } from './part3/Main.jsx';
 import { CENTRAL_RATE, CENTRAL_SUB, DISPLACED_TILES, centralRate, centralTiles } from './part3/Central.jsx';
 import { CHANNELS_SUB, waterfall } from './part3/Channels.jsx';
 import { BREAKS, CHANGES_STEPS, PANEL_OF, changesSub, marginClaims, rulesClaims } from './part3/Changes.jsx';
@@ -32,6 +33,10 @@ afterEach(cleanup);
 
 // The part as StoryTab passes it (not imported, so other parts' edits cannot break this test).
 const SRC = readFileSync('src/tabs/story/TwoLenses.jsx', 'utf8');
+// the OBR scenario's rate, quoted from the data
+const OBR_RATE = `${Number(D.sankey.displacement_rate_pct.toFixed(2))}%`;
+// decile 1 under the two other rankings
+const D1 = (id) => D.rankings.find((r) => r.id === id).values[0];
 const PART = { id: 'story-part-3', n: 3, icon: 'usersRound', kicker: 'Part 3', title: 'A model of households' };
 const renderPart = () => render(<Part3 part={PART} />);
 // The text a number check reads: axis labels and quoted inputs removed.
@@ -84,7 +89,7 @@ describe('Part3', () => {
         'Disposable income falls in every decile from 2 to 9',
         'Lower tax absorbs more of the lost earnings than benefits',
         'The cost changes with every assumption tested',
-        'The main case’s cost sits between the other rules’',
+        'The benchmark rule costs the most of the three',
         'Wage cuts of the same size raise poverty far less',
         'Any one of three changes brings the cost to zero',
       ]),
@@ -135,15 +140,15 @@ describe('Part3', () => {
     expect(text).toContain(fmtBn(D.sankey.total.earnings_lost_bn));
   });
 
-  it('runs four Scrolly scenes in the paper order; one step, one sentence, one highlight', () => {
+  it('runs the Scrolly scenes in the paper order, the main case first; one step, one sentence, one highlight', () => {
     const { container } = renderPart();
     const topics = [...container.querySelectorAll('.scrolly > .scene-head[data-scene]')].map((h) => h.dataset.scene);
-    expect(topics).toEqual(['The main case', 'Three channels', 'Where the loss falls', 'Where a lost pound goes', 'What changes the answer']);
+    expect(topics).toEqual(['The main case', 'The benchmark case', 'Three channels', 'Where the loss falls', 'Where a lost pound goes', 'What changes the answer']);
     // the leaves-out list is its own section after the part (push D, Q4)
     expect(container.querySelector('#p3-close-h, .p3-close')).toBeNull();
     // at most two steps a scene, four in the merged one; the step ids links point at are kept
     for (const s of container.querySelectorAll('.scrolly')) expect(s.querySelectorAll('.scrolly-step').length, s.id).toBeLessThanOrEqual(s.id === 'p3-changes' ? 4 : 2);
-    for (const id of ['p3-central-step', 'p3-channels-step', 'p3-deciles-step', 'p3-rules-step', 'p3-margin-step', 'p3-moves-step']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
+    for (const id of ['p3-main-step', 'p3-central-step', 'p3-channels-step', 'p3-deciles-step', 'p3-rules-step', 'p3-margin-step', 'p3-moves-step']) expect(container.querySelector(`#${id}`), id).not.toBeNull();
     expect(container.querySelector('#p3-absorb, #p3-rules, #p3-margin, #p3-moves')).toBeNull();
     expect(container.querySelector('#p3-takeup-step')).toBeNull();
     expect(stepsWithoutHighlight(container)).toEqual([]);
@@ -176,13 +181,13 @@ describe('Part3', () => {
   });
 
   it('gives every Scrolly topic a neutral question, a hint and one closing line; no takeaway, no recap', () => {
-    for (const sub of [CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub(), CLOSE_SUB]) {
+    for (const sub of [MAIN_SUB, CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub(), CLOSE_SUB]) {
       expect(sub.question, sub.title).toMatch(/\?$/);
       expect(sub.question, sub.title).not.toMatch(/\d/);
       expect(sub.takeaway, sub.title).toBeUndefined();
       expect(sub.recap, sub.title).toBeUndefined();
     }
-    for (const sub of [CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub()]) {
+    for (const sub of [MAIN_SUB, CENTRAL_SUB, CHANNELS_SUB, DECILES_SUB, changesSub()]) {
       expect(sub.hint, sub.title).toBeTruthy();
       expect(sub.answer, sub.title).toBeTruthy();
       expect(sub.answerTo, sub.title).toMatch(/^p3-.*-step$/);
@@ -227,7 +232,7 @@ describe('Part3', () => {
 
   it('titles the axes of every part 3 figure, the value axis "y"', () => {
     const { container } = renderPart();
-    for (const id of ['p3-central', 'p3-channels', 'p3-deciles', 'p3-changes'])
+    for (const id of ['p3-main', 'p3-central', 'p3-channels', 'p3-deciles', 'p3-changes'])
       expect(container.querySelector(`#${id} .scrolly-graphic [data-axis-title="y"]`), id).not.toBeNull();
   });
 
@@ -248,14 +253,14 @@ describe('Part3', () => {
     const why = d1.querySelector('.p3-dec-why-pop');
     expect(why.hidden).toBe(true);
     expect(why.textContent).toContain('only look low-income');
-    expect(why.textContent).toContain('this decile loses 0.32%');
+    expect(why.textContent).toContain(D1('pre_pension') < 0 ? `this decile loses ${Math.abs(D1('pre_pension')).toFixed(2)}%` : 'this decile changes by');
     expect(why.querySelector('a[href*="paper/sections/results.tex#L54"]')).not.toBeNull();
     const step = container.querySelector('#p3-deciles-step-2');
     expect(step.textContent).toContain('so no conclusion is drawn');
     // the flows by decile are one link away, in the lost-pound scene
     expect(container.querySelector('#p3-deciles a[href*="#p3-pound"]')).not.toBeNull();
     const cav = step.querySelector('[data-caveat="bottom-decile"]');
-    for (const s of [`${MINUS}0.32%`, `${MINUS}0.10%`]) expect(cav.textContent).toContain(s);
+    for (const s of [fmtDecilePct(D1('pre_pension')), fmtDecilePct(D1('hbai_excl_large_ppc'))]) expect(cav.textContent).toContain(s);
     expect(cav.textContent).not.toContain(fmtDecilePct(D.deciles.values[0]));
     expect(cav.querySelector('[data-input]')).toBeNull();
     // 2 to 9 in the loss token, and the mark is the bar alone (labels never fade)
@@ -276,8 +281,8 @@ describe('Part3', () => {
     for (const s of ['2.6%', '39.8%']) expect(text.split(s).length - 1, s).toBe(2);
     for (const b of container.querySelectorAll('.p3-ch-be-from [data-input]')) expect(b.closest('.p3-ch-be-row')).not.toBeNull();
     // the OBR-sized run's rate is quoted once, in its run-switch marker (data-input)
-    expect(inputs).toContain('1.67%');
-    expect(text.split('1.67%').length - 1).toBe(1);
+    expect(inputs).toContain(OBR_RATE);
+    expect(text.split(OBR_RATE).length - 1).toBe(1);
   });
 
   it('uses neutral wording and draws no regions', () => {
@@ -337,7 +342,7 @@ describe('Part3', () => {
     for (const t of LEFT_OUT) expect(t.text.split(/\s+/).length, t.id).toBeLessThanOrEqual(16);
     expect(close.textContent).not.toMatch(/\d/);
     // reported JSA awards are paid; only the newly jobless get none
-    expect(LEFT_OUT.find((t) => t.id === 'jsa').text).toBe('New-style Jobseeker’s Allowance: Paid only where the survey already records it');
+    expect(LEFT_OUT.find((t) => t.id === 'jsa').text).toBe('New-style Jobseeker’s Allowance: In the benchmark, paid only where the survey records it');
     // one "See also" line with the same two links
     expect(close.querySelectorAll('.p3-close-foot')).toHaveLength(1);
     expect(close.querySelector('.p3-close-foot').textContent).toMatch(/^See also: /);
@@ -349,15 +354,18 @@ describe('Part3', () => {
     const title = close.querySelector('.p3-close-head h2#p3-close-h');
     expect(title.classList.contains('icon-line')).toBe(true);
     expect(title.querySelectorAll('svg')).toHaveLength(1);
-    expect(close.querySelector('.p3-close-lead').textContent).toBe('The first year only, before anyone adapts. Pick a gap to see what the study assumes instead.');
+    expect(close.querySelector('.p3-close-lead').textContent).toBe('One year only, before anyone adapts. Pick a gap to see what the study assumes instead.');
     expect(close.querySelectorAll('.p3-close-lead svg')).toHaveLength(0);
     expect(close.querySelector('.p3-close-foot').classList.contains('p3-close-panel-foot')).toBe(true);
     expect(close.querySelector('.p3-close-chip, .story-panel, .p3-chip-frame')).toBeNull();
-    expect(container.textContent).not.toContain('None in the main case');
+    expect(container.textContent).not.toContain('None in the benchmark case');
     expect(container.textContent).not.toContain('A one-year test, not a forecast');
     expect(container.querySelector('.story-next')).toBeNull();
-    // the dividend and corporation tax asymmetry is said once, in the channels scene
-    expect(container.textContent.match(/corporation tax/gi)).toHaveLength(1);
+    // the benchmark's dividend and corporation tax asymmetry is said once in
+    // its scenes; the handover from the main case, which counts it, says why
+    // the two costs are not compared
+    expect(container.querySelector('.p3-handover').textContent).toMatch(/no corporation tax\..*compare its poverty rise, not cost\.$/);
+    expect([...container.querySelectorAll('.scrolly:not(#p3-main)')].map((s) => s.textContent).join(' ').match(/corporation tax/gi)).toHaveLength(1);
     expect(container.querySelector('#p3-channels .src-essential').textContent).toBe('Dividend tax is counted; corporation tax on the profits is not');
   });
 
@@ -383,7 +391,7 @@ describe('Part3', () => {
     expect(text).not.toMatch(/Poverty rise is an upper bound(?! for time out of work)/);
     expect(text).toContain(ladder('takeup').cost_bn > ladder('central_20').cost_bn ? 'fuller benefit take-up raises it' : 'Fuller benefit take-up moves the cost');
     // uniform displacement costs least
-    const rules = ['uniform', 'junior', 'exposure', 'compression'].map(rule);
+    const rules = ['uniform', 'junior', 'exposure'].map(rule);
     expect(rule('uniform').cost_bn).toBe(Math.min(...rules.map((r) => r.cost_bn)));
   });
 
@@ -511,7 +519,7 @@ describe('Part3', () => {
     for (const h of container.querySelectorAll('h3.lens-kicker')) expect(h.querySelector('svg')).toBeNull();
     const can = [...container.querySelectorAll('.lens-circle ul.lens-chips')];
     expect(can.map((u) => u.querySelectorAll('li a').length)).toEqual([4, 3]);
-    for (const a of container.querySelectorAll('.lens-circle .lens-chip')) expect(a.getAttribute('href')).toMatch(/#(p2-morph|story-headline|story-output|p2-who|p3-deciles|p3-central-step-2)$/);
+    for (const a of container.querySelectorAll('.lens-circle .lens-chip')) expect(a.getAttribute('href')).toMatch(/#(p2-morph|story-headline|story-output|p2-who|p3-deciles|p3-main-step-2)$/);
     expect([...container.querySelectorAll('.lens-outside ul.lens-chips')].map((u) => u.querySelectorAll('li').length)).toEqual([2, 2]);
     for (const l of LENSES) for (const c of [...l.can, ...l.outside]) expect(c.text.split(/\s+/).length, c.text).toBeLessThanOrEqual(4);
     expect(container.querySelector('.lens-overlap').textContent.trim()).toBe('The public finances');
@@ -584,28 +592,26 @@ describe('Part3', () => {
   });
 
   it('derives the rules claims from the data and prints each rule’s poverty rise beside its dot', () => {
-    const rs = ['uniform', 'junior', 'exposure', 'compression'].map(rule);
+    const rs = ['uniform', 'junior', 'exposure'].map(rule);
     const c = rulesClaims();
     expect(c.cheapest).toBe(rs.reduce((a, b) => (b.cost_bn < a.cost_bn ? b : a)).id);
     const { container } = renderPart();
     expect(container.querySelector('#p3-rules-step .p3-step-line').textContent).toContain(c.spreadWords);
     const fig = container.querySelector('#p3-changes .p3-ch-panel[data-panel="rules"]');
     // B10: the three non-central rules' poverty rises are counted here; the central one restates step 1
-    expect(checkedText(fig).match(/[+−]\d\.\d\dpp/g)).toEqual(['uniform', 'junior', 'compression'].map((k) => fmtPp(rule(k).poverty_pp)));
+    expect(checkedText(fig).match(/[+−]\d\.\d\dpp/g)).toEqual(['uniform', 'junior'].map((k) => fmtPp(rule(k).poverty_pp)));
     // one cost x poverty plane, both axes from zero (charts-finale A): ticks on both axes, scale only
     expect(fig.querySelectorAll('.p3-plane-ticks[data-axis]')).toHaveLength(2);
     expect(fig.querySelector('.p3-plane-ticks.is-x').textContent).toContain('£0');
     expect(fig.querySelector('[data-axis-title="x"]').textContent).toBe('Cost to the public finances, £bn a year');
     expect(fig.querySelector('[data-axis-title="y"]').textContent).toBe('Absolute poverty rise, pp');
-    // one direct label per rule, each with both values; the main case's restate step 1 (data-axis)
+    // one direct label per rule, each with both values; the benchmark case's restate step 1 (data-axis)
     const labels = [...fig.querySelectorAll('ol.p3-plane-labels > li')];
-    expect(labels.map((l) => l.dataset.row)).toEqual(['uniform', 'junior', 'exposure', 'compression']);
+    expect(labels.map((l) => l.dataset.row)).toEqual(['uniform', 'junior', 'exposure']);
     const central = fig.querySelector('[data-row="exposure"] .p3-plane-vals');
     expect(central.textContent).toBe(`${fmtBn(rule('exposure').cost_bn)} · ${fmtPp(rule('exposure').poverty_pp)}`);
     expect([...central.querySelectorAll('[data-axis]')]).toHaveLength(2);
     expect(fig.querySelectorAll('.p3-plane-dot.is-ring')).toHaveLength(1);
-    // the stress test is named, not drawn or printed
-    expect(fig.querySelector('.p3-plane-stress').textContent).not.toMatch(/\d/);
   });
 
   it('derives the margin sentences and the aria sentence from the signs, and names each margin’s dots', () => {
@@ -637,7 +643,7 @@ describe('Part3', () => {
     const G = D.per_pound_20.gross_cut_bn;
     const def = fig.querySelector('.p3-margin-def').textContent.replace(/\s+/g, ' ').trim();
     expect(def).toBe(`Each pair removes the same gross pay${Number.isFinite(G) ? `, ${fmtBn(G)} a year` : ''}: as job loss, or as wage cuts graded by each occupation’s AI exposure, with no jobs lost.`);
-    expect(fig.querySelector('.p3-margin-note').textContent).toBe(`Means of ${D.per_pound_20.draws} paired draws, so job loss differs slightly from the main case above. Job loss alone: ${fmtPenceRange(D.per_pound_20.job_loss.min_p, D.per_pound_20.job_loss.max_p)} across them.`);
+    expect(fig.querySelector('.p3-margin-note').textContent).toBe(`Means of ${D.per_pound_20.draws} paired draws, so job loss differs slightly from the benchmark case above. Job loss alone: ${fmtPenceRange(D.per_pound_20.job_loss.min_p, D.per_pound_20.job_loss.max_p)} across them.`);
     const all = container.querySelector('#p3-changes').textContent;
     for (const s of ['each with its own unit line', 'across draws)', 'these 20 draws', 'sized to the same gross earnings loss', 'holds the other two at main settings']) expect(all, s).not.toContain(s);
     expect(container.querySelector('#p3-changes figure').textContent.match(/same gross/g)).toHaveLength(1);
@@ -679,10 +685,23 @@ describe('Part3', () => {
   it('gives each one-card scene a Replay button and plays it again', () => {
     const { container } = renderPart();
     const buttons = container.querySelectorAll('.ch-icon-btn[aria-label="Replay the animation"]');
-    expect(buttons.length).toBe(5);
+    expect(buttons.length).toBe(6);
     buttons.forEach((b) => expect(b.getAttribute('aria-label')).toBe('Replay the animation'));
     act(() => fireEvent.click(buttons[0]));
-    expect(container.querySelector('#p3-central .p3-scene')).not.toBeNull();
+    expect(container.querySelector('#p3-main .p3-scene')).not.toBeNull();
+  });
+
+  it('leads with the main case: its figures and time out of work are the data’s', () => {
+    const { container } = renderPart();
+    const el = container.querySelector('#p3-main');
+    expect(PRICE_MOVES_COST).toBe(MC.ai_costly.cost_bn > 1.5 * MC.ai_free.cost_bn && Math.abs(MC.ai_costly.poverty_pp - MC.ai_free.poverty_pp) < 0.05);
+    expect(COSTLY_PCT).toBe(70);
+    expect([...el.querySelectorAll('.p3-main-spells .p3-row-value')].map((x) => x.textContent)).toEqual(MC.time_out.map((s) => `${s.share_pct}%`));
+    expect(MC.time_out.map((s) => s.months)).toEqual([0, 3, 6, 9, 12]);
+    expect(el.querySelector('#p3-main-step-2 .p3-step-line').textContent).toBe(`Absolute poverty rises by ${MC.ai_free.poverty_pp.toFixed(2)}pp. The cost is ${fmtBn(MC.ai_free.cost_bn)} a year, or ${fmtBn(MC.ai_costly.cost_bn)} if AI is costly`);
+    // the main case comes before the handover, and the benchmark after it
+    const order = [...container.querySelectorAll('#p3-main, .p3-handover, #p3-central')].map((x) => x.id || 'handover');
+    expect(order).toEqual(['p3-main', 'handover', 'p3-central']);
   });
 
   it('keeps the dividend tax figure on Explore: the story says the asymmetry in words and links there', () => {

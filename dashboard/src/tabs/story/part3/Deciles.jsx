@@ -35,7 +35,7 @@ const TIPS = VALUES.map((v, i) => ({
     { name: 'Disposable income', value: fmtDecilePct(v), icon: 'deciles' },
     ...(i === 0 ? [{ name: 'Direction', value: 'depends on the ranking', icon: 'caveat' }] : []),
   ],
-  unit: `% change, before housing costs. Main case, ${MODEL_YEAR}, ${DEC.draws} draws. The household study.`,
+  unit: `% change, before housing costs. Benchmark case, ${MODEL_YEAR}, ${DEC.draws} draws. The household study.`,
 }));
 // the title is a finding (story-finding-titles-fable.md): deciles 2 to 9
 // all fall, each interval wholly below zero
@@ -198,7 +198,7 @@ function DecilesFigure({ ctx }) {
         fallback={!FALLS_2_9}
         y="% change in disposable income, before housing costs"
         x="by income decile (1 = bottom)"
-        unit={`Main case, ${MODEL_YEAR}, ${DEC.draws} draws. The household study.`}
+        unit={`Benchmark case, ${MODEL_YEAR}, ${DEC.draws} draws. The household study.`}
         replay={e.replay}
         source={<DecilesSource />}
       />

@@ -39,7 +39,7 @@ export function absorbGraph() {
 }
 
 // Statements about this run, from the data: whether it is smaller than the
-// main case and whether disposable income takes most of the loss.
+// benchmark case and whether disposable income takes most of the loss.
 export const SMALLER = CENTRAL_RATE != null && S.displacement_rate_pct < CENTRAL_RATE;
 export const MOST = S.total.disposable_bn > S.total.earnings_lost_bn / 2;
 

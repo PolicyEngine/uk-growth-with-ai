@@ -1,48 +1,38 @@
 import { describe, it, expect } from 'vitest';
 import D from '@/data/aiStudy2425.json';
-import { rulesWords, rulesTieWords, rulesTieFinding, rankingsWords, rankingsLead, costWords, takeupWords, takeupLead, displacedWords, rulesReviewWords, perPoundWords, policyWords } from './HouseholdsExplore.jsx';
+import { rulesWords, rulesTieWords, rulesTieFinding, rankingsWords, rankingsLead, costWords, takeupWords, takeupLead, displacedWords, perPoundWords, policyWords } from './HouseholdsExplore.jsx';
 import { linkAiFiles } from '@/tabs/explore/sources.jsx';
-import { RULE_MARGIN_PP, ruleName, rulesGap } from './figures.js';
+import { RULE_MARGIN_PP } from './figures.js';
 
 // Every comparison the Households page states is computed from the data
 // file, so these tests check the words against the data, not literal text.
 const L = (id) => D.ladder.find((r) => r.id === id);
 
 describe('households wording follows the data', () => {
-  it('rules: "least under the main rule" only when every other rule is at least the margin higher', () => {
+  it('rules: "least under the benchmark rule" only when every other rule is at least the margin higher', () => {
     const c = D.rules.find((r) => r.id === 'exposure');
     const others = D.rules.filter((r) => r.id !== 'exposure');
     // T15 and Fable round 6 S4: "least" only when every other rule raises
     // poverty by at least RULE_MARGIN_PP more than the main rule
     const clear = others.every((r) => r.poverty_pp - c.poverty_pp >= RULE_MARGIN_PP);
-    expect(rulesWords(D.rules).includes('least under the main rule')).toBe(clear);
-    if (!clear && others.every((r) => r.poverty_pp >= c.poverty_pp)) {
-      const near = others.filter((r) => r.poverty_pp - c.poverty_pp < RULE_MARGIN_PP);
-      // María re-review M11: the title states the result; the tie is the finding
-      expect(rulesWords(D.rules)).toBe('Poverty rises under every displacement rule');
-      expect(rulesTieFinding(D.rules).text).toContain('too close to rank across draws');
-      expect(rulesTieWords(D.rules)).toContain(`within ${rulesGap(D.rules)} of the main rule`);
-      for (const r of near) expect(rulesTieWords(D.rules)).toContain(ruleName(r.id).toLowerCase());
-    } else {
-      expect(rulesTieWords(D.rules)).toBeNull();
-    }
-    expect(rulesWords(D.rules).startsWith('Poverty rises under every displacement rule')).toBe(D.rules.every((r) => r.poverty_pp > 0));
+    const close = others.every((r) => Math.abs(r.poverty_pp - c.poverty_pp) < RULE_MARGIN_PP);
+    expect(rulesWords(D.rules).includes('least under the benchmark rule')).toBe(clear);
+    expect(rulesWords(D.rules).includes('about the same')).toBe(close);
   });
-  it('rules: the current data ties the main and younger workers rules, 0.03pp apart', () => {
-    // pins aiStudy2425.json as committed: main 2.4016pp, younger workers 2.4317pp
-    expect(rulesWords(D.rules)).toBe('Poverty rises under every displacement rule');
-    expect(rulesTieFinding(D.rules).text).toBe('The main rule (in proportion to exposure) and the younger workers rule give the smallest rises, +2.40pp and +2.43pp, too close to rank across draws.');
+  it('rules: with every rule inside the margin, above or below, none is ranked', () => {
+    // pins aiStudy2425.json as committed: 2.33 uniform, 2.26 younger workers, 2.30 benchmark
+    expect(rulesWords(D.rules)).toBe('Poverty rises by about the same under every displacement rule');
+    expect(rulesTieFinding(D.rules).text).toBe('The rules give similar poverty rises, +2.26pp, +2.30pp and +2.33pp, too close to rank across draws.');
     expect(rulesTieFinding(D.rules).text.split(/\s+/).length).toBeLessThanOrEqual(25);
-    expect(rulesTieWords(D.rules)).toBe('The younger workers rule is within 0.03pp of the main rule on poverty.');
   });
-  it('rules: a clear margin keeps "least under the main rule"; a lower rule is counted', () => {
+  it('rules: a clear margin keeps "least under the benchmark rule"; a lower rule is counted', () => {
     const r = (id, poverty_pp) => ({ id, poverty_pp });
-    expect(rulesWords([r('exposure', 2), r('junior', 2.1), r('uniform', 2.5)])).toBe('Poverty rises under every displacement rule, least under the main rule');
+    expect(rulesWords([r('exposure', 2), r('junior', 2.1), r('uniform', 2.5)])).toBe('Poverty rises under every displacement rule, least under the benchmark rule');
     expect(rulesTieWords([r('exposure', 2), r('junior', 2.1), r('uniform', 2.5)])).toBeNull();
     // two rules tied with the main one: too long to name in 14 words, counted
     expect(rulesWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('Poverty rises under every displacement rule');
-    expect(rulesTieWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('The younger workers and uniform rules are within 0.08pp of the main rule on poverty.');
-    expect(rulesWords([r('exposure', 2), r('junior', 1.9), r('uniform', 2.5)])).toBe('Poverty rises under every displacement rule; 1 of the other 2 raise it at least as much as the main rule');
+    expect(rulesTieWords([r('exposure', 2), r('junior', 2.04), r('uniform', 2.08), r('compression', 3)])).toBe('The younger workers and uniform rules are within 0.08pp of the benchmark rule on poverty.');
+    expect(rulesWords([r('exposure', 2), r('junior', 1.9), r('uniform', 2.5)])).toBe('Poverty rises under every displacement rule; 1 of the other 2 raise it at least as much as the benchmark rule');
     expect(rulesTieWords([r('exposure', 2), r('junior', 1.9), r('uniform', 2.5)])).toBeNull();
   });
   it('rules: the title stays within the 14-word card-title limit in every tie', () => {
@@ -98,16 +88,6 @@ describe('households wording follows the data', () => {
     expect(t).toMatch(/^Entitled displaced workers would claim UC/);
     expect(t.split(/\s+/).length).toBeLessThanOrEqual(14);
     expect(t).not.toContain(`${Math.round(X.claim_uc.value)}%`);
-  });
-  // Fable round 7, N4: the pattern across rules from the data, and "not
-  // decomposed" (the extract gives no split)
-  it('rules: the higher-earner tilt line holds in the data, and is said not decomposed', () => {
-    const p = (id) => D.rules.find((r) => r.id === id).poverty_pp;
-    const w = rulesReviewWords(D.rules);
-    expect(w.includes('Both rules that tilt job loss towards higher earners raise poverty more than the main rule.')).toBe(p('compression') > p('exposure') && p('klein_top_loaded') > p('exposure'));
-    if (w.some((l) => /higher earners|Top-loaded/.test(l))) expect(w.some((l) => /^Not decomposed/.test(l))).toBe(true);
-    const r = (id, poverty_pp, cost_bn = 1) => ({ id, poverty_pp, cost_bn, cost_sd_bn: 0 });
-    expect(rulesReviewWords([r('exposure', 2), r('compression', 1.9), r('klein_top_loaded', 1.8)])).toEqual([]);
   });
   it('result file names link to the study at the data file commit', () => {
     const parts = linkAiFiles('results/low.json: x');

@@ -70,7 +70,7 @@ const CENTRAL_PCT = Number(/([\d.]+)% prescribed/.exec(D.headline.central_displa
 // Inputs the page types (no confirmed data key): each said once here, so a
 // Key settings header and its row's body cannot disagree. The grid of
 // displacement shares, the new-style JSA duration, and the draws behind the
-// variants (the main case's count is read from the data).
+// variants (the benchmark case's count is read from the data).
 const GRID_PCT = [0, 10];
 const JSA_WEEKS = 26;
 const DRAWS_VARIANTS = 20;
@@ -84,8 +84,8 @@ const SECTIONS = [
 ];
 
 // The flow's boxes and arrows (Method redesign, 5.2): only what the study
-// has. Exposure sets each group's share of the job losses in the main case
-// (not under the Uniform rule), so its arrow names the main case; the cost
+// has. Exposure sets each group's share of the job losses in the benchmark case
+// (not under the Uniform rule), so its arrow names the benchmark case; the cost
 // comes out of the tax-benefit step beside the incomes, not after them.
 const FLOW = {
   boxes: {
@@ -98,7 +98,7 @@ const FLOW = {
   },
   links: [
     { id: 'ad', from: 'a', to: 'd', label: 'the households it runs on' },
-    { id: 'bc', from: 'b', to: 'c', label: 'sets each group’s share, in the main case' },
+    { id: 'bc', from: 'b', to: 'c', label: 'sets each group’s share, in the benchmark case' },
     { id: 'cd', from: 'c', to: 'd', label: 'changed earnings and capital income' },
     { id: 'de1', from: 'd', to: 'e1', label: 'income after taxes and benefits' },
     { id: 'de2', from: 'd', to: 'e2', label: 'taxes lost, benefits paid' },
@@ -193,9 +193,10 @@ export default function HouseholdsMethod() {
                       { icon: 'version', text: `Release bundle: policyengine.py ${M.policyengine}.` },
                       { icon: 'tax', text: `Income tax, National Insurance and benefits for ${MODEL_YEAR}.` },
                       { icon: 'poverty', text: <>Incomes: {l('hbai', 'DWP Households Below Average Income (HBAI)')}, before and after housing costs.</> },
+                      { icon: 'caveat', text: <>Baseline poverty is <In>{D.baseline.absolute_bhc_pct.value.toFixed(1)}%</In>; official statistics give <In>15.9%</In>.</> },
                       { icon: 'cost', text: 'The cost is the fall in the government balance.' },
                       { icon: 'finances', text: 'It counts income tax, employee and employer NI, and benefits.' },
-                      { icon: 'excluded', text: 'No corporation tax; household spending held at baseline.' },
+                      { icon: 'excluded', text: 'Benchmark: no corporation tax; household spending held at baseline.' },
                     ]}
                   />
                 </InfoCard>
@@ -228,13 +229,13 @@ export default function HouseholdsMethod() {
                 <InfoCard icon={iconFor('jobLoss')} title="Job loss">
                   <Items
                     items={[
-                      { icon: 'jobLoss', text: <>Main case: <In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced.</> },
+                      { icon: 'jobLoss', text: <>Benchmark case: <In>{fmtInputPct(CENTRAL_PCT)}</In> of employees displaced.</> },
                       { icon: 'source', text: <>{l('doorley')}&rsquo;s Irish design, which the study follows.</> },
                       { icon: 'source', text: 'They take it from a Goldman Sachs scenario (Briggs and Kodnani, 2023).' },
                       { icon: 'timing', text: 'About a decade of adoption, here in one year: an impact-year test.' },
                       // the OBR figure: \genObrFrsSubstitutionPct in the paper's values_generated.tex (FRS 2026, Box 4.1)
                       { icon: 'compare', text: <>{l('obrFrs', 'OBR')}, for scale: around <In>10%</In> of workers face substitution within ten years.</> },
-                      { icon: 'range', text: <>Grid: <In>{GRID_PCT[0]}–{GRID_PCT[1]}%</In> displacement; presets at <In>1%</In> and <In>13%</In>.</> },
+                      { icon: 'range', text: <>Grid: <In>{GRID_PCT[0]}–{GRID_PCT[1]}%</In> displacement.</> },
                       { icon: 'deciles', text: 'Shared between groups by employment times exposure.' },
                       { icon: 'draws', text: 'Records drawn at random within each group.' },
                       { icon: 'excluded', text: 'Earnings, hours, pension contributions and statutory pay set to zero.' },
@@ -266,22 +267,37 @@ export default function HouseholdsMethod() {
               </div>
               <UsedBy id="hm-shock" />
             </SettingRow>
-            <SettingRow id="hm-rules" icon="jobLoss" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Four other rules; wage cuts in place of job loss">
+            <SettingRow id="hm-main" icon="scenario" setting="The main case" uses={<>The same <In>{fmtInputPct(CENTRAL_PCT)}</In> of employees, with UK evidence on what follows</>} also={<>AI free to firms, or taking <In>{100 - D.main_case.ai_costly.saving_kept_by_firms_pct}%</In> of the saving</>}>
               <p className="mx-setting-lead">
-                <IconText icon="draws">Five rules share out the same expected number of job losses.</IconText>
-              </p>
-              <p className="hm-text">
-                <IconText icon="rule">The five rules and the policy variants are the study&rsquo;s designs: {l('methods')}.</IconText>
+                <IconText icon="compare">The benchmark follows the Irish study’s conventions. The main case replaces them with UK evidence where it exists.</IconText>
               </p>
               <Items
                 className="hm-items"
                 items={[
-                  { icon: 'ai', text: <><b>{methodName('exposure')}</b>, the main case: {RULE_DEFS.exposure}.</> },
+                  { icon: 'timing', text: 'Time out of work: from ONS unemployment durations, up to a year.' },
+                  { icon: 'pay', text: <>Pay on return: <In>{Math.abs(D.main_case.pay_on_return_pct)}%</In> lower.</> },
+                  { icon: 'jobKeep', text: 'Pay of those who keep their jobs: unchanged.' },
+                  { icon: 'takeUp', text: <>New-style JSA: <In>{D.main_case.jsa_takeup_pct}%</In> of those eligible claim it.</> },
+                  { icon: 'workers', text: 'Public-sector employees: half as likely to lose their job.' },
+                  { icon: 'tax', text: 'Firms’ saving becomes profit, and corporation tax on it is counted.' },
+                  { icon: 'caveat', text: 'AI’s cost to firms is the study’s choice; it reports both ends.' },
+                ]}
+              />
+              <UsedBy id="hm-main" />
+            </SettingRow>
+            <SettingRow id="hm-rules" icon="jobLoss" setting="Who loses the job" uses={RULE_NAMES.exposure.plain} also="Two other rules; wage cuts in place of job loss">
+              <p className="mx-setting-lead">
+                <IconText icon="draws">Three rules share out the same expected number of job losses.</IconText>
+              </p>
+              <p className="hm-text">
+                <IconText icon="rule">The rules and the policy variants are the study&rsquo;s designs: {l('methods')}.</IconText>
+              </p>
+              <Items
+                className="hm-items"
+                items={[
+                  { icon: 'ai', text: <><b>{methodName('exposure')}</b>, the benchmark case: {RULE_DEFS.exposure}.</> },
                   { icon: 'age', text: <><b>{methodName('junior')}:</b> {RULE_DEFS.junior}.</> },
-                  { icon: 'pay', text: <><b>{methodName('compression')}:</b> {RULE_DEFS.compression}.</> },
                   { icon: 'draws', text: <><b>{methodName('uniform')}:</b> {RULE_DEFS.uniform}.</> },
-                  { icon: 'limit', text: <><b>{methodName('klein_top_loaded')}:</b> {RULE_DEFS.klein_top_loaded}.</> },
-                  { icon: 'deciles', text: 'It loads displacement on above-median earners: an upper stress case.' },
                 ]}
               />
               <Items
@@ -328,23 +344,23 @@ export default function HouseholdsMethod() {
               />
               <UsedBy id="hm-takeup" />
             </SettingRow>
-            <SettingRow id="hm-draws" icon="draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, main case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
+            <SettingRow id="hm-draws" icon="draws" setting="Draws and spread" uses={`Mean of ${D.headline.central_cost.draws} draws, benchmark case`} also={<><In>{DRAWS_VARIANTS}</In> draws and <In>{DRAWS_ONE === 1 ? 'one' : DRAWS_ONE}</In> draw for the variants</>}>
               <p className="mx-setting-lead">
                 <IconText icon="draws">Who is displaced is random: each result is a mean over draws, whose counts the study chose ({l('methods')}).</IconText>
               </p>
               <KeyFacts
                 className="mx-facts-row"
                 facts={[
-                  { icon: 'draws', value: '50', label: 'draws: main case, five rules, policy responses' },
-                  { icon: 'draws', value: `${DRAWS_VARIANTS}`, label: 'draws: channel split, take-up and JSA, wage cuts', sub: 'also OBR-sized; capital and duration break-evens' },
-                  { icon: 'caveat', value: `${DRAWS_ONE}`, label: 'draw (seed 0): the wage break-even and a few labelled sensitivities' },
+                  { icon: 'draws', value: '50', label: 'draws: benchmark case, three rules, policy responses' },
+                  { icon: 'draws', value: `${DRAWS_VARIANTS}`, label: 'draws: channel split, take-up and JSA, wage cuts', sub: 'also OBR-sized; the three break-evens' },
+                  { icon: 'caveat', value: `${DRAWS_ONE}`, label: 'draw (seed 0): a few labelled sensitivities' },
                 ]}
               />
               <Items
                 className="hm-items"
                 items={[
                   { icon: 'data', text: <>Uneven weights: {M.employee_rows} employee records, effective sample about {M.kish_n}.</> },
-                  { icon: 'range', text: <>Realised displaced: {M.displaced_min_m} to {M.displaced_max_m} million across the 50 main-case draws.</> },
+                  { icon: 'range', text: <>Realised displaced: {M.displaced_min_m} to {M.displaced_max_m} million across the 50 benchmark draws.</> },
                   { icon: 'caveat', text: 'A standard deviation shows how much a single draw can vary.' },
                   { icon: 'limit', text: 'It is not a confidence interval.' },
                   { icon: 'limit', text: 'Neither it nor a mean’s standard error reflects sampling or assumption uncertainty.' },
@@ -364,10 +380,11 @@ export default function HouseholdsMethod() {
         >
           <ul className="mx-limit-grid hm-out-grid">
             {[
-              ['excluded', 'No re-employment, partners’ hours, redundancy pay or drawing on savings.'],
-              ['timing', 'A one-year stock of job loss.'],
+              ['excluded', 'No partners’ extra hours, redundancy pay or drawing on savings.'],
+              ['jobLoss', 'Benchmark only: no re-employment.'],
+              ['timing', 'The headline cases put all job loss in one year.'],
               ['model', 'Not linked to the macro model: no prices, wages or interest rates.'],
-              ['tax', 'No corporation tax, VAT or other indirect taxes.'],
+              ['tax', 'No VAT or other indirect taxes; benchmark: no corporation tax.'],
               ['finances', 'The public-sector pay bill of the displaced is outside the balance.'],
               ['benefits', 'Council tax reduction does not respond to the lost earnings.'],
               ['limit', 'The benefit cap applies without its nine-month grace period.'],

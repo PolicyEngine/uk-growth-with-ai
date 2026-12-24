@@ -110,8 +110,8 @@ export const LENSES = [
       { text: 'Who loses income', to: 'p3-deciles', scene: 'where the loss falls' },
       // the main case's second step lights poverty and the Gini together;
       // inequality has no scene or step of its own
-      { text: 'Poverty', to: 'p3-central-step-2', scene: 'the main case' },
-      { text: 'Inequality', to: 'p3-central-step-2', scene: 'the main case' },
+      { text: 'Poverty', to: 'p3-main-step-2', scene: 'the main case' },
+      { text: 'Inequality', to: 'p3-main-step-2', scene: 'the main case' },
     ],
     outside: [
       { text: 'Change over time', tip: 'The years after the first: recovery and prices' },
@@ -335,7 +335,7 @@ export default function TwoLenses() {
                 +{Number(M.survivor_wage_pct)}%
               </NavLink>
             </p>
-            <p className="lens-pay-sub">The study assumes this rise for those still in work, {MODEL_YEAR}.</p>
+            <p className="lens-pay-sub">The benchmark case assumes this rise for those still in work, {MODEL_YEAR}; the main case assumes none.</p>
           </div>
         </div>
         <div className="lens-pay-src">

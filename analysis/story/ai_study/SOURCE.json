@@ -1,10 +1,10 @@
 {
   "repo": "PolicyEngine/uk-ai-study",
   "branch": "main",
-  "pr": 18,
+  "pr": 65,
   "pr_status": "merged",
-  "merged_utc": "2026-11-16T11:07:18Z",
-  "commit": "cd54488daa4780f38461463cd9c7553db4e02e74",
-  "pr_head": "594ace4",
-  "fetched": "2026-11-16"
+  "merged_utc": "2026-12-23T16:20:02Z",
+  "commit": "a554f43f79b5a4ac055180e0c08cb77fd1b39037",
+  "pr_head": "4fe7853",
+  "fetched": "2026-12-24"
 }

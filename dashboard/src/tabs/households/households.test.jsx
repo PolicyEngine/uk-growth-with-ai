@@ -10,7 +10,7 @@ import Part3 from '@/tabs/story/Part3.jsx';
 import HouseholdsExplore, { SECTIONS, VARIANT_ARROWS, costSteps } from './HouseholdsExplore.jsx';
 import { fmtBn, fmtBn2, fmtDecilePct, fmtPp, fmtShare as fmtShareT } from '@/tabs/story/part3/format.js';
 import HouseholdsMethod from './HouseholdsMethod.jsx';
-import { FIG, RULE_NAMES, counts, fmtGiniPts, householdsFigures, methodName, storyFigures } from './figures.js';
+import { FIG, RULE_MARGIN_PP, RULE_NAMES, counts, fmtGiniPts, householdsFigures, methodName, storyFigures } from './figures.js';
 import { CAVEAT_GREY, DESTS, absorbGraph } from './Absorb.jsx';
 import { imbalances } from '@/components/story/Sankey.jsx';
 import { Plane, ticksBetween } from './charts.jsx';
@@ -59,16 +59,16 @@ describe('HouseholdsExplore', () => {
     for (const s of SECTIONS) expect(container.querySelector(`#${s.id} h2`).textContent).toBe(s.title);
     // the main-case strip (Households redesign, R2): four link tiles, each
     // to a card that prints its measure, every value a restated figure
-    const strip = container.querySelector('ul.hh-strip[aria-label="Main-case headlines"]');
+    const strip = container.querySelector('ul.hh-strip[aria-label="Main case headlines"]');
     const tiles = [...strip.querySelectorAll(':scope > li > a.hh-tile')];
-    expect(tiles.map((a) => a.getAttribute('href').split('#')[1])).toEqual(['hh-cost-lines', 'hh-rules', 'hh-ladder', 'hh-policy']);
+    expect(tiles.map((a) => a.getAttribute('href').split('#')[1])).toEqual(['hh-main-case', 'hh-main-case', 'hh-main-case', 'hh-policy']);
     for (const a of tiles) expect(container.querySelector(`#${a.getAttribute('href').split('#')[1]}`)).not.toBeNull();
     const resp = D.policy.rows.filter((r) => r.family === 'exposure');
     const costs = resp.map((r) => r.cost_bn);
     expect(tiles.map((a) => a.querySelector('.hh-tile-value').textContent)).toEqual([
-      fmtBn(D.headline.central_cost.value),
-      fmtPp(D.headline.central_poverty.value),
-      fmtGiniPts(D.headline.central_gini.value),
+      `${fmtBn(D.main_case.ai_free.cost_bn)} to ${fmtBn(D.main_case.ai_costly.cost_bn)}`,
+      fmtPp(D.main_case.ai_free.poverty_pp),
+      '+0.05 to +0.11',
       `${fmtBn(Math.min(...costs))} to ${fmtBn(Math.max(...costs))}`,
     ]);
     for (const a of tiles) {
@@ -80,8 +80,8 @@ describe('HouseholdsExplore', () => {
     }
     expect(tiles.map((a) => a.querySelector('.hh-tile-label').textContent)).toEqual(['Net cost to the public finances', 'Absolute poverty', 'Gini', 'Three policy responses']);
     // the responses tile: cost, and the poverty side in words, never cost alone (push E, N13)
-    expect(tiles[3].textContent).toContain(resp.every((r) => r.poverty_pp < 0) ? 'cost a year on top of the main case; each lowers poverty' : 'cost a year on top of the main case; poverty effects vary');
-    expect(container.querySelector('.hh-strip-cap').textContent).toBe(`Main case · mean of ${D.headline.central_cost.draws} draws`);
+    expect(tiles[3].textContent).toContain(resp.every((r) => r.poverty_pp < 0) ? 'cost a year on top of the benchmark case; each lowers poverty' : 'cost a year on top of the benchmark case; poverty effects vary');
+    expect(container.querySelector('.hh-strip-cap').textContent).toBe('Main case; the policy responses are for the benchmark case');
     // the status comes from the data file: "Provisional" once while the
     // study is provisional, not at all once it is merged
     if (D.provisional === false) {
@@ -101,7 +101,7 @@ describe('HouseholdsExplore', () => {
   it('gives each card its finding as the title, one story link in the foot (none on the policy card), no Replay, no row links', () => {
     const { container } = render(<HouseholdsExplore />);
     const cards = [...container.querySelectorAll('article.card')];
-    const anchors = { 'hh-cost-lines': 'p3-central-step', 'hh-per-pound': 'p3-margin-step', 'hh-ladder': 'p3-margin-step', 'hh-rules': 'p3-rules-step', 'hh-displaced': 'p3-pound', 'hh-rankings': 'p3-deciles-step', 'hh-policy': null };
+    const anchors = { 'hh-main-case': null, 'hh-five-years': null, 'hh-cost-lines': 'p3-central-step', 'hh-per-pound': 'p3-margin-step', 'hh-ladder': 'p3-margin-step', 'hh-rules': 'p3-rules-step', 'hh-displaced': 'p3-pound', 'hh-rankings': 'p3-deciles-step', 'hh-policy': null };
     expect(cards.map((c) => c.id)).toEqual(Object.keys(anchors));
     for (const card of cards) {
       const title = flat(card.querySelector('.card-head h3 > span'));
@@ -143,7 +143,7 @@ describe('HouseholdsExplore', () => {
     expect(card.querySelectorAll('.hh-wf-guide')).toHaveLength(rows.length);
     const netRow = card.querySelector('tr[data-row="net"]');
     expect(netRow.classList.contains('is-main')).toBe(true);
-    expect(flat(netRow.querySelector('th'))).toBe('Net cost (main case)');
+    expect(flat(netRow.querySelector('th'))).toBe('Net cost (benchmark case)');
     const netVal = netRow.querySelector('td.hh-tbl-num [data-axis]');
     expect(netVal.textContent).toBe(fmtBn(D.cost_components.total_bn));
     expect(text(card)).not.toContain(fmtBn(D.cost_components.total_bn));
@@ -168,12 +168,12 @@ describe('HouseholdsExplore', () => {
         expect(cells[2], `${id} ${r.dataset.row}`).toMatch(/^[+−]\d+\.\d\d points$/);
       }
     }
-    // the main case: a ring and weight 600, the words "(main case)", no tint
+    // the benchmark case: a ring and weight 600, the words "(benchmark case)", no tint
     for (const id of ['hh-ladder', 'hh-rules']) {
       const main = container.querySelectorAll(`#${id} tbody tr.is-main`);
       expect(main, id).toHaveLength(1);
       expect(main[0].querySelector('.hh-pt-key.is-ring'), id).not.toBeNull();
-      expect(flat(main[0].querySelector('th')), id).toMatch(/\(main case\)$/);
+      expect(flat(main[0].querySelector('th')), id).toMatch(/\(benchmark case\)$/);
     }
     expect(container.querySelectorAll('#hh-policy tr.is-main')).toHaveLength(0);
   });
@@ -217,7 +217,9 @@ describe('HouseholdsExplore', () => {
     }
     // moved to More info, not dropped
     const fold = (id) => container.querySelector(`#${id} [data-more-info]`).textContent;
-    expect(fold('hh-rules')).toMatch(/top-loaded extreme case costs/);
+    // the two caution lines on the new cards
+    expect(fold('hh-main-case')).toMatch(/counts no corporation tax, so the two costs are not directly comparable/);
+    expect(fold('hh-five-years')).toMatch(/Not to be added to the one-year results/);
     expect(fold('hh-ladder')).toMatch(/Wage cuts of the same gross size/);
     expect(fold('hh-per-pound')).toMatch(/On one draw \(seed 0\)/);
     // the costing basis is said once, under the plane, not in More info
@@ -240,7 +242,7 @@ describe('HouseholdsExplore', () => {
     for (const [a, b] of VARIANT_ARROWS) expect(obr(a)).toBe(obr(b));
     const { container } = render(<HouseholdsExplore />);
     const groups = [...container.querySelectorAll('#hh-ladder .hh-tbl-group')].map(flat);
-    expect(groups[0]).toBe('Main shock');
+    expect(groups[0]).toBe('Benchmark shock');
     expect(groups[1]).toMatch(/^OBR-sized shock, \S+% of employees displaced$/);
   });
 
@@ -279,14 +281,14 @@ describe('HouseholdsExplore', () => {
   it('labels the plane dots directly with the rules’ plain names, plain dots with no icons; the extreme case on the scale', () => {
     const { container } = render(<HouseholdsExplore />);
     const labs = [...container.querySelectorAll('#hh-rules .hh-pt-lab')].map((l) => l.textContent);
-    expect(labs).toEqual(['uniform', 'junior', 'exposure', 'compression', 'klein_top_loaded'].map((id) => RULE_NAMES[id].short));
+    expect(labs).toEqual(['uniform', 'junior', 'exposure'].map((id) => RULE_NAMES[id].short));
     expect(container.querySelectorAll('.hh-pt svg, .hh-pt-key svg')).toHaveLength(0);
-    expect([...container.querySelectorAll('#hh-ladder .hh-pt-lab')].map((l) => l.textContent)).toEqual(['Main case', 'Full take-up', 'Plus JSA', 'Wage cuts', 'OBR-sized shock']);
+    expect([...container.querySelectorAll('#hh-ladder .hh-pt-lab')].map((l) => l.textContent)).toEqual(['Benchmark case', 'Full take-up', 'Plus JSA', 'Wage cuts', 'OBR-sized shock']);
     expect(container.querySelector('#hh-rules .hh-off-val, #hh-rules .hh-arrow.is-off')).toBeNull();
     expect(container.querySelector('#hh-rules').textContent).not.toMatch(/at the arrow/);
     // R1-15: no study term on Explore; plain names only
     expect(container.textContent).not.toMatch(/[Jj]unior-tilted|[Ee]xpertise compression|\bCompression\b|exposure-proportional/);
-    for (const id of ['uniform', 'junior', 'compression']) expect(container.querySelector(`#hh-rules tr[data-row="${id}"] th .hh-tbl-name`).textContent.trim()).toBe(RULE_NAMES[id].plain);
+    for (const id of ['uniform', 'junior']) expect(container.querySelector(`#hh-rules tr[data-row="${id}"] th .hh-tbl-name`).textContent.trim()).toBe(RULE_NAMES[id].plain);
     // axis titles name the quantity only; the ticks carry the units
     expect([...container.querySelectorAll('#hh-rules [data-axis-title]')].map((t) => t.textContent)).toEqual(['Rise in absolute poverty', 'Cost to the public finances']);
   });
@@ -317,8 +319,8 @@ describe('HouseholdsExplore', () => {
   it('gives every chart card a download, titled with the old topic name', () => {
     const { container } = render(<HouseholdsExplore />);
     const cards = container.querySelectorAll('article.card');
-    // seven: where a lost pound goes is back in the Story (item 19)
-    expect(cards.length).toBe(7);
+    // nine: the main case and the five years joined on 24 Dec 2026
+    expect(cards.length).toBe(9);
     cards.forEach((c) => expect(c.querySelector('.download button'), c.id).not.toBeNull());
   });
 
@@ -429,11 +431,11 @@ describe('Households finding lines hold in the data', () => {
       expect(lad(b).poverty_pp, b).toBeLessThan(lad(a).poverty_pp);
     }
   });
-  it('poverty rises under every rule, more than centrally under the other four', () => {
+  it('poverty rises under every rule, and by about the same', () => {
     const central = D.rules.find((r) => r.id === 'exposure').poverty_pp;
     for (const r of D.rules) {
       expect(r.poverty_pp, r.id).toBeGreaterThan(0);
-      if (r.id !== 'exposure') expect(r.poverty_pp, r.id).toBeGreaterThan(central);
+      if (r.id !== 'exposure') expect(Math.abs(r.poverty_pp - central), r.id).toBeLessThan(RULE_MARGIN_PP);
     }
   });
   it('each policy response lowers poverty and the Gini', () => {
@@ -450,7 +452,7 @@ describe('Households finding lines hold in the data', () => {
 });
 
 describe('Where a lost pound goes (the Story again, item 19; Explore links to it)', () => {
-  it('builds the Sankey from the OBR-sized run, with inflows equal to outflows at every node, and says it is not the main case', () => {
+  it('builds the Sankey from the OBR-sized run, with inflows equal to outflows at every node, and says it is not the benchmark case', () => {
     const S = D.sankey;
     const g = absorbGraph();
     expect(imbalances(g)).toEqual([]);
@@ -464,8 +466,8 @@ describe('Where a lost pound goes (the Story again, item 19; Explore links to it
     for (const d of DESTS) expect(inn[d.id]).toBeCloseTo(S.total[d.key], 3);
     S.deciles.forEach((f, i) => expect(out[`d${i + 1}`]).toBeCloseTo(f.earnings_lost_bn, 3));
     S.deciles.forEach((f) => expect(f.tax_ni_bn + f.benefits_bn + f.other_bn + f.disposable_bn).toBeCloseTo(f.earnings_lost_bn, 3));
-    for (const [k, v] of [['earnings_lost_bn', '£24.0bn'], ['tax_ni_bn', '£6.5bn'], ['benefits_bn', '£0.4bn'], ['other_bn', '£1.3bn'], ['disposable_bn', '£15.8bn']]) expect(fmtBn(S.total[k])).toBe(v);
-    expect(fmtBn(S.employer_ni_bn)).toBe('£3.2bn');
+    for (const [k, v] of [['earnings_lost_bn', '£22.9bn'], ['tax_ni_bn', '£6.1bn'], ['benefits_bn', '£0.4bn'], ['other_bn', '£1.1bn'], ['disposable_bn', '£15.2bn']]) expect(fmtBn(S.total[k])).toBe(v);
+    expect(fmtBn(S.employer_ni_bn)).toBe('£3.1bn');
     // decile 1 grey, nodes and ribbons, and no other
     expect(g.nodes.filter((n) => n.color === CAVEAT_GREY).map((n) => n.id)).toEqual(['d1']);
     for (const l of g.links) expect(l.color === CAVEAT_GREY).toBe(l.source === 'd1');
@@ -487,14 +489,14 @@ describe('the rules\u2019 names', () => {
       if (n.study) expect(m.match(new RegExp(`\\(${n.study}\\)`, 'g')), id).toHaveLength(1);
     }
     const story = render(<Part3 part={{ id: 'story-part-3', n: 3, icon: 'usersRound', kicker: 'Part 3', title: 'A model of households' }} />).container.textContent.toLowerCase();
-    for (const id of ['uniform', 'junior', 'exposure', 'compression']) expect(story, id).toContain(RULE_NAMES[id].plain.toLowerCase());
+    for (const id of ['uniform', 'junior', 'exposure']) expect(story, id).toContain(RULE_NAMES[id].plain.toLowerCase());
   });
 });
 
 describe('HouseholdsMethod', () => {
   it('covers data, exposure, the shock, rules, take-up, draws, what it leaves out and vintages', () => {
     const { container } = render(<HouseholdsMethod />);
-    for (const id of ['hm-pipeline', 'hm-settings', 'hm-data', 'hm-exposure', 'hm-shock', 'hm-rules', 'hm-takeup', 'hm-draws', 'hm-out', 'hm-sources', 'hm-vintage'])
+    for (const id of ['hm-pipeline', 'hm-settings', 'hm-data', 'hm-exposure', 'hm-shock', 'hm-main', 'hm-rules', 'hm-takeup', 'hm-draws', 'hm-out', 'hm-sources', 'hm-vintage'])
       expect(container.querySelector(`#${id}`), id).not.toBeNull();
     const t = container.textContent;
     expect(t).toContain(D.model_year_label);
@@ -513,12 +515,12 @@ describe('HouseholdsMethod', () => {
   });
 
   // Method redesign, section 5: the model pages' one anatomy, a true flow
-  it('reads in the model pages’ anatomy: a flow, six closed rows, what it leaves out, sources', async () => {
+  it('reads in the model pages’ anatomy: a flow, seven closed rows, what it leaves out, sources', async () => {
     const { container } = render(<HouseholdsMethod />);
     const heads = [...container.querySelectorAll('.page-body > section > .section-heading h2')].map((h) => h.textContent);
     expect(heads).toEqual(['How it works', 'Key settings', 'What it leaves out', 'Sources']);
     const rows = [...container.querySelectorAll('.mx-setting')];
-    expect(rows.map((r) => r.id)).toEqual(['hm-data', 'hm-exposure', 'hm-shock', 'hm-rules', 'hm-takeup', 'hm-draws']);
+    expect(rows.map((r) => r.id)).toEqual(['hm-data', 'hm-exposure', 'hm-shock', 'hm-main', 'hm-rules', 'hm-takeup', 'hm-draws']);
     for (const r of rows) {
       expect(r.querySelector('.mx-setting-body').hidden, r.id).toBe(true);
       const uses = r.querySelectorAll('.mx-setting-body > .mx-uses');
@@ -531,17 +533,17 @@ describe('HouseholdsMethod', () => {
       c.querySelectorAll('[data-input]').forEach((n) => n.remove());
       expect(c.textContent, v.textContent).not.toMatch(/\d+(\.\d+)?%/);
     }
-    expect(container.querySelector('#hm-draws .mx-setting-uses').textContent).toContain(`Mean of ${D.headline.central_cost.draws} draws, main case`);
+    expect(container.querySelector('#hm-draws .mx-setting-uses').textContent).toContain(`Mean of ${D.headline.central_cost.draws} draws, benchmark case`);
     // the flow: six boxes, five arrows, none to the macro model
     const flow = container.querySelector('#hm-flow');
     expect(flow.querySelectorAll('.hflow-box')).toHaveLength(6);
     expect(flow.querySelectorAll('.hflow-link')).toHaveLength(5);
     expect(flow.textContent).not.toMatch(/macro model/i);
-    expect(flow.textContent).toContain('sets each group’s share, in the main case');
+    expect(flow.textContent).toContain('sets each group’s share, in the benchmark case');
     // each arrow names its two ends as written (PolicyEngine UK keeps its capitals)
     expect([...flow.querySelectorAll('.hflow-ends')].map((e) => e.textContent.trim())).toEqual(['AI exposure to the shock:', 'The shock to PolicyEngine UK:', 'Survey data to PolicyEngine UK:', 'PolicyEngine UK to household incomes:', 'PolicyEngine UK to public finances:']);
-    // the caution panel holds the nine tiles
-    expect(container.querySelector('#hm-out').closest('.caution-panel').querySelectorAll('.hm-out-tile')).toHaveLength(9);
+    // the caution panel holds the ten tiles
+    expect(container.querySelector('#hm-out').closest('.caution-panel').querySelectorAll('.hm-out-tile')).toHaveLength(10);
   });
 });
 

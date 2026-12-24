@@ -12,9 +12,7 @@ import { MINUS, fmtBn, fmtBn2, fmtDecilePct, fmtGbp, fmtMillions, fmtPct1, fmtPc
 export const RULE_NAMES = {
   uniform: { plain: 'Uniform', short: 'Uniform', study: null },
   junior: { plain: 'Younger workers', short: 'Younger workers', study: 'junior-tilted' },
-  exposure: { plain: 'By AI exposure', short: 'By AI exposure (main case)', study: 'exposure-proportional' },
-  compression: { plain: 'Exposed higher earners', short: 'Exposed higher earners', study: 'expertise compression' },
-  klein_top_loaded: { plain: 'Top-loaded extreme case', short: 'Top-loaded', study: null },
+  exposure: { plain: 'By AI exposure', short: 'By AI exposure (benchmark case)', study: 'exposure-proportional' },
 };
 export const ruleName = (id) => RULE_NAMES[id]?.plain ?? id;
 // What each rule does, in Household method's words: the one home of these
@@ -23,9 +21,7 @@ export const ruleName = (id) => RULE_NAMES[id]?.plain ?? id;
 export const RULE_DEFS = {
   exposure: 'in proportion to exposure',
   junior: 'higher odds under 25, same occupation quotas',
-  compression: 'doubled odds: top earnings third, above-median exposure',
   uniform: 'every employee equally likely',
-  klein_top_loaded: 'exposure times junior and wage-tier factors',
 };
 // Card 4's title (Explore > Households): the margin a rule's poverty rise
 // must clear above the main rule's before the title calls the main rule the
@@ -62,7 +58,7 @@ export function storyFigures() {
   const H = D.headline;
   const J = D.per_pound_20.job_loss;
   return [
-    // 1 the main case
+    // 1 the benchmark case
     fmtMillions(H.central_displaced.value), fmtBn(H.central_cost.value), fmtPp(H.central_poverty.value), fmtPct1(D.baseline.absolute_bhc_pct.value),
     fmtPp(H.central_poverty_relative.value), fmtPct1(D.baseline.relative_bhc_pct.value), fmtGiniPts(H.central_gini.value), fmtBn(H.central_cost.sd),
     fmtPp(H.central_poverty_ahc.value),
@@ -74,7 +70,7 @@ export function storyFigures() {
     ...D.deciles.values.slice(1).map(fmtDecilePct), fmtDecilePct(D.deciles.values[0]), fmtDecilePct(rk('pre_pension')[0]),
     fmtDecilePct(rk('hbai_excl_large_ppc')[0]),
     // 4 what changes the answer: four stylised rules (exposure: step 1, restated as an axis label)
-    ...['uniform', 'junior', 'compression'].flatMap((k) => [fmtBn(rule(k).cost_bn), fmtPp(rule(k).poverty_pp)]),
+    ...['uniform', 'junior'].flatMap((k) => [fmtBn(rule(k).cost_bn), fmtPp(rule(k).poverty_pp)]),
     // ... job loss against wage cuts
     fmtPence(J.min_p), fmtPence(J.max_p), fmtPence(J.government_p),
     // the gross pay each pair removes, in the margin panel's definition line once the build carries it
@@ -100,7 +96,13 @@ export function householdsFigures() {
   const X = D.displaced;
   // a cost line under £0.05bn in size prints two decimals (item 24)
   const small = (v) => (Math.abs(v) < 0.05 ? fmtBn2(v) : fmtBn(v));
+  const MC = D.main_case;
+  const last = (k) => D.five_years[k].years[D.five_years[k].years.length - 1];
   return [
+    // 0 the main case at both ends, and the fifth year on both paths
+    ...[MC.ai_free, MC.ai_costly].flatMap((x) => [fmtBn(x.cost_bn), fmtPp(x.poverty_pp), fmtGiniPts(x.gini_pp)]),
+    fmtBn(MC.ai_free.full_year_out.cost_bn), fmtPp(MC.ai_free.full_year_out.poverty_pp), fmtGiniPts(MC.ai_free.full_year_out.gini_pp),
+    ...['even', 'survey'].flatMap((k) => { const y = last(k); return [...[y.cost_a_free_bn, y.cost_a_costly_bn, y.cost_b_free_bn, y.cost_b_costly_bn].map(fmtBn), fmtPp(y.poverty_pp)]; }),
     // 1 the cost lines (the net: the Story's, restated)
     ...D.cost_components.rows.map((r) => small(r.cost_bn)),
     // and how far it moves with dividends scaled to HMRC's figures, rounded
@@ -109,14 +111,12 @@ export function householdsFigures() {
     // job loss: the Story's), and the three seed-0 rows
     fmtPence(pp('wage_cuts').household_p),
     ...['job_loss', 'job_loss_takeup', 'job_loss_takeup_jsa'].flatMap((k) => [fmtPence(pp(k).government_p), fmtPence(pp(k).household_p)]),
-    // 3 every variant: the Gini of the main case and wage cuts (their cost
+    // 3 every variant: the Gini of the benchmark case and wage cuts (their cost
     // and poverty: the Story's), and every value of the others
     ...['central_20', 'wage_cuts'].map((k) => fmtGiniPts(lad(k).gini_pp)),
     ...['takeup', 'takeup_jsa', 'obr', 'obr_takeup', 'obr_takeup_jsa'].flatMap((k) => [fmtBn(lad(k).cost_bn), fmtPp(lad(k).poverty_pp), fmtGiniPts(lad(k).gini_pp)]),
-    // 4 the rules: the Gini of the three stylised rules other than the main
-    // one, and the top-loaded extreme case's three
-    ...['uniform', 'junior', 'compression'].map((k) => fmtGiniPts(rule(k).gini_pp)),
-    fmtBn(rule('klein_top_loaded').cost_bn), fmtPp(rule('klein_top_loaded').poverty_pp), fmtGiniPts(rule('klein_top_loaded').gini_pp),
+    // 4 the rules: the Gini of the two rules other than the benchmark's
+    ...['uniform', 'junior'].map((k) => fmtGiniPts(rule(k).gini_pp)),
     // the title's gap to the rules within the margin of the main one: in
     // card 4's More info since push D (Q8.2), restated, not counted
     // 5 who the displaced are
@@ -128,3 +128,10 @@ export function householdsFigures() {
 }
 
 export const counts = (xs) => xs.reduce((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {});
+
+// The main case's Gini change at both ends of AI's cost to firms, "+0.05 to
+// +0.11" (the unit is in the label beside it).
+export const giniRange = (m) => {
+  const v = [m.ai_free.gini_pp, m.ai_costly.gini_pp].sort((a, b) => a - b).map((x) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`);
+  return `${v[0]} to ${v[1]}`;
+};

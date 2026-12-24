@@ -4,6 +4,7 @@ import PartHead from './PartHead.jsx';
 import StoryBeat from '@/components/story/StoryBeat.jsx';
 import { CENTRAL_RATE } from './part3/Central.jsx';
 import { fmtInputPct } from './part3/format.js';
+import Main from './part3/Main.jsx';
 import Central from './part3/Central.jsx';
 import Channels from './part3/Channels.jsx';
 import Deciles from './part3/Deciles.jsx';
@@ -20,7 +21,8 @@ const OBR_RATE = `${D.sankey.displacement_rate_pct.toFixed(2)}%`;
 // Part 3: a model of households, the uk-ai-study PolicyEngine UK
 // microsimulation of AI job displacement for one year, from
 // data/aiStudy2425.json; docs/story/part3-notes.md defines every value.
-// Four Scrolly scenes in the paper's order (results.tex): the main case,
+// Scrolly scenes in the paper's order (results.tex): the main case (Main.jsx,
+// the lead since 24 Dec 2026), then the benchmark case,
 // its three channels, where the loss falls, and what changes the answer (who
 // loses the job, job loss against wage cuts, the break-evens: one scene,
 // round 2). What the study leaves out is its own section after the part
@@ -47,8 +49,8 @@ export default function Part3({ part }) {
           lead
           id="7pct"
           num={fmtInputPct(CENTRAL_RATE)}
-          head="of employees assumed jobless for a year"
-          line="The study’s main case: a decade of AI adoption, squeezed into one year."
+          head="of employees assumed to lose their job to AI"
+          line="A decade of AI adoption, squeezed into one year."
           numProps={{ 'data-input': '', 'data-path': 'headline.central_displaced.note' }}
         />
       ) : null}
@@ -58,6 +60,11 @@ export default function Part3({ part }) {
           rate's one quoted home. */}
       <IconLine concept="compare" className="p3-lead-beside">
         The <a href={`${OBR_MARCH_2026}#page=35`} target="_blank" rel="noreferrer">OBR’s scenario</a> is smaller, <span data-input="">{OBR_RATE}</span>; <a href="#beat-obr-run">it is run later in this part</a>.
+      </IconLine>
+      <Main />
+      {/* the handover from the main case to the benchmark: said once */}
+      <IconLine concept="compare" className="p3-lead-beside p3-handover">
+        The next scenes use a benchmark: jobless all year, no corporation tax. The study’s breakdowns are for that case; compare its poverty rise, not cost.
       </IconLine>
       <Central />
       <Channels />

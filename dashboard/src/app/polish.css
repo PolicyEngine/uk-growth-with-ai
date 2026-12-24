@@ -1288,6 +1288,9 @@ p.hero-sub {
 }
 /* Part 3's lead: the comparison line sits apart from the big number */
 .app .tab-story .p3-lead-beside { max-width: 36rem; margin: 20px auto 64px; justify-content: center; font-size: 16px; color: var(--pe-gray-600, #4b5563); }
+/* the main case's line sits with the OBR's, as one pair */
+.app .tab-story .p3-lead-beside:has(+ .p3-lead-beside) { margin-bottom: 0; }
+.app .tab-story .p3-lead-beside + .p3-lead-beside { margin-top: 10px; }
 /* the rules in words: one row each, icon, name, sentence */
 .p3-rule-defs { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
 .p3-rule-defs > li.icon-line { display: grid; grid-template-columns: auto 12rem 1fr; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--pe-gray-200, #e5e7eb); }
@@ -1374,4 +1377,12 @@ p.hero-sub {
 @container (min-width: 620px) {
   .more-info .ex-fin-more-line.has-head { grid-template-columns: var(--il-icon) minmax(8rem, 11rem) minmax(0, 1fr); }
   .more-info .has-head .mi-text { grid-column: auto; }
+}
+/* Part 3's main case: time out of work beside the results */
+#story-part-3 .p3-main-spells .p3-row { grid-template-columns: 10rem minmax(0, 1fr) 3em; }
+#story-part-3 .p3-main-spells .p3-row-label { grid-column: auto; }
+#story-part-3 .p3-main-spells .p3-main-out { fill: var(--pe-gray-800, #1f2937); }
+@media (max-width: 600px) {
+  #story-part-3 .p3-main { grid-template-columns: minmax(0, 1fr); }
+  #story-part-3 .p3-main-spells .p3-row { grid-template-columns: 9.5rem minmax(0, 1fr) 3em; }
 }

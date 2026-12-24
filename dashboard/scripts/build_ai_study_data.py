@@ -1,6 +1,6 @@
 """Write dashboard/src/data/aiStudy2425.json: the results of the PolicyEngine-UK
 microsimulation of AI job displacement (PolicyEngine/uk-ai-study, main at the
-merge commit of PR #18, Microcosm UK 2024-25, fiscal year 2027-28), for part 3
+commit in SOURCE.json, Microcosm UK 2024-25, fiscal year 2027-28), for part 3
 of the story, Explore > Households and Method > Household method.
 
 Reads only analysis/story/ai_study/ (verbatim copies of committed result files
@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,7 +57,6 @@ def r(x: float, ndp: int) -> float:
 # --- files -------------------------------------------------------------------
 F_CMC = "results/robustness/central_monte_carlo.json"
 F_LOW = "results/low.json"
-F_HIGH = "results/high.json"
 F_TK_JSON = "results/takeup/takeup_runs.json"
 F_TK = "results/takeup/takeup_draws.csv"
 F_DCD = "results/robustness/dividend_coverage_draws.csv"
@@ -72,18 +72,20 @@ F_POVD = "results/robustness/poverty_decomposition.json"
 F_DIVC = "results/robustness/dividend_coverage.json"
 F_COST = "results/robustness/central_cost_decomposition.json"
 F_SWG = "results/robustness/survivor_wage_grid.csv"
-F_CV = "results/next_runs/capital_variants_draws.csv"
 F_D5 = "results/robustness/incidence_draws_five.csv"
 F_DUR = "results/robustness/duration_takeup_sensitivity.json"
 F_HDEC = "results/next_runs/obr_household_deciles.csv"
 F_POL = "results/robustness/policy_draws.csv"
 F_MAN = "results/BUILD_MANIFEST.json"
 F_TEX = "paper/values_generated.tex"
+F_EV = "results/evidence/evidence_results.json"
+F_BEW = "results/robustness/breakeven_wage_draws.json"
+F_DYN = "paper/dynamics_tables/values.tex"
+F_DYNT = "paper/dynamics_tables/main.tex"
 
 
 def paper_macros() -> dict:
     """The paper's printed values (paper/values_generated.tex), name -> text."""
-    import re
     text = (SRC / F_TEX).read_text()
     return {m.group(1): m.group(2) for m in re.finditer(r"\\newcommand\{\\(gen\w+)\}\{([^{}]*)\}", text)}
 
@@ -115,77 +117,49 @@ def main() -> None:
     # --- headline ------------------------------------------------------------
     cmc = jload(F_CMC)
     n_central = int(jload(F_INC)["_metadata"]["draws"])  # same 50 exposure draws
-    low, high = jload(F_LOW), jload(F_HIGH)
-
-    def preset(d: dict) -> dict:
-        return {"cost_bn": d["exchequer_cost"] / 1e9,
-                "pov_pp": d["poverty_rate_change_bhc"] * 100,
-                "gini_pp": (d["gini_shocked"] - d["gini_baseline"]) * 100}
-    lo, hi = preset(low), preset(high)
+    low = jload(F_LOW)  # read for the baseline Gini only
 
     pc("genCentralMcCostMeanBn", cmc["exchequer_cost_bn"]["mean"], 1)
     pc("genCentralMcCostSdBn", cmc["exchequer_cost_bn"]["sd"], 1)
     pc("genCentralMcPovBhcMeanPp", cmc["poverty_change_bhc_pp"]["mean"], 2)
     pc("genCentralMcGiniMeanPp", cmc["gini_change_pp"]["mean"], 2)
-    pc("genLowCostBn", lo["cost_bn"], 1)
-    pc("genHighCostBn", hi["cost_bn"], 1)
 
     cost_note = ("Fall in the government balance (income tax, NI incl. employer NI, benefits); "
                  "no corporation tax. Negative = net gain to the Exchequer.")
+    # four decimals: 7.5526 at two would print £7.5bn (7.55), the paper £7.6bn
     headline = {
         "central_cost": {
-            "label": "Exchequer cost, central scenario", "value": r(cmc["exchequer_cost_bn"]["mean"], 2),
+            "label": "Exchequer cost, benchmark scenario", "value": r(cmc["exchequer_cost_bn"]["mean"], 4),
             "unit": "£bn", "file": F_CMC, "key": "exchequer_cost_bn.mean",
-            "draws": n_central, "sd": r(cmc["exchequer_cost_bn"]["sd"], 2),
-            "se": r(cmc["exchequer_cost_bn"]["mcse"], 2),
-            "range": [r(cmc["exchequer_cost_bn"]["min"], 2), r(cmc["exchequer_cost_bn"]["max"], 2)],
+            "draws": n_central, "sd": r(cmc["exchequer_cost_bn"]["sd"], 4),
+            "se": r(cmc["exchequer_cost_bn"]["mcse"], 4),
+            "range": [r(cmc["exchequer_cost_bn"]["min"], 4), r(cmc["exchequer_cost_bn"]["max"], 4)],
             "note": f"Mean of {n_central} assignment draws; SD is across draws. " + cost_note},
         "central_poverty": {
-            "label": "Change in absolute poverty before housing costs, central scenario",
-            "value": r(cmc["poverty_change_bhc_pp"]["mean"], 2), "unit": "pp", "file": F_CMC,
+            "label": "Change in absolute poverty before housing costs, benchmark scenario",
+            "value": r(cmc["poverty_change_bhc_pp"]["mean"], 4), "unit": "pp", "file": F_CMC,
             "key": "poverty_change_bhc_pp.mean", "draws": n_central,
-            "sd": r(cmc["poverty_change_bhc_pp"]["sd"], 2),
+            "sd": r(cmc["poverty_change_bhc_pp"]["sd"], 4),
             "note": ("Absolute BHC line frozen at its baseline value; persons. The paper reads it as an upper "
                      "bound for exposure-proportional incidence (every displaced worker loses a full year).")},
         "central_poverty_ahc": {
-            "label": "Change in absolute poverty after housing costs, central scenario",
-            "value": r(cmc["poverty_change_ahc_pp"]["mean"], 2), "unit": "pp", "file": F_CMC,
+            "label": "Change in absolute poverty after housing costs, benchmark scenario",
+            "value": r(cmc["poverty_change_ahc_pp"]["mean"], 4), "unit": "pp", "file": F_CMC,
             "key": "poverty_change_ahc_pp.mean", "draws": n_central, "note": None},
         "central_poverty_relative": {
-            "label": "Change in relative poverty before housing costs, central scenario",
-            "value": r(cmc["relative_poverty_change_bhc_pp"]["mean"], 2), "unit": "pp", "file": F_CMC,
+            "label": "Change in relative poverty before housing costs, benchmark scenario",
+            "value": r(cmc["relative_poverty_change_bhc_pp"]["mean"], 4), "unit": "pp", "file": F_CMC,
             "key": "relative_poverty_change_bhc_pp.mean", "draws": n_central,
             "note": "Line at 60% of the shocked median."},
         "central_gini": {
-            "label": "Change in the Gini coefficient, central scenario",
-            "value": r(cmc["gini_change_pp"]["mean"], 2), "unit": "pp", "file": F_CMC,
-            "key": "gini_change_pp.mean", "draws": n_central, "sd": r(cmc["gini_change_pp"]["sd"], 2),
+            "label": "Change in the Gini coefficient, benchmark scenario",
+            "value": r(cmc["gini_change_pp"]["mean"], 4), "unit": "pp", "file": F_CMC,
+            "key": "gini_change_pp.mean", "draws": n_central, "sd": r(cmc["gini_change_pp"]["sd"], 4),
             "note": f"Points of the Gini (x100); baseline Gini {low['gini_baseline']:.3f} ({F_LOW} gini_baseline)."},
         "central_displaced": {
-            "label": "Employees displaced, central scenario", "value": r(cmc["displaced_weighted_m"]["mean"], 2),
+            "label": "Employees displaced, benchmark scenario", "value": r(cmc["displaced_weighted_m"]["mean"], 4),
             "unit": "m", "file": F_CMC, "key": "displaced_weighted_m.mean", "draws": n_central,
             "note": "Weighted count; 7% prescribed displacement rate."},
-        "low_cost": {
-            "label": "Exchequer cost, low scenario", "value": r(lo["cost_bn"], 1), "unit": "£bn",
-            "file": F_LOW, "key": "exchequer_cost / 1e9", "draws": 1,
-            "note": ("Seed 0 only. 1% displacement, no survivor-wage gain, full capital uplift; negative = "
-                     "net gain to the Exchequer.")},
-        "low_poverty": {
-            "label": "Change in absolute poverty before housing costs, low scenario", "value": r(lo["pov_pp"], 2),
-            "unit": "pp", "file": F_LOW, "key": "poverty_rate_change_bhc * 100", "draws": 1, "note": "Seed 0 only."},
-        "low_gini": {
-            "label": "Change in the Gini coefficient, low scenario", "value": r(lo["gini_pp"], 2), "unit": "pp",
-            "file": F_LOW, "key": "(gini_shocked - gini_baseline) * 100", "draws": 1, "note": "Seed 0 only."},
-        "high_cost": {
-            "label": "Exchequer cost, high scenario", "value": r(hi["cost_bn"], 1), "unit": "£bn",
-            "file": F_HIGH, "key": "exchequer_cost / 1e9", "draws": 1,
-            "note": "Seed 0 only. 13% displacement, 2.6% survivor-wage gain, full capital uplift."},
-        "high_poverty": {
-            "label": "Change in absolute poverty before housing costs, high scenario", "value": r(hi["pov_pp"], 2),
-            "unit": "pp", "file": F_HIGH, "key": "poverty_rate_change_bhc * 100", "draws": 1, "note": "Seed 0 only."},
-        "high_gini": {
-            "label": "Change in the Gini coefficient, high scenario", "value": r(hi["gini_pp"], 2), "unit": "pp",
-            "file": F_HIGH, "key": "(gini_shocked - gini_baseline) * 100", "draws": 1, "note": "Seed 0 only."},
     }
 
     # --- ladder ----------------------------------------------------------------
@@ -213,7 +187,7 @@ def main() -> None:
     assert sorted(int(x["seed"]) for x in t3) == list(range(20))
     obr = jload(F_OBR)["summary"]
 
-    pc("genCapCentralTwentyCostMeanBn", mean(x["exchequer_cost_bn"] for x in c20), 1)
+    pc("genDurCentralCostMeanBn", mean(x["exchequer_cost_bn"] for x in c20), 1)
     pc("genTkCentralTakeupCostMeanBn", tk_mean("central", "takeup1", "exchequer_cost_bn"), 1)
     pc("genTkCentralJsaCostMeanBn", tk_mean("central", "jsa", "exchequer_cost_bn"), 1)
     pc("genTkCentralTakeupPovBhcMeanPp", tk_mean("central", "takeup1", "poverty_change_bhc_pp"), 2)
@@ -233,11 +207,11 @@ def main() -> None:
 
     c = "mean over seeds of column {} (exchequer_cost_bn, poverty_change_bhc_pp, gini_change_pp)"
     ladder = [
-        rung("central_50", "Central scenario", cmc["exchequer_cost_bn"]["mean"],
+        rung("central_50", "Benchmark scenario", cmc["exchequer_cost_bn"]["mean"],
              cmc["poverty_change_bhc_pp"]["mean"], cmc["gini_change_pp"]["mean"], n_central, F_CMC,
              "exchequer_cost_bn.mean, poverty_change_bhc_pp.mean, gini_change_pp.mean",
              "Headline 50-draw mean."),
-        rung("central_20", "Central scenario, seeds 0-19", mean(x["exchequer_cost_bn"] for x in c20),
+        rung("central_20", "Benchmark scenario, seeds 0-19", mean(x["exchequer_cost_bn"] for x in c20),
              mean(x["poverty_change_bhc_pp"] for x in c20), mean(x["gini_change_pp"] for x in c20), len(c20), F_DCD,
              "rows run=central, seeds 0-19; " + c.format("means"),
              "The base the take-up, JSA and wage-cut rungs are paired with (same seeds, same displaced workers)."),
@@ -257,7 +231,7 @@ def main() -> None:
         rung("obr", "OBR-sized displacement (different shock)", obr["exchequer_cost_bn"]["mean"],
              obr["poverty_change_bhc_pp"]["mean"], obr["gini_change_pp"]["mean"], int(obr["exchequer_cost_bn"]["n"]),
              F_OBR, "summary.exchequer_cost_bn.mean, summary.poverty_change_bhc_pp.mean, summary.gini_change_pp.mean",
-             f"Not a step on the central ladder: {jload(F_OBR)['displacement_rate'] * 100:.2f}% displacement, no "
+             f"Not a step on the benchmark ladder: {jload(F_OBR)['displacement_rate'] * 100:.2f}% displacement, no "
              "survivor-wage or capital change, sized to the OBR March 2026 scenario."),
         rung("obr_takeup", "OBR-sized, UC take-up = 1", tk_mean("obr", "takeup1", "exchequer_cost_bn"),
              tk_mean("obr", "takeup1", "poverty_change_bhc_pp"), tk_mean("obr", "takeup1", "gini_change_pp"),
@@ -272,11 +246,8 @@ def main() -> None:
     pc("genIncUniformCostMeanBn", inc["uniform"]["exchequer_cost_bn"]["mean"], 1)
     pc("genIncJuniorCostMeanBn", inc["junior"]["exchequer_cost_bn"]["mean"], 1)
     pc("genIncUniformPovBhcMeanPp", inc["uniform"]["poverty_change_bhc_pp"]["mean"], 2)
-    pc("genIncKleinPovBhcMeanPp", inc["klein_top_loaded"]["poverty_change_bhc_pp"]["mean"], 2)
-    pc("genIncCompressionCostMeanBn", inc["compression"]["exchequer_cost_bn"]["mean"], 1)
-    pc("genIncKleinCostMeanBn", inc["klein_top_loaded"]["exchequer_cost_bn"]["mean"], 1)
-    rule_labels = [("uniform", "Uniform"), ("junior", "Junior-tilted"), ("exposure", "Exposure-proportional (central)"),
-                   ("compression", "Expertise compression"), ("klein_top_loaded", "Top-loaded stress test")]
+    pc("genIncExposureCostMeanBn", inc["exposure"]["exchequer_cost_bn"]["mean"], 1)
+    rule_labels = [("uniform", "Uniform"), ("junior", "Junior-tilted"), ("exposure", "Exposure-proportional (benchmark)")]
     # four decimals: at cd54488 two would put uniform (1.948) and junior (7.047) on a one-decimal tie
     rules = [{"id": k, "label": lab, "cost_bn": r(inc[k]["exchequer_cost_bn"]["mean"], 4),
               "cost_sd_bn": r(inc[k]["exchequer_cost_bn"]["sd"], 4),
@@ -377,7 +348,7 @@ def main() -> None:
     d1_alt = {x["ranking"]: r(float(x["disposable_change_pct"]), 2) for x in decr if x["decile"] == "1"}
     deciles = {
         "measure": ("Change in household disposable income (HBAI, before housing costs) by baseline income decile, "
-                    "central scenario; each household weighted by its number of members; mean over "
+                    "benchmark scenario; each household weighted by its number of members; mean over "
                     f"{n_dec_draws} draws"),
         "unit": "%", "file": F_DEC, "key": "disposable_change_pct (deciles 1-10); ci_low/ci_high = 95% interval for the mean",
         "draws": n_dec_draws,
@@ -392,15 +363,15 @@ def main() -> None:
     notes = [
         f"Study: {source['repo']} main at {source['commit'][:7]} (PR #{source['pr']}, merged {source['merged_utc'][:10]}).",
         f"Data: Microcosm UK 2024-25 ({cmc['certified_data_build_id']}), simulated for FY {model_year} with PolicyEngine-UK.",
-        "Central scenario: 7% of employees displaced in proportion to occupational AI exposure (C-AIOE), "
+        "Benchmark scenario (Irish conventions): 7% of employees displaced in proportion to occupational AI exposure (C-AIOE), "
         "wages of those who keep their jobs up 2.6% on average, interest and dividend income up 39.8% (+0.4pp return); displaced workers lose a full year of earnings.",
         "Exchequer cost is the fall in the government balance: income tax, employee and employer NI, and benefits; "
         "it counts no corporation tax. A negative cost is a net gain.",
         "Poverty is the absolute line (frozen at baseline) before housing costs unless stated; Gini changes are in points (x100).",
         "Draw counts differ: headline 50 draws; take-up, JSA and wage-cut variants 20 draws paired with seeds 0-19 of the central run "
-        "(central on those seeds costs £7.2bn); low and high scenarios one draw (seed 0); job-loss cost per pound seed 0.",
+        f"(the benchmark on those seeds costs £{mean(x['exchequer_cost_bn'] for x in c20):.1f}bn); job-loss cost per pound seed 0.",
         "SDs describe assignment-draw variation only, not survey sampling or model uncertainty.",
-        "The OBR-sized run is a different, smaller shock (1.7% displacement, no wage or capital channel), not a step on the central ladder.",
+        f"The OBR-sized run is a different, smaller shock ({100 * jload(F_OBR)['displacement_rate']:.1f}% displacement, no wage or capital channel), not a step on the benchmark ladder.",
         "No regional results: the study's main branch has no results/geo/ (its README: the earlier maps used the enhanced FRS 2023-24 and were dropped with it).",
     ]
 
@@ -428,9 +399,102 @@ def main() -> None:
         "regions": None,
         "notes": notes,
         **extras(cmc, low, model_year),
+        "main_case": main_case(),
+        "five_years": five_years(),
     }
     DEST.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {DEST.relative_to(ROOT)}")
+
+
+
+def main_case() -> dict:
+    """The study's main case (UK evidence; paper Section "The main case"), at
+    both ends of the cost of AI to firms, each value asserted against genEv*."""
+    P = paper_macros()
+    ev = jload(F_EV)
+
+    def pc(name, value, ndp):
+        check(name, value, pnum(P, name), ndp)
+    ends = {}
+    for end, grid, step, k, kept in (("ai_free", "ai_free", "pay_on_return", "", 1.0),
+                                     ("ai_costly", "ai_costs_70pct", "ai_costs_70pct", "Ai", 0.3)):
+        x, g = ev["steps"][step], ev[grid]
+        acc = x["account_bn"]
+        rule_costs = [g[f"rule_{n}"]["cost_bn"] for n in ("exposure", "junior", "uniform")]
+        for name, val, ndp in ((f"genEvCost{k}Bn", x["cost_bn"], 1), (f"genEvPovBhc{k}Pp", x["pov_bhc_pp"], 2),
+                               (f"genEvPovAhc{k}Pp", x["pov_ahc_pp"], 2), (f"genEvGini{k}Pp", x["gini_change_pp"], 2),
+                               (f"genEvCorpTax{k}Bn", acc["corporation_tax"], 1),
+                               (f"genEvHouseholdSide{k}Bn", x["household_side_bn"], 1),
+                               (f"genEvPublicNi{k}Bn", acc["public_employer_ni"], 1),
+                               (f"genEvStressCost{k}Bn", g["stress_12m"]["cost_bn"], 1),
+                               (f"genEvStressPovBhc{k}Pp", g["stress_12m"]["pov_bhc_pp"], 2),
+                               (f"genEvRuleCostMin{k}Bn", min(rule_costs), 1),
+                               (f"genEvRuleCostMax{k}Bn", max(rule_costs), 1)):
+            pc(name, val, ndp)
+        # the cost is the household side less corporation tax and the public employers' NI
+        assert abs(x["household_side_bn"] - acc["corporation_tax"] - acc["public_employer_ni"] - x["cost_bn"]) < 1e-6
+        ends[end] = {"saving_kept_by_firms_pct": r(100 * kept, 0), "cost_bn": r(x["cost_bn"], 4),
+                     "poverty_pp": r(x["pov_bhc_pp"], 4), "poverty_ahc_pp": r(x["pov_ahc_pp"], 4),
+                     "gini_pp": r(x["gini_change_pp"], 4), "household_side_bn": r(x["household_side_bn"], 4),
+                     "corporation_tax_bn": r(acc["corporation_tax"], 4),
+                     "public_employer_ni_bn": r(acc["public_employer_ni"], 4),
+                     "rule_cost_min_bn": r(min(rule_costs), 4), "rule_cost_max_bn": r(max(rule_costs), 4),
+                     "full_year_out": {"cost_bn": r(g["stress_12m"]["cost_bn"], 4),
+                                       "poverty_pp": r(g["stress_12m"]["pov_bhc_pp"], 4),
+                                       "gini_pp": r(g["stress_12m"]["gini_change_pp"], 4)}}
+    x = ev["steps"]["pay_on_return"]
+    pc("genEvDisplacedM", x["expected_displaced_m"], 2)
+    pc("genEvPublicDisplacedM", x["account_bn"]["public_displaced_m"], 2)
+    s = ev["_metadata"]["settings"]["src_f100"]
+    assert s["public_ratio"] == 0.5 and s["pay"]["rate"] == 0.0
+    pc("genEvPenaltyPct", 100 * s["penalty"], 1)
+    # months out of work and the share of the displaced (whole %, as the paper
+    # prints them), checked against the study's own share of a year's pay lost
+    months = (0, 3, 6, 9, 12)
+    shares = [int(v) for v in re.findall(r"\d+", P["genEvSpellWeights"])]
+    assert len(shares) == len(months) and 98 <= sum(shares) <= 102, shares
+    pen = s["penalty"]
+    lost = sum(w * (m / 12 + (1 - m / 12) * pen) for w, m in zip(shares, months)) / sum(shares)
+    assert abs(lost - x["account_bn"]["lost_pay_share"]) < 0.01, lost
+    return {"file": F_EV, "time_out": [{"months": m, "share_pct": w} for m, w in zip(months, shares)],
+            "key": "steps.pay_on_return (AI free to firms); steps.ai_costs_70pct (AI takes 70% of the saving)",
+            "displaced_m": r(x["expected_displaced_m"], 4), "public_displaced_m": r(x["account_bn"]["public_displaced_m"], 4),
+            "pay_on_return_pct": r(-100 * s["penalty"], 1), "jsa_takeup_pct": pnum(P, "genEvJsaTakeupPct"), **ends,
+            "note": "Expected values, not draws. Counts corporation tax, which the benchmark does not, so their costs are not directly comparable."}
+
+
+def five_years() -> dict:
+    """The shock spread over five years (paper Section "The shock over five
+    years"). Read from the paper's own table and macros, both written by the
+    study's analysis/dynamics/main_tables.py; costs in 2027-28 prices."""
+    import re
+    names = dict(re.findall(r"\\newcommand\{\\(dyn\w+)\}\{(.*)\}", (SRC / F_DYN).read_text()))
+
+    def num(text):
+        return float(text.replace("$-$", "-").replace("{,}", "").strip())
+    paths, cur = {}, None
+    for line in (SRC / F_DYNT).read_text().splitlines():
+        head = re.search(r"\\emph\{(Even|Survey) path\}", line)
+        if head:
+            cur = paths.setdefault(head.group(1).lower(), [])
+        elif re.match(r"\d{4}--\d{2} &", line):
+            c = [x.strip() for x in line.rstrip("\\ ").split("&")]
+            v = [num(x) for x in c[1:]]
+            cur.append({"year": c[0].replace("--", "\u2013"), "cost_a_free_bn": v[0], "cost_a_costly_bn": v[1],
+                        "cost_b_free_bn": v[2], "cost_b_costly_bn": v[3], "poverty_pp": v[4], "poverty_ahc_pp": v[5],
+                        "unemployed_k": v[6], "inactive_k": v[7]})
+    assert set(paths) == {"even", "survey"} and all(len(x) == 5 for x in paths.values())
+    out = {}
+    for k, N in (("even", "Even"), ("survey", "Survey")):
+        for i, W in ((0, "First"), (-1, "Last")):
+            y = paths[k][i]
+            for col, M in (("cost_a_free_bn", "AFree"), ("cost_a_costly_bn", "ACostly"), ("cost_b_free_bn", "BFree"),
+                           ("cost_b_costly_bn", "BCostly"), ("poverty_pp", "Bhc"), ("poverty_ahc_pp", "Ahc")):
+                assert y[col] == num(names[f"dyn{N}{M}{W}"]), (k, W, col)
+            assert y["unemployed_k"] * 1e3 == num(names[f"dyn{N}Unemployed{W}"])
+        out[k] = {"years": paths[k], "displaced_last": num(names[f"dyn{N}DisplacedLast"])}
+    return {"file": F_DYNT, "key": "table rows; first and last years checked against values.tex", "price_year": "2027\u201328", **out,
+            "note": "The study does not add or net these with the one-year results."}
 
 
 # The capital shock's constants, as the study sets them (methodology.tex,
@@ -537,20 +601,23 @@ def extras(cmc: dict, low: dict, model_year: str) -> dict:
     # --- break-even values (results.tex, Table "Break-even values") ---------
     swg = sorted(rows(F_SWG), key=lambda x: float(x["survivor_wage_effect_pct"]))
     be_wage = zero_crossing([float(x["survivor_wage_effect_pct"]) for x in swg], [float(x["exchequer_cost_bn"]) for x in swg])
-    pcheck("genBeWagePct", be_wage, 1)
+    pcheck("genBeWageSeedZeroPct", be_wage, 1)
+    bew = jload(F_BEW)
+    pcheck("genBeWagePct", bew["breakeven_wage_pct"], 1)
     c20 = {int(x["seed"]): float(x["exchequer_cost_bn"]) for x in rows(F_DCD) if x["run"] == "central"}
     # the grid's central survivor setting: its row reproduces the seed-0 central draw
     srow = next(x for x in swg if abs(float(x["exchequer_cost_bn"]) - c20[0]) < 1e-6)
     wage_central = float(srow["survivor_wage_effect_pct"])
     cap_x0 = 100 * ((BASE_RETURN_PCT + RETURN_SHOCK_PP) / BASE_RETURN_PCT - 1)
     pcheck("genCapitalScalePct", cap_x0, 1)
-    cap60 = {int(x["seed"]): float(x["exchequer_cost_bn"]) for x in rows(F_CV) if x["variant"] == "cap60"}
-    assert set(cap60) == set(c20) == set(range(20))
-    y0, y1 = mean(c20.values()), mean(cap60.values())
-    be_cap = cap_x0 + (60 - cap_x0) * y0 / (y0 - y1)
-    pcheck("genBeCapInterpUpliftPct", be_cap, 0)
-    pcheck("genBeCapInterpPp", BASE_RETURN_PCT * be_cap / 100, 2)
-    pcheck("genCapSixtyDrawCostMeanBn", y1, 1)
+    # as revision_accounting.breakeven_capital: the capital channel run alone, scaled in proportion
+    y0, y_cap = dv["central"]["exchequer_cost_bn"]["mean"], ch["capital"]["exchequer_cost_bn"]["mean"]
+    assert abs(y0 - mean(c20.values())) < 1e-6
+    no_cap = y0 - y_cap
+    be_cap = cap_x0 * no_cap / -y_cap
+    pcheck("genBeCapitalNoCapCostBn", no_cap, 1)
+    pcheck("genBeCapitalUpliftPct", be_cap, 0)
+    pcheck("genBeCapitalPp", BASE_RETURN_PCT * be_cap / 100, 2)
     full = mean(float(x["exchequer_cost_bn"]) for x in rows(F_D5) if x["family"] == "exposure" and int(x["seed"]) < 20)
     half = jload(F_DUR)["half_earnings_retention"]["results"]["exchequer_cost_bn"]["mean"]
     ret = 0.5 * full / (full - half)
@@ -558,24 +625,16 @@ def extras(cmc: dict, low: dict, model_year: str) -> dict:
     pcheck("genBeDurMonths", be_dur, 1)
     pcheck("genDurSixMoCostMeanBn", half, 1)
     breakeven = {
-        "wage": {"central_pct": r(wage_central, 2), "value_pct": r(be_wage, 2), "draws": 1, "file": F_SWG,
-                 "key": "zero crossing of exchequer_cost_bn over survivor_wage_effect_pct (seed 0)"},
+        "wage": {"central_pct": r(wage_central, 2), "value_pct": r(bew["breakeven_wage_pct"], 2), "draws": len(c20), "file": F_BEW,
+                 "key": "breakeven_wage_pct (line through two 20-draw mean costs)"},
         "capital": {"central_pct": r(cap_x0, 2), "value_pct": r(be_cap, 2), "value_pp": r(BASE_RETURN_PCT * be_cap / 100, 2),
-                    "cost_at_central_bn": r(y0, 2), "cost_at_60_bn": r(y1, 2), "draws": len(c20),
-                    "file": F_CV, "key": (f"linear between mean central cost ({F_DCD} run=central) at the central uplift and "
-                                          "mean cost of variant cap60 at +60%, seeds 0-19")},
+                    "cost_at_central_bn": r(y0, 2), "cost_without_bn": r(no_cap, 2), "draws": len(c20), "file": F_DIVC,
+                    "key": "central uplift x (central - channels.capital) / -channels.capital, exchequer_cost_bn.mean"},
         "duration": {"value_months": r(be_dur, 2), "cost_full_bn": r(full, 2), "cost_half_bn": r(half, 2), "draws": 20,
                      "file": F_DUR, "key": (f"12 x (1 - r), r = 0.5 full / (full - half); full = mean {F_D5} family=exposure "
                                             "seeds 0-19, half = half_earnings_retention.results.exchequer_cost_bn.mean")},
         "note": ("Each value sets the central cost to zero with the other two at their central settings (linear "
                  "interpolation). Full take-up and new-style JSA move each further away."),
-        "paper_other_capital_pct": pnum(P, "genBeCapitalUpliftPct"),
-        "capital_choice_note": (
-            "capital.value_pct is the break-even the paper prints (genBeCapInterpUpliftPct, "
-            f"+{pnum(P, 'genBeCapInterpUpliftPct'):.0f}%, in the results.tex break-even table and intro.tex): linear between "
-            "the 20-draw central run and the simulated +60% uplift. paper_other_capital_pct "
-            f"(genBeCapitalUpliftPct, +{pnum(P, 'genBeCapitalUpliftPct'):.0f}%) is a second macro, extrapolated from the "
-            "capital channel run alone (identical on every draw); the paper's text does not print it, so the dashboard does not show it."),
     }
 
     # --- pence per pound, matching 20-draw bases ---------------------------
@@ -636,7 +695,7 @@ def extras(cmc: dict, low: dict, model_year: str) -> dict:
         "total": {k: r(v, 4) for k, v in allf.items()},
         "employer_ni_bn": r(er_ni, 4), "employer_ni_file": F_OBR, "employer_ni_key": "-summary.employer_ni_change_bn.mean",
         "tax_benefit_share_pct": r(100 * float(hd["all"]["tax_benefit_share"]), 1),
-        "note": ("OBR-sized run: 1.67% of employees displaced under exposure-proportional incidence, earnings of those who keep their jobs "
+        "note": (f"OBR-sized run: {100 * jload(F_OBR)['displacement_rate']:.2f}% of employees displaced under exposure-proportional incidence, earnings of those who keep their jobs "
                  "flat, no capital shock; by baseline decile of equivalised HBAI income. Other items are mainly "
                  "pension contributions, plus council tax and other deductions inside the HBAI concept."),
     }

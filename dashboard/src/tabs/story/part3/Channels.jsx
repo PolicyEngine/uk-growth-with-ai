@@ -295,7 +295,7 @@ function ChannelsSource() {
               text: (
                 <>
                   <NavLink tab="story" anchor="p3-central">
-                    The main case
+                    The benchmark case
                   </NavLink>{' '}
                   is a mean of {D.headline.central_cost.draws}
                 </>
