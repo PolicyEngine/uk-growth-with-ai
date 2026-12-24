@@ -750,10 +750,10 @@ describe('closing lines carry no figure from their scene', () => {
   it('what changes the answer: costFar, then the three break-evens against their main settings', () => {
     const [w, c, d] = BREAKS;
     const gains = w.value > w.central && c.value > c.central && d.value < d.central;
-    const first = rulesClaims().costFar ? 'Who loses the job moves cost far more than poverty.' : 'Who loses the job moves the cost.';
+    const first = rulesClaims().costFar ? 'Who loses the job moves poverty far less than cost.' : 'Who loses the job moves the cost.';
     const a = changesSub().answer;
     if (gains) {
-      expect(a).toBe(`${first} Larger gains or shorter job loss could offset it.`);
+      expect(a).toBe(`${first} Larger gains or shorter job loss could offset cost.`);
       expect(a.split(/\s+/).length).toBeLessThanOrEqual(25);
       expect(a.match(FIG)).toBeNull();
     } else expect(a.startsWith('Cost ')).toBe(true);

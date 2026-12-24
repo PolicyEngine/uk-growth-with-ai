@@ -1451,8 +1451,8 @@ p.hero-sub {
 /* The headline card is taller than the chart beside it on laptop screens: the
    chart's panel is as tall as the card, with a wider chart in it, so both
    start, hold and end as one body (check_states, check_spacing, check_gaps). */
-@media (min-width: 901px) and (min-height: 761px) and (max-height: 860px) {
+@media (min-width: 901px) and (min-height: 761px) and (max-height: 900px) {
   #p2-morph .scrolly-graphic-inner { min-height: 608px; }
   #p2-morph .p2-canvas-box { max-width: 640px; }
 }
-@media (min-width: 901px) and (max-height: 760px) { #p2-morph .scrolly-graphic-inner { min-height: 478px; } }
+@media (min-width: 901px) and (max-height: 760px) { #p2-morph .scrolly-graphic-inner { min-height: clamp(478px, calc(100vh - 188px), 532px); } }

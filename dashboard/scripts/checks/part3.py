@@ -26,7 +26,7 @@ def rnd(x, dp=0):
 # are counted together so nothing is printed twice. Axis text and quoted
 # inputs ([data-axis], [data-input]) are hidden by dumptabs. Explore keeps
 # several tables in closed More info folds: each of its figures must be on the
-# page, in view or in a fold, and none in view may be missing from the data. Method and
+# page, in view or in a fold, and none there may be missing from the data. Method and
 # sources > Household method must render, with no NaN or result figure.
 AI = json.load(open(os.path.join(DATA, 'aiStudy2425.json')))
 def m(x): return f"{x:.2f}m"
@@ -177,11 +177,11 @@ def check(dump):
         # Explore's figures with its folds' (the text dumptabs adds after its mark)
         all_e = Counter(FIG3.findall(checks.FULL[sid]['explore:households']))
         for name, got, exp in [('story part 3', got_s, story), ('Explore > Households', got_e, hh)]:
-            if name.startswith('Explore') and not (exp - all_e) and not (got - exp):
+            if name.startswith('Explore') and all_e == exp and not (got - exp):
                 print(sid, name, 'ok:', sum(got.values()), 'figures in view,', sum((exp - got).values()), 'in folds')
             elif name.startswith('Explore'):
                 bad += 1
-                print(sid, name, 'on the page nowhere:', dict(exp - all_e), 'in view, not in the data:', dict(got - exp))
+                print(sid, name, 'on the page nowhere:', dict(exp - all_e), 'in view or a fold, not in the data:', dict((all_e | got) - exp))
             elif got != exp:
                 bad += 1
                 print(sid, name, 'missing:', dict(exp - got), 'extra:', dict(got - exp))

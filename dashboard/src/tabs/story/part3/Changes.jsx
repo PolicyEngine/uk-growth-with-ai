@@ -551,11 +551,12 @@ const [BW, BC, BD] = BREAKS;
 // settings and the duration break-even is below its main setting. Else
 // the second falls back to the old range line.
 export function changesAnswer(cs = RULES.map((r) => rule(r.id).cost_bn)) {
-  // trimmed to the 25-word block cap (part3.test, check_text): the ruled
-  // text ran to 28 words
-  const first = rulesClaims().costFar ? 'Who loses the job moves cost far more than poverty.' : 'Who loses the job moves the cost.';
+  // the ruled text ran to 28 words: shortened to the 25-word block cap
+  // (check_text) and to three lines beside the figure (check_spacing);
+  // "offset cost" is the break-evens' zero cost, in words
+  const first = rulesClaims().costFar ? 'Who loses the job moves poverty far less than cost.' : 'Who loses the job moves the cost.';
   const gains = BW.value > BW.central && BC.value > BC.central && BD.value < BD.central;
-  return gains ? `${first} Larger gains or shorter job loss could offset it.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
+  return gains ? `${first} Larger gains or shorter job loss could offset cost.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
 }
 
 export function changesSub() {
