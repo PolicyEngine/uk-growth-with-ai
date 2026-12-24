@@ -9,12 +9,17 @@
 //     a step:    .scrolly-step (.p2-output-text on phones);
 //     a frame:   .scrolly-graphic, figure, .story-frame (the shared card),
 //                .p1-vitals (the vitals panel: its title over its tinted grid);
-//     links:     .part-links, .close-next.
+//     links:     .part-links, .close-next, .p1-wider;
+//     a box of its own: .part-bridge (the band between parts), .p3-guess (a
+//                question for the reader), .p3-close-panel (what the test
+//                leaves out), .p3-lead-beside (the opener's figure);
+//     under its card: .scrolly-takeaway-after (phones).
 //   The hero is stricter (item 11): its text is the question (.hero-q),
-//   the scroll cue, or inside its figure frame; nothing on the plain page.
+//   the line under it (.hero-sub), the scroll cue, or inside its figure frame; nothing on the plain page.
 // Rule 2: every .scrolly-takeaway shares its nearest frame
 //   (.scrolly-graphic-inner, figure, .story-frame) with an svg or a
-//   [data-mark], or ends its scene's last step card (pinned figures).
+//   [data-mark], or ends its scene's last step card (pinned figures), or
+//   on phones follows that card (.scrolly-takeaway-after).
 //
 // Runs at 1280x800 and 390x844, under reduced motion and with motion (the
 // page scrolled through so every scene has settled). Prints each failure's
@@ -48,8 +53,8 @@ for (const [W, H] of SIZES) {
       const skip = 'svg, [aria-hidden="true"], .visually-hidden, [hidden], .scrolly-sizers, .q-stage, .q-frame, .tip-box';
       // .p2-output-text: the output scene's step texts on phones (its cards
       // under the figure drawn once)
-      const owner = '.part-opener, .scene-head, .story-rail, .story-beat, .scrolly-step, .p2-output-text, .scrolly-graphic, figure, .story-frame, .p1-vitals, .part-links, .close-next';
-      const heroOwner = '.hero-q, .story-scroll-cue, figure, .story-frame';
+      const owner = '.part-opener, .scene-head, .story-rail, .story-beat, .scrolly-step, .p2-output-text, .scrolly-graphic, figure, .story-frame, .p1-vitals, .part-links, .close-next, .p1-wider, .part-bridge, .p3-guess, .p3-close-panel, .p3-lead-beside, .scrolly-takeaway-after';
+      const heroOwner = '.hero-q, .hero-sub, .story-scroll-cue, figure, .story-frame';
       const frame = '.scrolly-graphic-inner, figure, .story-frame';
       const leaf = 'p, li, dd, dt, figcaption, summary, blockquote, h2, h3, h4, h5, h6';
       const shown = (el) => {
@@ -72,7 +77,7 @@ for (const [W, H] of SIZES) {
       for (const el of story.querySelectorAll('.scrolly-takeaway')) {
         if (el.closest(skip) || !shown(el)) continue;
         const f = el.closest(frame);
-        const ok = (f && f.querySelector('svg, [data-mark]')) || el.closest('.scrolly-takeaway-in-step');
+        const ok = (f && f.querySelector('svg, [data-mark]')) || el.closest('.scrolly-takeaway-in-step, .scrolly-takeaway-after');
         if (!ok) res.push(`rule 2, y=${y(el)} takeaway not in a chart's frame: ${text(el).slice(0, 90)}`);
       }
       return res;

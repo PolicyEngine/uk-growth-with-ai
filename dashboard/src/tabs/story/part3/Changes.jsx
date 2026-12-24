@@ -35,9 +35,9 @@ import { ChartHover } from '@/components/story/chart/index.js';
 // who loses work under each rule, in plain words with an icon (Vahid, 14
 // Dec: "nicer, icons"); the same rules as RULE_DEFS on Household method
 const RULE_PLAIN = {
-  uniform: ['compare', 'Every employee is equally likely to lose their job.'],
-  junior: ['young', 'Under-25s are more likely to lose their job; each occupation loses the same share as in the benchmark case.'],
-  exposure: ['ai', 'The more an occupation is exposed to AI, the more of its workers lose their jobs.'],
+  uniform: ['compare', 'Every employee is equally likely to lose their job'],
+  junior: ['young', 'Under-25s more likely; each occupation loses its benchmark share'],
+  exposure: ['ai', 'More AI-exposed occupations lose more jobs'],
 };
 const RULES = [
   { id: 'uniform', label: 'Uniform', place: { side: 'below', anchor: 'start', lead: 16 }, beat: 100 },
@@ -276,6 +276,10 @@ function RulesPanel({ on }) {
           })}
         </ol>
       </div>
+      </ChartHover>
+      <p className="p3-plane-xtitle" data-mark="r-cost">
+        <AxisTitle axis="x">Cost to the public finances, £bn a year</AxisTitle>
+      </p>
       {/* what each rule means (Vahid, 14 Dec: "user doesn't know what each
           assumption is"); Household method's definitions, one home */}
       <ul className="p3-rule-defs">
@@ -289,10 +293,6 @@ function RulesPanel({ on }) {
           <NavLink tab="method" sub="households">How the rules work, in Method</NavLink>
         </li>
       </ul>
-      </ChartHover>
-      <p className="p3-plane-xtitle" data-mark="r-cost">
-        <AxisTitle axis="x">Cost to the public finances, £bn a year</AxisTitle>
-      </p>
     </div>
   );
 }
@@ -553,9 +553,9 @@ const [BW, BC, BD] = BREAKS;
 export function changesAnswer(cs = RULES.map((r) => rule(r.id).cost_bn)) {
   // trimmed to the 25-word block cap (part3.test, check_text): the ruled
   // text ran to 28 words
-  const first = rulesClaims().costFar ? 'Who loses the job moves the cost far more than poverty.' : 'Who loses the job moves the cost.';
+  const first = rulesClaims().costFar ? 'Who loses the job moves cost far more than poverty.' : 'Who loses the job moves the cost.';
   const gains = BW.value > BW.central && BC.value > BC.central && BD.value < BD.central;
-  return gains ? `${first} A larger assumed gain or shorter job loss would bring the cost to zero.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
+  return gains ? `${first} A larger assumed gain or shorter job loss would bring cost to zero.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
 }
 
 export function changesSub() {

@@ -32,7 +32,7 @@ export default function GuessGdp() {
       </label>
       {/* what the path is (Vahid, 14 Dec) */}
       <p className="p2-guess-note">
-        The path is the OBR’s central forecast for the UK economy. It already assumes AI raises productivity somewhat; the scenario adds a shift of income from labour to capital and more productivity on top.
+        The path is the OBR’s central UK forecast, which already assumes some AI productivity. The scenario adds more and shifts income from labour to capital.
       </p>
       <div className="p2-guess-scale" aria-hidden="true" data-axis="" style={{ '--g0': `${Math.min(at(0), at(v))}%`, '--g': `${Math.abs(at(v) - at(0))}%`, '--z': `${at(0)}%` }}>
         <span className="p2-guess-zero" />

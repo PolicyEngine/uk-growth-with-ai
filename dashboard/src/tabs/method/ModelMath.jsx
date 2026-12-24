@@ -24,7 +24,7 @@ const ROWS = [
     icon: 'timing',
     head: 'Where AI enters',
     tex: String.raw`\gamma_t = \gamma_0 + \omega_t(\gamma_1-\gamma_0),\quad Z_t = 1 + \omega_t(Z_1 - 1),\quad \omega_t = \min\!\Big(1,\ \tfrac{t-t_0}{4}\Big)`,
-    say: 'Automation raises γ. Productivity Z is set to give the scenario’s gain; it ends below 1, because γ alone lifts output. Both ramp over four years.',
+    say: 'Automation raises γ. Productivity Z is set to give the scenario’s gain, ending below 1, as γ alone lifts output. Both ramp over four years.',
   },
   {
     id: 'labour-share',
@@ -38,7 +38,7 @@ const ROWS = [
     icon: 'foreign',
     head: 'Foreign capital',
     tex: String.raw`K_t = K^d_t + K^f_t,\qquad K^f_t = \zeta_K\big(K^{r^*}_t - K^d_t\big)`,
-    say: 'Foreigners supply a share ζK of the extra capital firms would want at the world interest rate r*. ζK = 0 is a closed capital account.',
+    say: 'Foreigners supply a share ζK of the extra capital firms would want at the world interest rate r*. ζK = 0: a closed capital account.',
   },
   {
     id: 'foreign-debt',
@@ -52,7 +52,7 @@ const ROWS = [
     icon: 'rule',
     head: 'The budget, debt-neutral',
     tex: String.raw`D_{t+1} = (1+r_{gov,t})D_t + G_t + TR_t + P_t - R_t,\qquad \frac{D_{t+1}}{Y_{t+1}} = \Big(\frac{D}{Y}\Big)^{\text{path}}_{t+1}`,
-    say: 'Debt grows with interest, spending G, transfers TR and pensions P, less revenue R (smaller items left out here). Under the debt-neutral rule, transfers adjust so debt/GDP stays on the forecast path.',
+    say: 'Debt grows with interest, spending G, transfers TR and pensions P, less revenue R (main items). Transfers adjust to keep debt/GDP on the path.',
   },
   {
     id: 'gap',

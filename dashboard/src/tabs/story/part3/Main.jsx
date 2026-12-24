@@ -49,7 +49,7 @@ function MainFigure({ ctx }) {
     <figure ref={attach} className={entryClass(e, 'p3-figure p3-scene')}>
       <FigureHead
         icon="timing"
-        title={MOST_EARLY ? 'Most of those displaced are back in work within three months' : `The main case, ${MODEL_YEAR}`}
+        title={MOST_EARLY ? 'Most displaced workers are back in work within three months' : `The main case, ${MODEL_YEAR}`}
         fallback={!MOST_EARLY}
         unit={`Assumed time out of work, and changes against the study’s baseline, ${MODEL_YEAR}. The household study.`}
         replay={e.replay}

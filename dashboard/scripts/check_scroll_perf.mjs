@@ -67,3 +67,4 @@ for (const [W, H] of sizes) {
   await browser.close();
 }
 console.log(fail ? `FAIL: p95 over ${P95_MAX}ms, long tasks over 50ms or CLS over ${CLS_MAX}` : 'PASS');
+process.exit(fail ? 1 : 0);

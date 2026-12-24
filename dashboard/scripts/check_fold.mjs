@@ -38,7 +38,9 @@ for (const [w, h, touch] of [
   await page.locator(SEL).scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   const out = [];
-  const s0 = await state(page);
+  // where things are just before each action: moving the focus to the toggle
+  // may scroll the page, opening it may not
+  let s0 = await state(page);
   if (s0.open) out.push('open at load (must be closed)');
   // layout shifts above the fold, from here on (Chromium only)
   await page.evaluate(() => {
@@ -60,6 +62,8 @@ for (const [w, h, touch] of [
     return s;
   };
   // mouse
+  await page.locator(SEL).hover();
+  s0 = await state(page);
   await page.click(SEL);
   const o1 = await check('click open', true);
   console.log(`  ${w}x${h}: open fold ${o1.h}px tall`);
@@ -77,6 +81,7 @@ for (const [w, h, touch] of [
     return a.matches(SEL) && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
   }, SEL);
   if (!ring) out.push('keyboard: the toggle is not reached by Tab with a visible focus ring');
+  s0 = await state(page);
   await page.keyboard.press('Enter');
   await check('Enter open', true);
   await page.keyboard.press('Space');
@@ -90,7 +95,10 @@ for (const [w, h, touch] of [
   }
   const ls = await page.evaluate(() => window.__ls ?? []);
   // the grid's "Fails the national-accounts check" link targets #sens-flag inside the closed
-  // fold: a click opens the fold and brings the note into view
+  // fold: a click opens the fold and brings the note into view. The grid shows
+  // the chosen scenario only: pick one that fails it (its chip has an icon)
+  await page.locator('.ex-sg-chips button', { has: page.locator('svg') }).first().click();
+  await page.waitForTimeout(300);
   if (await page.locator('a.ex-sg-implaus').count()) {
     if ((await state(page)).open) await page.click(SEL);
     // one link per group that fails the national-accounts check (results

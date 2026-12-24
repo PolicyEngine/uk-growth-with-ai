@@ -382,7 +382,7 @@ function OutputGraphic({ state, sid, cl, base, ch, all = false, hl, setHl, seen:
         </div>
         <p className="story-figure-unit p2-output-unit">
           <span data-axis-title="y">{`The forecast path, ${SPLIT_YEAR}: income per 100 of GDP`}</span>
-          <span>{`, on the OBR’s central forecast, ${CL_WORDS[cl]}. Macro model`}</span>
+          <span>{`, ${CL_WORDS[cl]}. Macro model`}</span>
           <span>. Depreciation is wear on capital, not income anyone keeps.</span>
           {both ? <span> With both foreign-capital cases chosen above, both figures show some foreign capital.</span> : null}
         </p>

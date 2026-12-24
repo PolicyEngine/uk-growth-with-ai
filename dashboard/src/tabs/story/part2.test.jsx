@@ -131,7 +131,7 @@ describe('story part 2', () => {
         // the card's short rows carry the same figures
         const rows = t.rows.map(([, x]) => x).join(' ');
         for (const x of [need, y, li]) expect(rows).toContain(`${Math.abs(x).toFixed(1)}%`);
-        if (w < 0) expect(rows).toContain(`pay rate ${Math.abs(w).toFixed(1)}% below`);
+        if (w < 0) expect(rows).toContain(`the pay rate, ${Math.abs(w).toFixed(1)}%`);
       }
   });
 
@@ -778,10 +778,10 @@ describe('direction icons follow the signs', () => {
       // one decimal restates the headline GDP gap (data-axis)
       const two = shock.querySelector('.scrolly-steps #p2-shock-2 .p2-shock-cap') ?? shock.querySelector('.scrolly-steps #p2-shock-2');
       if (/new small tile/.test(two.textContent)) {
-        expect(two.textContent).toContain('The macro model works out the size.');
+        expect(two.textContent).toContain('The macro model gives the size.');
         expect(two.querySelectorAll('[data-axis]'), q).toHaveLength(1);
       }
-      expect(shock.textContent.match(/macro model works out the size/g)?.length ?? 0).toBeLessThanOrEqual(1);
+      expect(shock.textContent.match(/macro model gives the size/g)?.length ?? 0).toBeLessThanOrEqual(1);
       expect(shock.textContent).toContain('OBR’s central forecast path');
       expect(shock.textContent).not.toMatch(/no-shock|[Ii]llustrat/);
       unmount();

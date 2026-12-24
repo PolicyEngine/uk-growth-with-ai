@@ -160,8 +160,8 @@ export function payTest(sid, cl = CENTRAL) {
   // the same test as short rows for the card (Vahid, 11 Dec: "not long text")
   const rows = [
     ['labourShare', `Labour gets ${n1(after)} of every 100, down from ${n1(before)}`],
-    ['gdp', `Output ends ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path; labour income needed more than ${need.toFixed(1)}% to keep up`],
-    ['pay', `So labour income ends ${Math.abs(li).toFixed(1)}% below the path${w < -EPS2 ? `, the pay rate ${Math.abs(w).toFixed(1)}% below` : ''}`],
+    ['gdp', `Output ends ${Math.abs(y).toFixed(1)}% ${y >= 0 ? 'above' : 'below'} the path; labour needed more than ${need.toFixed(1)}%`],
+    ['pay', `Labour income ends ${Math.abs(li).toFixed(1)}% below the path${w < -EPS2 ? `; the pay rate, ${Math.abs(w).toFixed(1)}%` : ''}`],
   ];
   return { lines, rows, need, li, payBelow: w < -EPS2 };
 }

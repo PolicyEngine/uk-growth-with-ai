@@ -1386,3 +1386,64 @@ p.hero-sub {
   #story-part-3 .p3-main { grid-template-columns: minmax(0, 1fr); }
   #story-part-3 .p3-main-spells .p3-row { grid-template-columns: 9.5rem minmax(0, 1fr) 3em; }
 }
+
+/* Page checks, 24 Dec: pinned scenes fit a laptop screen. The rules in
+   words are one line each, and the rules plane gives up height on a short
+   screen, so the third rule and its link are never below the fold while
+   the figure is pinned (check_states, 1280x800 and 1366x650) */
+@media (min-width: 901px) {
+  .p3-plane-plot { height: clamp(160px, calc(100svh - 632px), 230px); margin-top: 28px; }
+  .p3-rule-defs { margin-top: 12px; gap: 6px; }
+  .p3-rule-defs > li.icon-line { padding: 5px 12px; }
+  .p3-rule-defs .p3-rule-defs-more { margin-top: 0; font-size: 14px; }
+  /* the headline figures: the rows use the card's full width, so the whole
+     list is on screen beside the pinned chart */
+  .p2-headline-step { margin-left: -27px; }
+  .p2-headline-step .stat-tile { padding: 6px 0; }
+  .p2-headline-step .stat-tile .stat-value { font-size: 22px; }
+  .app .scrolly-card .scrolly-body .p2-headline-step :is(.stat-sub, .stat-line, .p2-tile-note) { margin-top: 0; line-height: 1.35; }
+  .app #p2-headline .scrolly-card .scrolly-body :is(.p2-say, .p2-say-text, .p2-say .icon-line-text),
+  .app #p2-headline .scrolly-card :is(.p2-say-text, .scrolly-takeaway, .icon-line-text) { font-size: 16px; line-height: 1.4; }
+}
+/* a short laptop screen (1366x650 of page): one margins group per step, as
+   on phones; the rules in three columns; lines the axis titles repeat go */
+@media (min-width: 901px) and (max-height: 760px) {
+  .p3-ch:not([data-step='2']) [data-panel='margin'] .p3-margin-group.is-gains,
+  .p3-ch[data-step='2'] [data-panel='margin'] :is(.p3-margin-group.is-alone, .p3-margin-def, .p3-margin-note) { display: none; }
+  .p3-ch [data-panel='rules'] .p3-group-unit,
+  .p3-rule-defs .p3-rule-defs-more { display: none; }
+  .p3-plane-plot { height: 160px; }
+  .p3-rule-defs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 14px; line-height: 1.35; }
+  .p3-rule-defs > li.icon-line { grid-template-columns: auto 1fr; gap: 0 8px; padding: 0; border: 0; background: none; }
+  .p3-rule-defs li span:not(.icon-line-icon) { grid-column: 2; }
+  .p2-headline-step { margin-top: 8px; }
+  .p2-headline-step .stat-tile { padding: 4px 0; }
+  .p2-headline-step .stat-tile .stat-value { font-size: 20px; }
+  .app .scrolly-card .scrolly-body .p2-headline-step :is(.stat-sub, .stat-line, .p2-tile-note) { font-size: 14px; line-height: 1.3; }
+  .app #p2-headline .scrolly-card .scrolly-body :is(.p2-say, .p2-say-text, .p2-say .icon-line-text),
+  .app #p2-headline .scrolly-card :is(.p2-say-text, .scrolly-takeaway, .icon-line-text) { line-height: 1.3; }
+}
+/* the break-even rows spread over the shared cell again: the hover layer
+   sits between the panel and its list, so it takes the height too */
+.p3-ch:not(.is-all) .p3-ch-panel > :has(> .p3-ch-be) { flex: 1; display: flex; flex-direction: column; }
+/* less blank page between the parts (check_gaps: at most 120px) */
+.app .tab-story .part-bridge { margin-bottom: 32px; }
+.app .tab-story .story-leaves { padding-top: 40px; }
+.app .tab-story #p3-changes { margin-bottom: 40px; }
+.app .tab-story .close-next { margin-top: 56px; }
+/* cards short enough to hold under the pinned chart (check_states): the
+   exposure groups on a phone, the headline figures in two columns on a
+   tablet */
+@media (max-width: 600px) {
+  .app .scrolly-card .scrolly-body .p1-groups-say :is(li, .key, .hl-fig) { font-size: 14px; line-height: 1.3; }
+  .app .scrolly-card .scrolly-body .p1-groups-say { margin-bottom: 0; gap: 0; }
+  .app #p1-exposure-0 .scrolly-card { padding-block: 10px; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .app #p2-headline .scrolly-body { max-width: none; }
+  .app #p2-headline .scrolly-card .scrolly-body :is(.p2-say, .p2-say-text, .p2-say .icon-line-text),
+  .app #p2-headline .scrolly-card :is(.p2-say-text, .scrolly-takeaway, .icon-line-text) { font-size: 16px; line-height: 1.35; }
+  .app .scrolly-card .scrolly-body .p2-headline-step :is(.stat-sub, .stat-line, .p2-tile-note) { font-size: 14px; line-height: 1.3; }
+  .app .p2-headline-step { margin-top: 8px; }
+  .app .p2-headline-step .stat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}

@@ -156,7 +156,7 @@ export default function StoryTab() {
       <section className="story-part" data-part="1" id={PARTS[0].id} aria-labelledby={`${PARTS[0].id}-h`}>
         <Part1 part={PARTS[0]} />
         <PartBridge n={2} title={PARTS[1].question ?? PARTS[1].title} to={PARTS[1].id}>
-          That is the UK so far, in published statistics. Part 2 uses the macro model to follow a larger AI change through the whole economy to {LATE_YEAR}.
+          That is the UK so far. Part 2 uses the macro model to follow a larger AI change through the whole economy to {LATE_YEAR}.
         </PartBridge>
       </section>
       <section className="story-part" data-part="2" id={PARTS[1].id} aria-labelledby={`${PARTS[1].id}-h`}>
