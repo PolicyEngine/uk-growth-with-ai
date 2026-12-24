@@ -26,7 +26,7 @@ export function ModelTip({ model }) {
   const m = MODELS[model];
   if (!m) return null;
   return (
-    <TipTarget className="part-opener-model-tip" label="Which model is this?" tip={<span className="part-opener-tip">{m.tip}</span>}>
+    <TipTarget className="part-opener-model-tip" label={`${m.label}: which model is this?`} tip={<span className="part-opener-tip">{m.tip}</span>}>
       <Hy>{m.label}</Hy>
     </TipTarget>
   );

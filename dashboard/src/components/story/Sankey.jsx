@@ -416,6 +416,7 @@ export default function Sankey({
           if (interactive) {
             hover = {
               tabIndex: 0,
+              role: 'img',
               'aria-label': `${l.source.label} to ${l.target.label}`,
               onMouseEnter: () => enter({ kind: 'link', i }, l.target.id),
               onMouseLeave: leave,
@@ -426,6 +427,7 @@ export default function Sankey({
           } else if (onHover) {
             hover = {
               tabIndex: 0,
+              role: 'img',
               'aria-label': `${l.source.label} to ${l.target.label}`,
               onMouseEnter: () => onHover(l.target.id),
               onMouseLeave: () => onHover(null),
@@ -472,6 +474,7 @@ export default function Sankey({
           const nodeHover = interactive
             ? {
                 tabIndex: 0,
+                role: 'img',
                 'aria-label': n.label,
                 onMouseEnter: () => enter({ kind: 'node', id: n.id }, n.id),
                 onMouseLeave: leave,

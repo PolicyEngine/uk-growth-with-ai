@@ -756,7 +756,7 @@ p.hero-sub {
 .ex-mx-chips { display: none; }
 .ex-sg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .ex-sg-what { margin: 8px 0 0; font-size: var(--chart-fs-label); color: var(--pe-gray-700); }
-.ex-sg-was { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 2px; font-size: var(--fs-micro, 12px); font-weight: 400; color: var(--pe-gray-500); white-space: nowrap; }
+.ex-sg-was { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 2px; font-size: var(--fs-micro, 12px); font-weight: 400; color: var(--pe-gray-600); white-space: nowrap; }
 .ex-sg-was svg { margin: 0; }
 @media (max-width: 600px) {
   .ex-mx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }

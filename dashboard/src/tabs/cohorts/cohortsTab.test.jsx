@@ -491,7 +491,7 @@ describe('What drives the result', () => {
     // the welfare unit explains itself in plain words
     const tip = cards[1].querySelector('.why-unit .tip-target');
     expect(tip.textContent).toBe('% of remaining-lifetime consumption and bequests');
-    expect(tip.getAttribute('aria-label')).toBe('What does this measure mean?');
+    expect(tip.getAttribute('aria-label')).toBe(`${tip.textContent}: what does this measure mean?`);
     // "as modelled" hedges stay
     expect(cards[1].querySelector('.finding-lead').textContent).toMatch(/^(As modelled|Bottom 25% and)/);
     // card 3's lead under the common rule is the model's, not a fact about

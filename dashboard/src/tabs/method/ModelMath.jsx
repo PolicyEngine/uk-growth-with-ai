@@ -75,7 +75,7 @@ export default function ModelMath() {
             <IconLine as="p" concept={r.icon} className="mx-math-head">
               {r.head}
             </IconLine>
-            <div className="mx-math-eq">
+            <div className="mx-math-eq" tabIndex={0} role="group" aria-label={`Equation: ${r.head}`}>
               <Tex tex={r.tex} display />
             </div>
             <p className="mx-math-say">

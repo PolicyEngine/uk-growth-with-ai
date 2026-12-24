@@ -31,7 +31,8 @@ export default function CopyBlock({ code, lang = 'bash', label = lang === 'text'
   return (
     <div className="copy-block">
       <CopyButton text={code} label={label} />
-      <pre>
+      {/* long lines scroll sideways: reachable by keyboard */}
+      <pre tabIndex={0} role="group" aria-label={label.replace(/^Copy the /, 'The ')}>
         <code className={`lang-${lang}`} dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
       </pre>
     </div>
