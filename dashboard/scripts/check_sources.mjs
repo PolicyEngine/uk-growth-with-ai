@@ -132,6 +132,8 @@ async function openAll(page) {
     await b.scrollIntoViewIfNeeded();
     await b.focus();
     await page.keyboard.press('Enter');
+    // up to 1s: a busy machine or WebKit may take longer than a frame or two
+    await page.waitForFunction((i) => document.querySelector(`[data-check-src="${i}"]`).getAttribute('aria-expanded') === 'true', i, { timeout: 1000 }).catch(() => {});
     await page.waitForTimeout(60);
     const r = await page.evaluate((i) => {
       const b = document.querySelector(`[data-check-src="${i}"]`);
