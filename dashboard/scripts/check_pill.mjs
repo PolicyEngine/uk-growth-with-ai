@@ -21,7 +21,7 @@
 //     &rule=dn and &s=uk_low&rule=fixed: every pill fits its box, shows its
 //     first segment, "N more" counts the dropped ones, is at most 32px tall,
 //     has no "…" (on phones the header's shows its icons only and names
-//     the scenario in its label), and prints "common rule" only on Public finances;
+//     the scenario in its label; the page's scope line shows it), and prints "common rule" only on Public finances;
 //  5. each pill opens one visible dialog whose options all have a line; at
 //     390 the sheet's bottom is the viewport's, at 1280 it is in view;
 //  6. keys: on the header pill ArrowDown changes the scenario and the text,
@@ -45,7 +45,7 @@ const base = process.argv[2] ?? 'http://localhost:4392';
 const rest = process.argv.slice(3).map(Number);
 const sizes = rest.length >= 2 ? Array.from({ length: rest.length >> 1 }, (_, i) => [rest[2 * i], rest[2 * i + 1]]) : [[1280, 800], [390, 844]];
 const NAME = process.env.BROWSER === 'webkit' ? 'webkit' : 'chrome';
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const PAGES = {
   story: '/',
   economy: '/?tab=explore',
@@ -263,21 +263,31 @@ for (const [W, H] of sizes) {
     await page.waitForTimeout(400);
     const p = (await page.evaluate(pills)).find((x) => x.where === 'header');
     const want = WANT[W]?.[name];
-    if (want && p?.text !== want) fail(`pill text ${name} at ${W}: "${p?.text}", wanted "${want}"`);
+    // WebKit sets the text a little narrower, so one more segment may fit
+    if (want && NAME === 'chrome' && p?.text !== want) fail(`pill text ${name} at ${W}: "${p?.text}", wanted "${want}"`);
     console.log(`  economy${q || ' (defaults)'}: ${p?.text}`);
+    // on a phone the scenario is named in the page, under its title
+    if (W <= 600) {
+      const now = await page.evaluate(() => {
+        const e = document.querySelector('.summary-scope .scope-now');
+        return e?.getClientRects().length ? e.innerText.trim() : '';
+      });
+      const first = want?.split(' · ')[0] ?? 'UK';
+      if (!now.startsWith(first)) fail(`scenario in the page, ${name} at ${W}: "${now}", wanted "${first} …"`);
+    }
   }
 
   // 6: keys on the header pill
   await page.goto(`${base}/?tab=explore`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const pill = page.locator('.settings-chip-wrap.is-header .settings-chip');
-  const t0 = await pill.innerText();
+  const t0 = await pill.getAttribute('aria-label'); // the words are hidden on a phone
   await pill.focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(250);
   await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(250);
-  const t1 = await pill.innerText();
+  const t1 = await pill.getAttribute('aria-label');
   if (!new URL(page.url()).searchParams.get('s') || t1 === t0) fail(`keys: ArrowDown did not change the scenario (${t0} -> ${t1})`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);

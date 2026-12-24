@@ -30,7 +30,7 @@ const sizes = rest.length >= 2 ? Array.from({ length: rest.length >> 1 }, (_, i)
 const STEP = Number(process.env.STEP ?? 1.5);
 const WIN = Number(process.env.WIN ?? 240);
 const WK = process.env.BROWSER === 'webkit';
-const browser = WK ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = WK ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let bad = 0;
 for (const [W, H] of sizes) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, reducedMotion: process.env.REDUCE === '1' ? 'reduce' : 'no-preference' })).newPage();

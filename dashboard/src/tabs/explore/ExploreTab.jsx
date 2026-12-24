@@ -17,6 +17,8 @@ import SummaryBox, { SummaryLink, SummaryRow } from '@/components/ui/SummaryBox.
 import { financesFinding } from '@/tabs/ai/financesInfo.js';
 import { taxTitleFor } from '@/tabs/ai/FinancesSection.jsx';
 import Icon from '@/components/ab/Icon.jsx';
+import { settingsSegments } from '@/components/ui/SettingsBar.jsx';
+import { pickersFor } from '@/lib/labels.js';
 import { iconFor } from '@/lib/concepts.js';
 import { VERSION_CONCEPT, VERSION_TOKEN } from '@/lib/versionColors.js';
 import { ruleSolved } from '@/tabs/ai/surprise.js';
@@ -95,8 +97,17 @@ function FinancesAnswer({ st }) {
 }
 
 function Scope() {
+  const { st } = useNav();
+  const sub = subOf(st, 'explore');
+  // on a phone the header's pill shows its icons only, so the choices it
+  // holds are named here (the version is left to each chart's own label)
+  const now = settingsSegments(pickersFor('explore', sub), st, { alwaysRule: sub === 'finances' })
+    .filter((x) => x.key !== 'arm')
+    .map((x) => x.text)
+    .join(' · ');
   return (
     <>
+      {now ? <span className="scope-now">{now} </span> : null}
       <ModelTip model="oguk" />
       {SCOPE}
       {/* which model, and where to read about it (Vahid, 14 Dec) */}

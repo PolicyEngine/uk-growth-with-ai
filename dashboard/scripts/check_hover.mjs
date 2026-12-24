@@ -42,7 +42,7 @@ const WEBKIT = process.env.BROWSER === 'webkit';
 // once from the first page; DATA_DIR may point at the build's src/data
 const DATA_DIR = process.env.DATA_DIR ?? new URL('../src/data/', import.meta.url).pathname;
 let DATA = null;
-const browser = WEBKIT ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = WEBKIT ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', hasTouch: W < 700 });
 const page = await ctx.newPage();
 

@@ -76,7 +76,7 @@ const PAGES = {
 const LABELLED = new Set(['story', 'economy', 'finances', 'who', 'households']);
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const WEBKIT = process.env.BROWSER === 'webkit';
-const browser = WEBKIT ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = WEBKIT ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await (await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' })).newPage();
 
 // Runs in the page: finds the chart boxes and checks them. `labels` turns

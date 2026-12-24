@@ -23,17 +23,16 @@ const capFor = (w) => (w <= 600 ? 0.55 : 0.45);
 // (Vahid, 22 Nov: at 900px and below #p3-central and #p3-channels stacked
 // both numbered steps under a figure drawn once; one step at a time is
 // wanted. Fable push E, B6: the 70% holds only while a card still fits).
-// The room is the small viewport height less STUCK_TOP (the bars and the
-// question header above the stuck figure, with their gaps) and the figure.
+// The room is the small viewport height less STUCK_TOP (the bars and a gap), the
+// question header above the stuck figure and the figure.
 // A card taller than the room is not stuck (story.css [data-tall]). A scene
 // above both falls back to the figure once. Scenes that fit capFor are as
 // before.
 export const TALL_CAP = 0.7;
-// 134px of bars and question header, 10px and 8px of gaps
-// (phone-sticky-cap-fable.md, 18 Nov). Not re-measured since 337c6e4
-// shortened the question boxes: the browser check measures it at 390 (a
-// one-line and a two-line question) and sets the larger value plus 18.
-export const STUCK_TOP = 152;
+// the two bars above it (measured 24 Dec at 390: 86px) and 10px under the
+// figure; the question header under the bars, one line or two, is measured
+// with the figure (`head`)
+export const STUCK_TOP = 96;
 // the room a card needs under a pinned figure (the Part 3 cards: 74 to 99px)
 export const CARD_ROOM = 104;
 let svhPx = 0;
@@ -226,11 +225,11 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
   // measure is keyed by that too
   const small = useIsPhone('(max-width: 600px)');
   const mkey = small ? -width : width;
-  const [measured, setMeasured] = useState({ w: -1, h: 0 });
+  const [measured, setMeasured] = useState({ w: -1, h: 0, head: 0 });
   const measuring = reserve && measured.w !== mkey;
   const minH = reserve && measured.w === mkey ? measured.h : 0;
   // too tall to stick on a phone
-  const tooTall = reserve && minH > 0 && typeof window !== 'undefined' && minH > Math.max(svh() * capFor(window.innerWidth), Math.min(svh() * TALL_CAP, svh() - STUCK_TOP - CARD_ROOM));
+  const tooTall = reserve && minH > 0 && typeof window !== 'undefined' && minH > Math.max(svh() * capFor(window.innerWidth), Math.min(svh() * TALL_CAP, svh() - STUCK_TOP - measured.head - CARD_ROOM));
   const flat = phone && !single && (!scene || tooTall);
   // phone="steps": each step carries its own copy of the figure (for blocks
   // whose states are different figures); otherwise one figure, then the cards
@@ -273,7 +272,9 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
     if (!measuring || !sizers.current) return;
     const hs = [...sizers.current.children].map((c) => c.getBoundingClientRect().height);
     const own = live.current ? live.current.getBoundingClientRect().height : 0;
-    setMeasured({ w: mkey, h: Math.ceil(Math.max(own, ...hs)) });
+    // the stuck question header's room, as --scene-head-h below has it
+    const head = box.current?.closest('.scrolly')?.querySelector(':scope > .scene-head')?.offsetHeight ?? 0;
+    setMeasured({ w: mkey, h: Math.ceil(Math.max(own, ...hs)), head: head ? head + 12 : 0 });
   }, [measuring, mkey]);
   // A state taller than measured (fonts, a changed scenario) raises the box.
   useEffect(() => {
@@ -692,11 +693,13 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
       const f = getComputedStyle(b).position === 'sticky' ? Math.round((parseFloat(b.style.top || getComputedStyle(b).top) || 0) + b.offsetHeight) : 0;
       setFootY(f);
       // a card taller than the room under the stuck figure is left unstuck
-      // (story.css [data-tall]); A4 still keeps it clear of the figure
+      // (story.css [data-tall]); A4 still keeps it clear of the figure.
+      // Measured on the small viewport, so a phone's browser bars sliding
+      // away never changes which cards stick
       const col = stepsCol.current;
       if (!col) return;
       for (const c of col.querySelectorAll('.scrolly-card')) {
-        if (f && c.offsetHeight > window.innerHeight - f - 16) c.dataset.tall = '1';
+        if (f && c.offsetHeight > svh() - f - 12) c.dataset.tall = '1';
         else delete c.dataset.tall;
       }
     };
@@ -704,6 +707,8 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
     window.addEventListener('resize', place);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     ro?.observe(b);
+    // a card's own height too (the font, a changed scenario)
+    stepsCol.current?.querySelectorAll('.scrolly-card').forEach((c) => ro?.observe(c));
     return () => {
       window.removeEventListener('resize', place);
       ro?.disconnect();

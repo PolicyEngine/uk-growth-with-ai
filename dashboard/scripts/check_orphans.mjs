@@ -27,11 +27,11 @@
 //
 //   bun scripts/check_orphans.mjs http://localhost:4360   (CHROMIUM may
 //   name a Chrome binary)
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:4360';
 const SIZES = (process.env.SIZES ?? '1280,800 390,844').split(/\s+/).map((s) => s.split(',').map(Number));
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let fails = 0;
 for (const [W, H] of SIZES) {
   for (const motion of [false, true]) {

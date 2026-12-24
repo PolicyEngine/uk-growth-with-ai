@@ -9,7 +9,7 @@
 // exactly one .ex-who-tiles row, and .ex-two-k/.ex-two-v inside the tile.
 //   bun scripts/check_who_tiles.mjs http://localhost:4360
 //   (needs Playwright; CHROMIUM may name a Chrome binary)
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:4360';
 const SIZES = [
@@ -17,7 +17,7 @@ const SIZES = [
   [360, 780, 1],
   [1366, 650, 2],
 ];
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let misses = 0;
 for (const [W, H, perRow] of SIZES) for (const q of ['', '&closure=both']) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });

@@ -40,7 +40,7 @@ const OTHER = {
   'household-method': '/?tab=method&sub=households',
 };
 // BROWSER=webkit runs Playwright's WebKit (an approximation of Safari)
-const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}) : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 let fails = 0;
 const say = (name, out) => {
   console.log(`${name}: ${out.length}`);
