@@ -45,7 +45,7 @@ export const NODES = [
     icon: 'capital',
     title: 'Firms',
     tag: 'Where AI enters',
-    line: 'One competitive industry. AI raises the capital share γ; Z sets the productivity gain.',
+    line: 'One competitive industry. AI raises the capital share γ; productivity Z sets the gain.',
     detail: [
       ['equation', 'Elasticity of substitution one: the labour share is exactly 1 − γ.'],
       ['pay', 'The wage equals the marginal product of labour.'],
