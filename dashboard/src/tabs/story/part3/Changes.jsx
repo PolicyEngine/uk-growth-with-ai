@@ -555,7 +555,7 @@ export function changesAnswer(cs = RULES.map((r) => rule(r.id).cost_bn)) {
   // text ran to 28 words
   const first = rulesClaims().costFar ? 'Who loses the job moves cost far more than poverty.' : 'Who loses the job moves the cost.';
   const gains = BW.value > BW.central && BC.value > BC.central && BD.value < BD.central;
-  return gains ? `${first} Larger gains or shorter job loss would bring cost to zero.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
+  return gains ? `${first} Larger gains or shorter job loss could offset it.` : `Cost ${fmtBn(Math.min(...cs))} to ${fmtBn(Math.max(...cs))} a year by rule; zero if ${BREAKS[0].prose}`;
 }
 
 export function changesSub() {

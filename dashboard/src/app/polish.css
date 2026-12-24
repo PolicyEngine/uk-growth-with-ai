@@ -1396,9 +1396,6 @@ p.hero-sub {
   .p3-rule-defs { margin-top: 12px; gap: 6px; }
   .app .p3-rule-defs > li.icon-line { grid-template-columns: 24px 13rem minmax(0, 1fr); padding: 5px 12px; }
   .p3-rule-defs .p3-rule-defs-more { margin-top: 0; font-size: 14px; }
-  /* the headline card is taller than the chart beside it: room for its
-     overhang before the next topic (check_spacing) */
-  #p2-morph { margin-bottom: 145px; }
   /* the headline figures: the rows use the card's full width, so the whole
      list is on screen beside the pinned chart */
   .p2-headline-step { margin-left: -27px; }
@@ -1419,7 +1416,6 @@ p.hero-sub {
   .p3-rule-defs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 14px; line-height: 1.35; }
   .app .p3-rule-defs > li.icon-line { grid-template-columns: auto 1fr; align-content: start; gap: 0 8px; padding: 0; border: 0; background: none; }
   .p3-rule-defs li span:not(.icon-line-icon) { grid-column: 2; }
-  #p2-morph { margin-bottom: 96px; }
   .p2-headline-step { margin-top: 8px; }
   .p2-headline-step .stat-tile { padding: 4px 0; }
   .p2-headline-step .stat-tile .stat-value { font-size: 20px; }
@@ -1452,3 +1448,8 @@ p.hero-sub {
   .app .p2-headline-step .stat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .app .p2-headline-step .stat-tile { align-content: start; }
 }
+/* The headline card is taller than the chart beside it on laptop screens: the
+   scene runs to the card's end, so the chart stays pinned beside it and both
+   end together before the next topic (check_spacing, check_gaps). */
+@media (min-width: 901px) and (max-height: 860px) { #p2-morph .scrolly-steps { padding-bottom: 97px; } }
+@media (min-width: 901px) and (max-height: 760px) { #p2-morph .scrolly-steps { padding-bottom: 16px; } }

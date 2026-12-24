@@ -221,10 +221,9 @@ for (const [W, H] of process.env.OPENERS === '0' || JUMP === 'only' || process.e
       // (hidden visually while the stage plays the question: not shown)
       const hq = head?.querySelector('.scene-head-q');
       const headOn = Boolean(h && h.bottom > R && h.top < V && !head.closest('.scrolly.is-asking') && hq && hq.getBoundingClientRect().width > 1);
-      const v = s.querySelector('.q-visual').getBoundingClientRect();
       // the rendered scale of the card (its box against its layout height)
       const sc = card.offsetHeight ? c.height / card.offsetHeight : 0;
-      return { ok: cardOn || headOn, op, sc, tf: getComputedStyle(card).transform, cx: (c.left + c.right) / 2, cy: (c.top + c.bottom) / 2, qm: Number(getComputedStyle(s).getPropertyValue('--qm')) || 0, phase: s.dataset.phase, mid: (v.top + v.bottom) / 2, box: (r.top + r.bottom) / 2, bh: r.height, R, V };
+      return { ok: cardOn || headOn, op, sc, tf: getComputedStyle(card).transform, cx: (c.left + c.right) / 2, cy: (c.top + c.bottom) / 2, qm: Number(getComputedStyle(s).getPropertyValue('--qm')) || 0, phase: s.dataset.phase, mid: (c.top + c.bottom) / 2, box: (r.top + r.bottom) / 2, bh: r.height, R, V };
     }, id);
   for (const st of stages) {
     const blank = [];
@@ -265,6 +264,7 @@ for (const [W, H] of process.env.OPENERS === '0' || JUMP === 'only' || process.e
           partial = part;
           if (cls.length) moved.push(`${dir} ${y} (${d.toFixed(1)}px, ${cls.join(', ')})`);
         } else partial = false;
+        // the card (its part and question label, icon, question, hint)
         // centred in its box at every sample (px)
         if (!r.off) offs.push(r.mid - r.box);
         prev = r.off ? null : r;
@@ -464,12 +464,15 @@ for (const [W, H] of process.env.HEADERS === '0' || JUMP === 'only' || process.e
       return (r.left + r.right) / 2;
     };
     const out = [];
-    for (const nav of document.querySelectorAll('nav.story-next')) {
-      const a = nav.querySelector('.part-links-next');
+    // the part bridges (nav.part-bridge): title and link, each part to the next
+    for (const nav of document.querySelectorAll('nav.part-bridge')) {
+      const a = nav.querySelector('.part-bridge-go');
       if (!a?.getClientRects().length) continue;
-      const c = textInk(a);
-      if (c == null) continue;
-      out.push({ id: `bridge "${a.querySelector('.part-links-kicker')?.textContent ?? '?'}"`, d: Math.round((c - mid(nav.closest('.story-part, .story-leaves'))) * 10) / 10, h: Math.round(a.getBoundingClientRect().height) });
+      const col = mid(nav.closest('.story-part, .story-leaves'));
+      const name = nav.querySelector('.part-bridge-kicker')?.textContent ?? '?';
+      const t = textInk(nav.querySelector('.part-bridge-title'));
+      if (t != null) out.push({ id: `title "${name}"`, d: Math.round((t - col) * 10) / 10 });
+      out.push({ id: `bridge "${name}"`, d: Math.round((mid(a) - col) * 10) / 10, h: Math.round(a.getBoundingClientRect().height) });
     }
     // item dc-B: the Part 3 "leaves out" block on the same column centre:
     // since 22 Nov one tinted panel (.p3-close-panel), measured as a box,
@@ -488,7 +491,7 @@ for (const [W, H] of process.env.HEADERS === '0' || JUMP === 'only' || process.e
   });
   const brBad = br.filter((o) => Math.abs(o.d) > 4 || (W <= 900 && o.h != null && o.h < 44));
   const nBridge = br.filter((o) => o.id.startsWith('bridge')).length;
-  const brMiss = brBad.length > 0 || nBridge < 1 || !br.some((o) => o.id === 'leaves-out block');
+  const brMiss = brBad.length > 0 || nBridge < 3 || !br.some((o) => o.id === 'leaves-out block');
   if (brMiss) hmiss++;
   hlines.push(`  ${brMiss ? 'MISS' : 'ok  '} ${W}x${H} ${nBridge} part bridges and the leaves-out block centred on their column: ${br.map((o) => `${o.id} ${o.d}px${o.h != null ? ` (link ${o.h}px tall)` : ''}`).join(', ')}`);
   if (process.env.HEADERS === 'centre') {
@@ -654,6 +657,9 @@ for (const [W, H] of process.env.EDGES === '0' || JUMP === 'only' || process.env
           if (!txt) continue;
           const el = t.parentElement;
           if (!el || el.closest('.visually-hidden, [aria-hidden="true"], .scrolly-sizers, [hidden], .story-rail')) continue;
+          // a heading kept for screen readers only (a 1px box, story-bands.css:
+          // the phone's question card shows it instead) is not on screen
+          if (el.offsetWidth <= 1 && el.offsetHeight <= 1) continue;
           const rg = document.createRange();
           rg.selectNodeContents(t);
           const r = rg.getBoundingClientRect();
