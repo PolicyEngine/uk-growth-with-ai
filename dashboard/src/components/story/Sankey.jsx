@@ -536,8 +536,10 @@ export default function Sankey({
       const x = l ? (l.source.x1 + l.target.x0) / 2 : n.x1 + 8;
       const y = l ? (l.y0 + l.y1) / 2 : (n.y0 + n.y1) / 2;
       const right = x > W / 2;
+      // keyed by its mark: a new box per band or node, never one box that
+      // jumps across the page (layout shift, check_scroll_perf)
       tip = (
-        <div className={`sankey-tip${right ? ' is-left' : ''}`} role="tooltip" style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}>
+        <div key={`${hot.kind}-${hot.kind === 'link' ? hot.i : hot.id}`} className={`sankey-tip${right ? ' is-left' : ''}`} role="tooltip" style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}>
           {content}
         </div>
       );
