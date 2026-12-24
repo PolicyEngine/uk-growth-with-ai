@@ -14,7 +14,7 @@ Data for part 1 of the story ("The macroeconomic effects of AI on the UK"). Offi
   - `ukContext.json` and the checks file;
   - the checks file and the raw ONS JSON.
 
-Last refreshed 18 November 2026, after the ONS's 17 November labour market (LMS) and productivity (PRDY) releases. The next are due on 15 December 2026 (LMS) and 4 March 2027 (PRDY); re-run the builder to pick them up.
+Last refreshed 24 December 2026, after the ONS's 15 December labour market (LMS) release and 22 December quarterly national accounts (QNA, UKEA). The next are due on 19 January 2027 (LMS), 12 February 2027 (GDP first estimate, PN2) and 4 March 2027 (PRDY); re-run the builder to pick them up.
 
 ## How "latest" is found
 
@@ -26,20 +26,20 @@ Last refreshed 18 November 2026, after the ONS's 17 November labour market (LMS)
   - The AI-use question is asked quarterly. Wave 165 (8 October 2026) is still the latest with it. The 22 October and 5 November bulletins have no AI-use figure.
 - **Labour market bulletin.** The builder tries this month's and last month's bulletin. This is the source of the LFS caveat and the period labels.
 - **Fixed sources.**
-  - The OBR October 2026 EFO. Its xlsx files download from obr.uk with a plain request; the earlier note that obr.uk blocks scripted downloads was wrong.
+  - The OBR October 2026 EFO. Its xlsx files downloaded from obr.uk with a plain request on 18 November 2026; on 24 December obr.uk refused them (403). When it refuses, the builder keeps the cached copy, after checking its URL and sha256.
   - The DSIT report. It has no attachment, so the GOV.UK HTML page is the report itself.
 - **Download safety.** The builder pauses between requests and backs off on rate limits (Cloudflare error 1015). It validates every file before writing it (CDID header, JSON, xlsx/xls signature), so an error page never replaces a good file.
 
-## Series and where they end (as of 18 November 2026)
+## Series and where they end (as of 24 December 2026)
 
 | Series in `ukContext.json` | Source | Frequency | Ends |
 |---|---|---|---|
-| `gdp_growth` (IHYP) | ONS PN2, released 12 Nov 2026 | calendar year | 2025 (the latest full year) |
-| `gdp_quarterly` (IHYQ), fact `gdp_quarterly_yoy` (IHYR) | ONS PN2, 12 Nov 2026 | quarter | 2026 Q3, first estimate |
+| `gdp_growth` (IHYP) | ONS UKEA, released 22 Dec 2026 | calendar year | 2025 (the latest full year) |
+| `gdp_quarterly` (IHYQ), fact `gdp_quarterly_yoy` (IHYR) | ONS UKEA, 22 Dec 2026 | quarter | 2026 Q3, quarterly national accounts |
 | `productivity_oph` (LZVB) | ONS PRDY, 17 Nov 2026 | quarter | 2026 Q3 |
-| `employment_rate` (LF24), `unemployment_rate` (MGSX) | ONS LMS, 17 Nov 2026 | rolling three months | July to September 2026 |
-| `pay_growth` (KAI9) | ONS LMS, 17 Nov 2026 | rolling three months | July to September 2026 |
-| `labour_share` (DTWM / YBHA) | ONS PN2, 12 Nov 2026 | calendar year | 2025 (the latest full year) |
+| `employment_rate` (LF24), `unemployment_rate` (MGSX) | ONS LMS, 15 Dec 2026 | rolling three months | August to October 2026 |
+| `pay_growth` (KAI9) | ONS LMS, 15 Dec 2026 | rolling three months | August to October 2026 |
+| `labour_share` (DTWM / YBHA) | ONS QNA, 22 Dec 2026 | calendar year | 2025 (the latest full year) |
 | `obr_gdp_forecast` | OBR EFO, 28 Oct 2026 | calendar year | 2026 to 2031, all forecast |
 | `business_ai_use`, `business_ai_use_10plus` | ONS BICS Wave 165, 8 Oct 2026 | quarterly waves | 27 September 2026 (wave midpoint) |
 
@@ -49,7 +49,7 @@ Calendar-year series stop at 2025. The current year appears only as quarters ("2
 
 - **IHYP, IHYQ, IHYR (GDP):**
   - Real GDP growth, chained volume measures, seasonally adjusted, as percentage changes: IHYP on the previous calendar year, IHYQ on the previous quarter, IHYR on the same quarter a year earlier.
-  - Part 1 prints 2025 growth of 1.2%, and for 2026 Q3, 0.7% on the previous quarter and 1.9% on a year earlier.
+  - Part 1 prints 2025 growth of 1.2%, and for 2026 Q3, 0.6% on the previous quarter and 1.8% on a year earlier. The page says "first estimate" only when IHYQ comes from PN2.
   - The annual chart keeps the full scale, so 2020 (−10.0%) and 2021 (+8.5%) show at their true size. They are labelled "Pandemic", and the quarterly chart starts at 2022 Q1.
 - **LZVB:** output per hour worked, whole economy, seasonally adjusted, drawn quarterly from 2008 Q1. It carries the LFS caveat through hours worked.
   - The 17 November 2026 release (PRDY v45) titles the index 2024 = 100 (it was 2023 = 100). The builder reads the base year from the ONS title into `base_year`, and the page reads it from there.
@@ -59,18 +59,18 @@ Calendar-year series stop at 2025. The current year appears only as quarters ("2
   - The page therefore compares output per hour only with two years earlier (both after 2020), and its notes carry the data build's `sources.ons_lzvb.revision_note`, written for this release only.
   - The ONS now publishes the years before 1997 blank; the builder skips blank periods and asserts that no quarter from 2008 Q1 is missing.
 - **LF24, MGSX:**
-  - LFS rates. ONS labels each rolling three-month estimate by its middle month, so "2026 AUG" is July to September 2026.
-  - The November 2026 bulletin confirms 75.4% (employment, aged 16 to 64) and 4.6% (unemployment, aged 16 and over) for July to September 2026.
+  - LFS rates. ONS labels each rolling three-month estimate by its middle month, so "2026 SEP" is August to October 2026.
+  - The December 2026 bulletin confirms 75.3% (employment, aged 16 to 64) and 4.7% (unemployment, aged 16 and over) for August to October 2026.
   - **LFS caveat:** response has improved but "some volatility remains", and the ONS advises users to focus on long-term movements. LFS estimates are official statistics; the ONS will not seek reaccreditation for them and is prioritising the Transformed LFS.
 - **KAI9:**
   - AWE whole-economy regular pay (excluding bonuses and arrears), three-month average on a year earlier, seasonally adjusted and nominal.
-  - AWE three-month averages are labelled by their last month, so "2026 SEP" is July to September 2026. The November 2026 bulletin says regular earnings growth "was 3.5% in July to September 2026".
+  - AWE three-month averages are labelled by their last month, so "2026 OCT" is August to October 2026. The December 2026 bulletin gives regular earnings growth of 3.4% for August to October 2026.
   - It comes from the employer survey (MWSS), not the LFS.
 - **DTWM / YBHA:**
   - The share is 100 × DTWM / YBHA from the annual rows, rounded to one decimal place. This is the only computed series.
   - It excludes mixed income, so it is not the ONS's adjusted labour share.
-  - These series now come from PN2 rather than UKEA. The 2010–2025 shares are unchanged.
-  - PN2 also has quarters to 2026 Q3, but the series is kept annual and its source line says it ends at 2025.
+  - These series come from QNA since the 22 December 2026 release (PN2 before it). The 2025 share is still 49.9%.
+  - QNA also has quarters to 2026 Q3, but the series is kept annual and its source line says it ends at 2025.
 - **OBR, October 2026 EFO:**
   - Forecast values: 2026 1.2%, 2027 1.0%, 2028 1.6%, 2029 1.8%, 2030 1.7%, 2031 1.6%.
   - The builder reads Table A.1, row "GDP", from the GOV.UK HTML edition.

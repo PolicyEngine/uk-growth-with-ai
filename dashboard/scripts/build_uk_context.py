@@ -219,8 +219,18 @@ def refresh(today: str) -> dict:
         print(f"  {cdid}: {desc['datasetId']} released {released}")
 
     # OBR: the EFO's own spreadsheets, and the GOV.UK HTML editions of the EFO and the DSIT report
+    # (obr.uk refuses some automated requests; the October 2026 files are then kept from the cache,
+    # with the date they were fetched)
     for key, url in OBR_DOWNLOADS.items():
-        b = http_get(url)
+        try:
+            b = http_get(url, tries=1)
+        except urllib.error.HTTPError as e:
+            kept = old["files"].get(key, {})
+            if e.code != 403 or kept.get("url") != url or sha256((RAW / kept["file"]).read_bytes()) != kept["sha256"]:
+                raise
+            print(f"  {key}: obr.uk refused the download; keeping the copy fetched {kept['fetched']}", file=sys.stderr)
+            files[key] = kept
+            continue
         assert b[:2] == b"PK", f"{key}: not an xlsx"
         files[key] = {"file": save(f"{key}_oct2026.xlsx", b), "sha256": sha256(b), "url": url,
                       "released": "2026-10-28", "fetched": today}
@@ -428,22 +438,24 @@ def build(man: dict) -> dict:
         "source": "ons_ihyp", "note": "Calendar-year growth, chained volume measure.",
     }
     qs = [q for q in ihyq["quarterly"] if q >= GDP_Q_FROM]
+    # PN2 carries the first quarterly estimate; QNA and UKEA the quarterly national accounts that revise it
+    q_status = "first estimate" if F["ihyq"]["dataset"] == "PN2" else "quarterly national accounts"
     series["gdp_quarterly"] = {
         "label": "Real GDP growth, quarter on previous quarter", "unit": "%", "source": "ons_ihyq",
         "x": qs, "y": [ihyq["quarterly"][q] for q in qs],
         "note": "Chained volume measure, seasonally adjusted, percentage change on the previous quarter. "
-                "The latest quarter is a first estimate.",
+                f"The latest quarter is {'a' if q_status == 'first estimate' else 'from the'} {q_status}.",
     }
     q, v = last_item(ihyq["quarterly"])
     facts["gdp_quarterly_latest"] = {
         "label": "Real GDP growth, quarter on previous quarter", "value": v, "unit": "%", "period": q,
-        "source": "ons_ihyq", "note": "Seasonally adjusted, chained volume measure; first estimate.",
+        "source": "ons_ihyq", "note": f"Seasonally adjusted, chained volume measure; {q_status}.",
     }
     q2, v2 = last_item(ihyr["quarterly"])
     assert q2 == q, (q, q2)
     facts["gdp_quarterly_yoy"] = {
         "label": "Real GDP growth, quarter on the same quarter a year earlier", "value": v2, "unit": "%",
-        "period": q2, "source": "ons_ihyr", "note": "Seasonally adjusted, chained volume measure; first estimate.",
+        "period": q2, "source": "ons_ihyr", "note": f"Seasonally adjusted, chained volume measure; {q_status}.",
     }
 
     # --- Productivity: quarterly

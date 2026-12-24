@@ -113,6 +113,7 @@ export function OutputCanvas({ state, notes }) {
   const qSlot = slotZ / 4;
   const bwQ = qSlot * 0.64;
   const lastQ = q.x[q.x.length - 1];
+  const QFIRST = /first estimate/i.test(FACTS.gdp_quarterly_latest?.note ?? '');
   const thisYear = `${z1} Q1${lastQ.endsWith('Q1') ? '' : `–${lastQ.slice(5)}`}`;
 
   // x ticks, keyed by year: annual every five years (first and last always),
@@ -139,7 +140,7 @@ export function OutputCanvas({ state, notes }) {
   const units = [
     `Real GDP, percentage change on the previous calendar year, ${x0} to ${gLast}. ONS.`,
     `Real GDP, percentage change on the previous year: ONS outturn to ${gLast}; OBR forecast, ${OBR_VINTAGE}, to ${x1}.`,
-    `Percentage change on the previous quarter, seasonally adjusted. ${lastQ} is a first estimate.`,
+    `Percentage change on the previous quarter, seasonally adjusted${QFIRST ? `. ${lastQ} is a first estimate` : `, to ${lastQ}`}.`,
   ];
   const source = zoomed ? (
     <SourceLine
@@ -147,7 +148,7 @@ export function OutputCanvas({ state, notes }) {
         { id: q.source, name: 'GDP quarterly growth' },
         { id: 'ons_ihyr', name: 'GDP growth on a year earlier' },
       ]}
-      through={`${lastQ}, first estimate`}
+      through={QFIRST ? `${lastQ}, first estimate` : lastQ}
       notes={notes}
     />
   ) : (

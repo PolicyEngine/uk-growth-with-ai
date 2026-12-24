@@ -74,7 +74,7 @@ export const INPUTS = [
   // timing
   { id: 'in-the-scenario-s-ai-starts-as-a-surprise-o', group: 'Timing', part: 'macro', input: 'The scenario’s AI starts unannounced; one starting point', value: `${SURPRISE_YEAR}; ${FIRST_YEAR}`, kind: 'choice', how: `No published source sets ${SURPRISE_YEAR}.`, src: ['surpriseYear'] },
   { id: 'in-linear-four-year-ramp-to-full-weight', group: 'Timing', part: 'macro', input: `Linear ${RAMP_WORD}-year ramp to full weight`, value: `${SURPRISE_YEAR}–${HEADLINE_YEAR}`, kind: 'choice', how: 'No published source; the IMF’s adoption path is convex.', src: ['rampWeights'] },
-  { id: 'in-perfect-foresight-after-the-surprise', group: 'Timing', part: 'macro', input: 'Perfect foresight after the surprise', value: '—', kind: 'choice', how: 'OG-Core’s time path iteration.', src: ['fiscalRules'] },
+  { id: 'in-perfect-foresight-after-the-surprise', group: 'Timing', part: 'macro', input: 'Perfect foresight once the extra AI starts', value: '—', kind: 'choice', how: 'OG-Core’s time path iteration.', src: ['fiscalRules'] },
   // the baseline
   { id: 'in-trend-productivity-growth', group: 'Baseline', part: 'macro', input: 'Trend productivity growth', value: '1% a year', kind: 'published', how: `The forecast path uses the March 2026 EFO’s trend. It includes the OBR’s central AI effect, and scenario inputs are not net of it. ${clockText()}`, src: ['efoMarPath', 'bp9B14'] },
   { id: 'in-2030-debt-gdp-target', group: 'Baseline', part: 'macro', input: '2030 debt/GDP target', value: 'OBR March 2026', kind: 'published', how: 'Government consumption is set so 2030 debt/GDP equals the OBR’s forecast; only that point is matched.', src: ['efoMarDebt', 'debtTarget'] },
