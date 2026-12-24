@@ -4,35 +4,35 @@
     "ons_ihyp": {
       "title": "Gross Domestic Product: Year on Year growth: CVM SA %",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-12",
-      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyp/pn2",
-      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyp/pn2",
+      "released": "2026-12-22",
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyp/ukea",
+      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyp/ukea",
       "data_label": "CSV",
-      "series": "IHYP (ONS dataset PN2)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-22"
+      "series": "IHYP (ONS dataset UKEA)",
+      "fetched": "2026-12-24",
+      "next_release": "2027-03-25"
     },
     "ons_ihyq": {
       "title": "Gross Domestic Product: Quarter on Quarter growth: CVM SA %",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-12",
-      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyq/pn2",
-      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyq/pn2",
+      "released": "2026-12-22",
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyq/ukea",
+      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyq/ukea",
       "data_label": "CSV",
-      "series": "IHYQ (ONS dataset PN2)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-22"
+      "series": "IHYQ (ONS dataset UKEA)",
+      "fetched": "2026-12-24",
+      "next_release": "2027-03-25"
     },
     "ons_ihyr": {
       "title": "Gross Domestic Product: q-on-q4 growth rate CVM SA %",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-12",
-      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyr/pn2",
-      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyr/pn2",
+      "released": "2026-12-22",
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ihyr/ukea",
+      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ihyr/ukea",
       "data_label": "CSV",
-      "series": "IHYR (ONS dataset PN2)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-22"
+      "series": "IHYR (ONS dataset UKEA)",
+      "fetched": "2026-12-24",
+      "next_release": "2027-03-25"
     },
     "ons_lzvb": {
       "title": "UK Whole Economy: Output per hour worked SA: Index 2024 = 100",
@@ -42,64 +42,64 @@
       "page": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy",
       "data_label": "CSV",
       "series": "LZVB (ONS dataset PRDY)",
-      "fetched": "2026-11-18",
+      "fetched": "2026-12-24",
       "next_release": "2027-03-04",
       "revision_note": "Revised back to 1997 and rebased to 2024 = 100 in this release, when the ONS moved its headline measure to the component approach."
     },
     "ons_lf24": {
       "title": "Employment rate (aged 16 to 64, seasonally adjusted): %",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-17",
+      "released": "2026-12-15",
       "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/lf24/lms",
       "page": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/lf24/lms",
       "data_label": "CSV",
       "series": "LF24 (ONS dataset LMS)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-15"
+      "fetched": "2026-12-24",
+      "next_release": "2027-01-19"
     },
     "ons_mgsx": {
       "title": "Unemployment rate (aged 16 and over, seasonally adjusted): %",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-17",
+      "released": "2026-12-15",
       "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms",
       "page": "https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms",
       "data_label": "CSV",
       "series": "MGSX (ONS dataset LMS)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-15"
+      "fetched": "2026-12-24",
+      "next_release": "2027-01-19"
     },
     "ons_kai9": {
       "title": "AWE: Whole Economy Year on Year Three Month Average Growth (%): Seasonally Adjusted Regular Pay Excluding Arrears",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-17",
+      "released": "2026-12-15",
       "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kai9/lms",
       "page": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kai9/lms",
       "data_label": "CSV",
       "series": "KAI9 (ONS dataset LMS)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-15"
+      "fetched": "2026-12-24",
+      "next_release": "2027-01-19"
     },
     "ons_dtwm": {
       "title": "UK (S.1): Compensation of employees (D.1) Uses: Current price: £m: SA",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-12",
-      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/dtwm/pn2",
-      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/dtwm/pn2",
+      "released": "2026-12-22",
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/dtwm/qna",
+      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/dtwm/qna",
       "data_label": "CSV",
-      "series": "DTWM (ONS dataset PN2)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-22"
+      "series": "DTWM (ONS dataset QNA)",
+      "fetched": "2026-12-24",
+      "next_release": "2027-02-12"
     },
     "ons_ybha": {
       "title": "Gross Domestic Product at market prices: Current price: Seasonally adjusted £m",
       "publisher": "Office for National Statistics",
-      "released": "2026-11-12",
-      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ybha/pn2",
-      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/pn2",
+      "released": "2026-12-22",
+      "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/grossdomesticproductgdp/timeseries/ybha/qna",
+      "page": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/qna",
       "data_label": "CSV",
-      "series": "YBHA (ONS dataset PN2)",
-      "fetched": "2026-11-18",
-      "next_release": "2026-12-22"
+      "series": "YBHA (ONS dataset QNA)",
+      "fetched": "2026-12-24",
+      "next_release": "2027-02-12"
     },
     "obr_efo_oct2026": {
       "title": "Economic and fiscal outlook – October 2026 (Table A.1: Economy forecast)",
@@ -109,7 +109,7 @@
       "page": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
       "data_label": "Table A.1 on GOV.UK",
       "series": "Table A.1, row 'GDP' (percentage change on a year earlier)",
-      "fetched": "2026-11-18"
+      "fetched": "2026-12-24"
     },
     "ons_bics": {
       "title": "Business insights and impact on the UK economy: 8 October 2026 (BICS Wave 165), Figure 1 data",
@@ -119,7 +119,7 @@
       "page": "https://www.ons.gov.uk/businessindustryandtrade/business/businessservices/bulletins/businessinsightsandimpactontheukeconomy/8october2026",
       "data_label": "spreadsheet",
       "series": "Figure 1: current use of at least one AI technology, by size band, weighted by count",
-      "fetched": "2026-11-18"
+      "fetched": "2026-12-24"
     },
     "dsit_ai_capabilities_2026": {
       "title": "Assessment of AI capabilities and the impact on the UK labour market (Figure 2, citing IMF, Upskilling the UK Workforce: United Kingdom, July 2024)",
@@ -128,7 +128,7 @@
       "url": "https://www.gov.uk/government/publications/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market",
       "page": "https://www.gov.uk/government/publications/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market",
       "series": "Figure 2 table, row 'UK'",
-      "fetched": "2026-11-18"
+      "fetched": "2026-12-24"
     }
   },
   "series": {
@@ -215,12 +215,12 @@
         0.6,
         0.0,
         0.2,
-        0.0,
+        0.1,
         0.6,
         0.5,
-        0.7
+        0.6
       ],
-      "note": "Chained volume measure, seasonally adjusted, percentage change on the previous quarter. The latest quarter is a first estimate."
+      "note": "Chained volume measure, seasonally adjusted, percentage change on the previous quarter. The latest quarter is from the quarterly national accounts."
     },
     "productivity_oph": {
       "label": "Output per hour worked, whole economy",
@@ -664,7 +664,8 @@
         "2026 MAY",
         "2026 JUN",
         "2026 JUL",
-        "2026 AUG"
+        "2026 AUG",
+        "2026 SEP"
       ],
       "t": [
         2010.0417,
@@ -866,7 +867,8 @@
         2026.375,
         2026.4583,
         2026.5417,
-        2026.625
+        2026.625,
+        2026.7083
       ],
       "y": [
         70.3,
@@ -1068,10 +1070,11 @@
         75.1,
         75.1,
         75.3,
-        75.4
+        75.4,
+        75.3
       ],
       "first": "December 2009 to February 2010",
-      "last": "July to September 2026",
+      "last": "August to October 2026",
       "note": "Three-month average, seasonally adjusted. LFS estimate: the ONS advises caution with short-term changes (see notes). Points are placed at the middle month of each three-month period."
     },
     "unemployment_rate": {
@@ -1278,7 +1281,8 @@
         "2026 MAY",
         "2026 JUN",
         "2026 JUL",
-        "2026 AUG"
+        "2026 AUG",
+        "2026 SEP"
       ],
       "t": [
         2010.0417,
@@ -1480,7 +1484,8 @@
         2026.375,
         2026.4583,
         2026.5417,
-        2026.625
+        2026.625,
+        2026.7083
       ],
       "y": [
         7.9,
@@ -1682,10 +1687,11 @@
         4.9,
         4.9,
         4.7,
-        4.6
+        4.6,
+        4.7
       ],
       "first": "December 2009 to February 2010",
-      "last": "July to September 2026",
+      "last": "August to October 2026",
       "note": "Three-month average, seasonally adjusted. LFS estimate: the ONS advises caution with short-term changes (see notes). Points are placed at the middle month of each three-month period."
     },
     "pay_growth": {
@@ -1893,7 +1899,8 @@
         "2026 JUN",
         "2026 JUL",
         "2026 AUG",
-        "2026 SEP"
+        "2026 SEP",
+        "2026 OCT"
       ],
       "t": [
         2009.9583,
@@ -2096,7 +2103,8 @@
         2026.375,
         2026.4583,
         2026.5417,
-        2026.625
+        2026.625,
+        2026.7083
       ],
       "y": [
         1.4,
@@ -2299,10 +2307,11 @@
         3.5,
         3.6,
         3.7,
-        3.5
+        3.6,
+        3.4
       ],
       "first": "November 2009 to January 2010",
-      "last": "July to September 2026",
+      "last": "August to October 2026",
       "note": "Average weekly earnings, regular pay (excluding bonuses and arrears), three-month average on the same period a year earlier, seasonally adjusted, nominal (not adjusted for inflation). From the Monthly Wages and Salaries Survey of employers, not the LFS. Points are placed at the middle month of each three-month period."
     },
     "labour_share": {
@@ -2453,19 +2462,19 @@
     },
     "gdp_quarterly_latest": {
       "label": "Real GDP growth, quarter on previous quarter",
-      "value": 0.7,
+      "value": 0.6,
       "unit": "%",
       "period": "2026 Q3",
       "source": "ons_ihyq",
-      "note": "Seasonally adjusted, chained volume measure; first estimate."
+      "note": "Seasonally adjusted, chained volume measure; quarterly national accounts."
     },
     "gdp_quarterly_yoy": {
       "label": "Real GDP growth, quarter on the same quarter a year earlier",
-      "value": 1.9,
+      "value": 1.8,
       "unit": "%",
       "period": "2026 Q3",
       "source": "ons_ihyr",
-      "note": "Seasonally adjusted, chained volume measure; first estimate."
+      "note": "Seasonally adjusted, chained volume measure; quarterly national accounts."
     },
     "productivity_oph_latest": {
       "label": "Output per hour worked, whole economy",
@@ -2478,25 +2487,25 @@
     },
     "employment_rate_latest": {
       "label": "Employment rate, aged 16 to 64",
-      "value": 75.4,
+      "value": 75.3,
       "unit": "%",
-      "period": "July to September 2026",
+      "period": "August to October 2026",
       "source": "ons_lf24",
       "note": "Three-month average, seasonally adjusted. LFS estimate: the ONS advises caution with short-term changes (see notes)."
     },
     "unemployment_rate_latest": {
       "label": "Unemployment rate, aged 16 and over",
-      "value": 4.6,
+      "value": 4.7,
       "unit": "%",
-      "period": "July to September 2026",
+      "period": "August to October 2026",
       "source": "ons_mgsx",
       "note": "Three-month average, seasonally adjusted. LFS estimate: the ONS advises caution with short-term changes (see notes)."
     },
     "pay_growth_latest": {
       "label": "Regular pay growth, whole economy",
-      "value": 3.5,
+      "value": 3.4,
       "unit": "%",
-      "period": "July to September 2026",
+      "period": "August to October 2026",
       "source": "ons_kai9",
       "note": "Average weekly earnings, regular pay (excluding bonuses and arrears), three-month average on the same period a year earlier, seasonally adjusted, nominal (not adjusted for inflation). From the Monthly Wages and Salaries Survey of employers, not the LFS."
     },
@@ -2552,7 +2561,7 @@
   "exposure": null,
   "notes": [
     "Official published data only; no PolicyEngine modelling. The OBR series is the OBR's own forecast.",
-    "Labour Force Survey quality: in its labour market bulletin released 2026-11-17 (https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/november2026) the ONS says LFS response has improved and is now close to its pre-pandemic level, but that some volatility remains, particularly in estimates for mid-2023 and throughout 2024 and in detailed breakdowns with small samples, and advises users to focus on long-term movements rather than short-term changes. LFS estimates are official statistics; the ONS has told the Office for Statistics Regulation it will not seek reaccreditation for them and is prioritising the Transformed LFS as their replacement.",
+    "Labour Force Survey quality: in its labour market bulletin released 2026-12-15 (https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2026) the ONS says LFS response has improved and is now close to its pre-pandemic level, but that some volatility remains, particularly in estimates for mid-2023 and throughout 2024 and in detailed breakdowns with small samples, and advises users to focus on long-term movements rather than short-term changes. LFS estimates are official statistics; the ONS has told the Office for Statistics Regulation it will not seek reaccreditation for them and is prioritising the Transformed LFS as their replacement.",
     "LFS rolling three-month estimates are labelled in ONS files by their middle month, and AWE three-month averages by their last month; periods here are given as the full three months.",
     "GDP and productivity figures are revised as new data arrive; values are as published on the release dates in 'sources'.",
     "The OBR October 2026 EFO gives 2025 GDP growth of 1.3% (its outturn at the time); the ONS series IHYP gives 1.2%. The difference is a data vintage, not a forecast.",
@@ -2609,10 +2618,10 @@
       "released": "2026-11-17"
     },
     "ons_lms_bulletin": {
-      "title": "Labour market overview, UK: November 2026",
+      "title": "Labour market overview, UK: December 2026",
       "publisher": "Office for National Statistics",
-      "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/november2026",
-      "released": "2026-11-17"
+      "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2026",
+      "released": "2026-12-15"
     }
   }
 }

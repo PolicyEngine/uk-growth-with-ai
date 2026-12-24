@@ -109,12 +109,13 @@ describe('story part 1, real data', () => {
     expect(annual.querySelector('.story-figure-unit').textContent).toContain(`previous calendar year, 2010 to ${lastFull}. ONS.`);
     cleanup();
     // the current year's latest quarter is in the GDP tile ("Q3 2026"), flagged
-    // a first estimate; the growth on a year earlier is in the panel's notes
+    // a first estimate only while the ONS's figure is one; the growth on a year earlier is in the panel's notes
     const el = show(Part1Real);
     const gdp = el.querySelector('#p1-vital-gdp');
     expect(gdp.querySelector('#p1-quarters')).not.toBeNull();
     expect(gdp.textContent).toContain(q.replace(/^(\d{4}) (Q\d)$/, '$2 $1'));
-    expect(gdp.querySelector('.p1-vital-flag').textContent).toBe('first estimate');
+    const first = /first estimate/i.test(real.facts.gdp_quarterly_latest.note);
+    expect(gdp.querySelector('.p1-vital-flag')?.textContent ?? null).toBe(first ? 'first estimate' : null);
     // the panel's notes are part 1's "About this model" (part openings, 22 Nov)
     expect(el.querySelector('.part-opener-about [data-source-notes] [data-path="facts.gdp_quarterly_yoy.value"]').textContent).toBe(pct1(real.facts.gdp_quarterly_yoy.value));
   });
@@ -262,8 +263,8 @@ describe('story part 1, real data', () => {
       expect(svgs).toHaveLength(1);
       expect(svgs[0].closest('.p1-spark').getAttribute('aria-hidden')).toBe('true');
     });
-    // the first estimate is said in words, from the fact's note
-    expect(el.querySelector('#p1-vital-gdp .p1-vital-sub').textContent).toContain('first estimate');
+    // a first estimate is said in words, from the fact's note, and only then
+    expect(/first estimate/.test(el.querySelector('#p1-vital-gdp .p1-vital-sub').textContent)).toBe(/first estimate/i.test(real.facts.gdp_quarterly_latest.note));
     expect(el.querySelector('#p1-vital-employment .p1-vital-sub').textContent).not.toContain('first estimate');
     // no sources button on the panel: each series is linked, in a new tab,
     // from part 1's "About this model" (part openings, approved 22 Nov)

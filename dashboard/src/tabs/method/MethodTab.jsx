@@ -623,7 +623,7 @@ export default function MethodTab() {
           </SectionHeading>
           <div className="mx-settings">
             <SettingHeads />
-            <SettingRow id="m-shock" icon="shock" setting={METHOD.shock.label} uses="Capital share γ up; productivity Z up">
+            <SettingRow id="m-shock" icon="shock" setting={METHOD.shock.label} uses="Capital share γ up; productivity Z set to give the gain">
               <SubHead id="m-shock-head" icon="shock" title="The shock" />
               <ShockCards />
               <UsedBy id="m-shock" />
