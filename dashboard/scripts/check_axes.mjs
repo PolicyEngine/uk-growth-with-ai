@@ -177,7 +177,11 @@ function audit([labels, inView]) {
     // 1 axis
     const ex = box.closest('[data-no-axes]') ?? box.querySelector('[data-no-axes]');
     if (ex) rec.exempt = ex.getAttribute('data-no-axes');
-    else rec.axis = [...box.querySelectorAll('[data-axis-title="y"]')].some((e) => !e.closest(SKIP));
+    else {
+      // an HTML chart's title sits in its card's head, outside [data-chart]
+      const scope = box.matches('[data-chart]') ? box.closest('.card, .chart-card, figure, section') ?? box : box;
+      rec.axis = [...scope.querySelectorAll('[data-axis-title="y"]')].some((e) => !e.closest(SKIP));
+    }
     if (!labels) {
       out.push(rec);
       continue;

@@ -62,6 +62,13 @@ for (let y = 0; y < height - H; y += Math.round(H / 3)) {
       const b = el.getBoundingClientRect();
       if (b.height > 0) spans.push([b.top, b.bottom, b.left, b.right]);
     }
+    // a part opener's outlined number is drawn by CSS (::before), so no text
+    // node carries it: its box runs from the opener's padding to its next child
+    for (const el of document.querySelectorAll('.part-opener[data-n]')) {
+      const k = el.firstElementChild?.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      if (k && b.height > 0) spans.push([b.top + parseFloat(getComputedStyle(el).paddingTop), k.top, b.left, b.right]);
+    }
     for (let n = walker.currentNode; n; n = walker.nextNode()) {
       if (n.nodeType === 3) {
         if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue;

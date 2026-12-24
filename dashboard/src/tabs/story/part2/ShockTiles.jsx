@@ -86,7 +86,7 @@ export function ShockCap({ shock, move }) {
               {/* under 5 new tiles the rounded split misleads (2 tiles split 1
                   and 1 beside "the new split"): no split (review round 1, R1-18) */}
               Output grows about <span data-axis="">{ch.gdp.toFixed(1)}%</span>: {N} new small {N === 1 ? 'tile' : 'tiles'}
-              {N < 5 ? '' : `, about ${NL} to labour, ${NK} to capital, at the new split`}. The macro model works out the size.
+              {N < 5 ? '' : `, about ${NL} to labour, ${NK} to capital, at the new split`}. The macro model gives the size.
             </>
           );
   return (

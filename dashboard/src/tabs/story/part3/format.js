@@ -13,8 +13,9 @@ const guard = (f) => (v) => (ok(v) ? f(v) : '');
 // £bn, one decimal: "£7.4bn", "−£10.4bn".
 export const fmtBn = guard((v) => `${v < 0 ? MINUS : ''}£${abs(v).toFixed(1)}bn`);
 
-// Percentage points, two decimals with sign: "+2.34pp", "−0.01pp".
-export const fmtPp = guard((v) => sign(v, `${abs(v).toFixed(2)}pp`));
+// Percentage points, two decimals with sign: "+2.34pp", "−0.01pp"; a value
+// that rounds to nothing has no sign: "0.00pp".
+export const fmtPp = guard((v) => (abs(v) < 0.005 ? '0.00pp' : sign(v, `${abs(v).toFixed(2)}pp`)));
 
 // A spread (a standard deviation) in percentage points, no sign: "0.21pp".
 export const fmtPpSpread = guard((v) => `${abs(v).toFixed(2)}pp`);

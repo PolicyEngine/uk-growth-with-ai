@@ -831,7 +831,7 @@ function Displaced() {
   const gbpMax = Math.max(X.uc_per_displaced.value, X.uc_per_displaced_takeup.value, X.uc_per_existing_unemployed.value) * 1.05;
   const set = (id, head, rows, max, fmt) => (
     <div className="hh-set" key={id}>
-      <p className="hh-set-head">{head}</p>
+      <p className="hh-set-head" data-axis-title="y">{head}</p>
       <ValueTable
         layout="barline"
         bar

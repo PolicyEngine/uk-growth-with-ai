@@ -243,7 +243,8 @@ describe('Public finances on the shell (c0-rulings-opus.md rulings 3 and 5)', ()
     expect(flat(lines[0])).toContain('Some foreign capital');
     expect(flat(lines[0])).toContain('main version');
     // how it is drawn is in More info, not a loose line above the rows
-    expect(card.querySelector('[data-axis-title="y"]')).toBeNull();
+    // each row's own title carries its unit (check_axes, rule 1), and no case
+    for (const t of card.querySelectorAll('[data-axis-title="y"]')) expect(flat(t)).not.toMatch(/foreign capital|main version/i);
     expect(flat(card.querySelector('[data-more-info]'))).toContain('Each row has its own scale');
     unmount();
     const { container: c2 } = page(<ResultsTab sub="finances" />, 'tab=explore&sub=finances&closure=central');

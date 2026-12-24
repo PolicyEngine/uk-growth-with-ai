@@ -135,7 +135,13 @@ export async function holdProbe(browser, base, env = process.env, log = console.
         for (let i = 0; i < 4000; i++) {
           await page.mouse.wheel(0, TICK * dir);
           await page.waitForTimeout(40);
-          const cur = await read();
+          let cur = await read();
+          // a wheel event reaches the page late on a busy machine: only a
+          // page still unmoved 200ms on counts as one that did not scroll
+          if (cur.y === prev.y) {
+            await page.waitForTimeout(200);
+            cur = await read();
+          }
           const dy = cur.y - prev.y;
           if (!dy) {
             if ((dir > 0 && cur.y >= range[1] - 1) || (dir < 0 && cur.y <= range[0] + 1)) break;

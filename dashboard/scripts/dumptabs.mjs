@@ -8,7 +8,6 @@ const [base, out] = process.argv.slice(2);
 const exe = process.env.CHROMIUM || `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1169/chrome-mac/Chromium.app/Contents/MacOS/Chromium`;
 // BROWSER=webkit runs Playwright's WebKit (an approximation of Safari)
 const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch({ executablePath: exe });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 // results:<sub>[:<closure>] dumps a Results sub-tab, with the header's
 // closure picker set through the address.
 // results:finances:<closure>:<rule> sets the fiscal rule (&rule=) and dumps
@@ -53,9 +52,11 @@ function readTab([id, hide, mark]) {
   const more = [...el.querySelectorAll('[data-more-info]')].filter((n) => n.closest('[hidden]')).map(flat).filter(Boolean);
   return [el.innerText, ...notes, ...(more.length ? [mark, ...more] : [])].join('\n');
 }
-const res = {};
-for (const s of ['uk_low', 'uk_central', 'uk_high', 'korinek']) {
-  res[s] = {};
+const SCEN = ['uk_low', 'uk_central', 'uk_high', 'korinek'];
+const res = Object.fromEntries(SCEN.map((s) => [s, {}]));
+// the four scenarios side by side, each in its own page
+await Promise.all(SCEN.map(async (s) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   for (const t of tabs) {
     const [tab, sub, closure, rule] = t.split(':');
     const story = tab === 'story' || sub === 'summary';
@@ -81,6 +82,19 @@ for (const s of ['uk_low', 'uk_central', 'uk_high', 'korinek']) {
     }
     // Axis ticks are scale, not data: hidden before reading the text.
     res[s][t] = await page.evaluate(readTab, [elId, '[data-axis]', MORE_MARK]);
+    // Economy draws one measure at a time (MeasurePicker): each in turn, its
+    // chart's text on one key, `<tab>:measures`
+    if (sub === 'economy') {
+      const all = [];
+      for (const v of await page.locator('.ex-pick-opt[data-measure]').evaluateAll((l) => l.map((b) => b.dataset.measure))) {
+        // a pick closes the list
+        if ((await page.locator('.ex-pick-btn').getAttribute('aria-expanded')) !== 'true') await page.locator('.ex-pick-btn').click();
+        await page.locator(`.ex-pick-opt[data-measure="${v}"]`).click();
+        await page.waitForTimeout(250);
+        all.push(`[[${v}]]\n${(await page.evaluate(readTab, [elId, '[data-axis]', MORE_MARK])).split(MORE_MARK)[0]}`);
+      }
+      res[s][`${t}:measures`] = all.join('\n');
+    }
     if (hh) {
       // as the story: quoted inputs (data-input) are not results
       res[s][t] = await page.evaluate(readTab, [elId, '[data-axis], [data-input]', MORE_MARK]);
@@ -92,6 +106,6 @@ for (const s of ['uk_low', 'uk_central', 'uk_high', 'korinek']) {
       res[s][t] = await page.evaluate(readTab, [el, '[data-axis], [data-input]', MORE_MARK]);
     }
   }
-}
+}));
 fs.writeFileSync(out, JSON.stringify(res));
 await browser.close();

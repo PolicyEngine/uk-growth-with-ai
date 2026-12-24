@@ -36,14 +36,16 @@ const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'no-preference' });
 
 // figure roots: [name, selector of the block to scroll to, selector of the
-// figure inside it whose marks are sampled]
+// figure inside it whose marks are sampled, further screens to scroll]
 const TARGETS = [
   ['vitals sparklines', '#p1-vitals', '#p1-vitals'],
   ['GDP bars', '#p1-output', '.scrolly-graphic-inner'],
   ['labour board', '#p1-work', '.scrolly-graphic-inner'],
   ['AI use (p1-ai)', '#p1-ai', '.scrolly-graphic-inner'],
   ['shock tiles', '#p2-shock', '.scrolly-graphic-inner'],
-  ['output split', '#p2-morph', '.scrolly-graphic-inner'],
+  // drawn by the scroll, not on entry: sampled one more screen on, through
+  // the change of axis (Morph.jsx, is-scrub)
+  ['GDP morph', '#p2-morph', '.scrolly-graphic-inner', 1],
   ['who gains', '#p2-who', '.scrolly-graphic-inner'],
   ['central', '#p3-central', '.scrolly-graphic-inner'],
   ['channels', '#p3-channels', '.scrolly-graphic-inner'],
@@ -52,7 +54,8 @@ const TARGETS = [
   ['rules plane', '#p3-changes', '.scrolly-graphic-inner'],
   ['output (part 2)', '#p2-output', '.scrolly-graphic-inner'],
   ['two lenses', '.lens-fig', '.lens-fig'],
-  ['closing tiles', '.p3-close-card', '.p3-close-card'],
+  // the panel fades in as one, itself the mark
+  ['closing panel', '.p3-close-panel', '.p3-close-panel'],
 ];
 
 // the figure's marks, one value string each (in document order), leaving
@@ -67,7 +70,7 @@ const SIG = (sel) => {
   if (blk.closest('.scrolly')?.classList.contains('is-asking')) return null;
   const fr = root.getBoundingClientRect();
   if (fr.top > innerHeight * 0.95 || fr.bottom < 0) return null;
-  const els = root.querySelectorAll('*');
+  const els = [root, ...root.querySelectorAll('*')];
   const parts = [];
   for (const el of els) {
     if (el.closest('.scrolly-sizers, [inert]')) {
@@ -123,7 +126,7 @@ if (TEXT !== 'only') {
 
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const picked = TARGETS.filter(([n, b]) => !ONLY || ONLY.some((o) => n.includes(o) || b.includes(o)));
-for (const [name, block, fig] of TEXT === 'only' ? [] : picked) {
+for (const [name, block, fig, more = 0] of TEXT === 'only' ? [] : picked) {
   const sel = { block, fig };
   // entry by scrolling
   let page = await fresh();
@@ -145,7 +148,7 @@ for (const [name, block, fig] of TEXT === 'only' ? [] : picked) {
   }
   await page.evaluate((y) => window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }), geo.blockTop - H);
   await page.waitForTimeout(1500);
-  const stopAt = geo.figTop - 0.3 * H;
+  const stopAt = geo.figTop + (more - 0.3) * H;
   await page.mouse.move(W / 2, H / 2);
   const sigs = [];
   for (let k = 0; k < 2000; k++) {
@@ -391,7 +394,7 @@ async function textProbe() {
         }
         return false;
       };
-      const stopAt = geo.figTop - 0.3 * H;
+      const stopAt = geo.figTop + (more - 0.3) * H;
       // on to the entry probe's stop (the figure's top at 30% of the screen),
       // so the entry run sees the draw, not only the first class change
       await wheelUntil((y) => scrollY >= y, stopAt);

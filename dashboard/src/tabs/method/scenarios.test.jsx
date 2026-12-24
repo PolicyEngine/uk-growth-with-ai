@@ -169,6 +169,6 @@ describe('Scenarios direction icons', () => {
     const titles = [...limits.querySelectorAll('.mx-limit-group .mx-limit-title')].map((t) => t.textContent.replace(/:$/, ''));
     expect([...titles].sort()).toEqual(LIMIT_GROUPS.flatMap((g) => g.titles).sort());
     for (const g of groups) expect([...g.querySelectorAll('.mx-limit-title')].map((t) => t.textContent.replace(/:$/, '')).sort(), g.dataset.group).toEqual([...LIMIT_GROUPS.find((x) => x.key === g.dataset.group).titles].sort());
-    expect(titles).toHaveLength(12);
+    expect(titles).toHaveLength(13);
   });
 });

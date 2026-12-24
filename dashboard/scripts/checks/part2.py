@@ -55,7 +55,37 @@ def expected(sid, cl):
         # shows GDP's value beside its link to the headline figures)
         for k in ['labour', 'gross_capital', *CAPITAL, 'gdp']:
             exp[signed(c[k], 2)] += 1
-    return exp
+    return exp + pay_rows(sid, cl)[0]
+
+
+def pay_rows(sid, cl):
+    """The pay test (caveats.js payTest): labour's share after the shift, the
+    output gap, the gap labour income needed, its own gap and the pay rate's,
+    one decimal and unsigned, in the last step's rows; and the sentences that
+    say the same in the figure's notes. Nothing where output meets the bar."""
+    exp, says = Counter(), []
+    r = S['results'][sid]['tfp'][cl]
+    if r.get('status') != 'done':
+        return exp, says
+    sc = next(x for x in S['scenarios'] if x['id'] == sid)
+    y, w, l = (r['gaps'][k][YEARS.index(S['headline_year'])] for k in ('Y', 'w', 'L'))
+    after = 100 * (1 - sc['gamma_terminal'])
+    before = after + sc['labour_share_fall_pp']
+    need = 100 * (before / after - 1)
+    li = 100 * ((1 + w / 100) * (1 + l / 100) - 1)
+    if not (y < need and li < -0.005):
+        return exp, says
+    for x in (after, before):
+        if round(x, 1) != round(x):
+            exp[f"{x:.1f}"] += 1
+    for x in (abs(y), need, abs(li)) + ((abs(w),) if w < -0.005 else ()):
+        exp[f"{x:.1f}"] += 1
+    side = 'above' if y >= 0 else 'below'
+    says += [f"output ends more than {need:.1f}% above the path", f"Here output is {abs(y):.1f}% {side} the path, so labour income ends {abs(li):.1f}% below it."]
+    if w < -0.005:
+        says.append(f"Hours {'fall' if l < 0 else 'rise'} {abs(l):.1f}%, so the pay rate ends {abs(w):.1f}% below.")
+    says.append(f"Capital ends about {r['gaps']['K'][YEARS.index(S['headline_year'])]:.1f}% above the path")
+    return exp, says
 
 
 def block(text):
@@ -146,7 +176,9 @@ def shock(sid, mode, cl, t):
         if 'small tiles cross' in blk and f"capital: {k['M']} small tiles cross" not in blk:
             bad += 1; print(sid, mode, 'story part 2 shock: not', k['M'], 'small tiles crossing')
         if k['N'] is not None and 'new small tile' in blk:
-            want = f"{k['N']} new small tile{'' if k['N'] == 1 else 's'}, about {k['NL']} to labour, {k['NK']} to capital"
+            want = f"{k['N']} new small tile{'' if k['N'] == 1 else 's'}"
+            # under 5 the rounded split misleads, so the page gives none (R1-18)
+            want += '.' if k['N'] < 5 else f", about {k['NL']} to labour, {k['NK']} to capital"
             if want not in blk:
                 bad += 1; print(sid, mode, 'story part 2 shock: not', want)
     if not bad:
@@ -210,8 +242,15 @@ def links():
     if re.search(r'\bid=\{\w+\.id\}', method):
         ids |= set(re.findall(r'''\bid:\s*['"](m-[\w-]+)['"]''', method))
     seen = 0
+    explore = ''.join(open(os.path.join(SRC_DIR, 'tabs', d, f)).read() for d in ('explore', 'ai', 'households') for f in os.listdir(os.path.join(SRC_DIR, 'tabs', d)) if f.endswith('.jsx'))
     for f in PART2_FILES:
         t = open(os.path.join(SRC_DIR, f)).read()
+        # links to Explore: their anchors are cards there, not on Method
+        ex = re.compile(r'tab="explore"[^>]*?anchor="([\w-]+)"')
+        for a in ex.findall(t):
+            if f'id="{a}"' not in explore:
+                bad += 1; print('part 2 links: no Explore card', a, 'in', f)
+        t = ex.sub('', t)
         # NavLink anchors, and the Method sections a "Sources and notes"
         # list opens (ModelSource method=, modelItems(..., 'm-…'), navItem)
         for a in re.findall(r'''(?:anchor=|method=|'method', |modelItems\(\[\], )["']((?:m|arm|scen|closure)-[\w-]+)["']''', t):
@@ -339,6 +378,9 @@ def check(dump):
                 bad += 1; print(sid, mode, 'story part 2 prints NaN/undefined')
             if mode == 'both' and 'show some foreign capital' not in blk:
                 bad += 1; print(sid, mode, 'story part 2: Both does not say it shows some foreign capital')
+            for x in pay_rows(sid, cl)[1]:
+                if x not in t:
+                    bad += 1; print(sid, mode, 'story part 2 pay notes: not', repr(x))
             got = Counter(re.findall(r"[+−]?\d+\.\d+", blk))
             exp = expected(sid, cl)
             if got != exp:

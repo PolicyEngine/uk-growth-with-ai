@@ -7,21 +7,24 @@
 //     .p3-switch, .settings-bar, .mx-filter, .ex-mtoggle-btn,
 //     .p3-follow-btn, .model-chip, .subhead-chip, .page-kicker), and no
 //     parent with two or more button[aria-pressed], outside the allowed
-//     list; no temporary allowance (item 37: the wall's version chips are
+//     list (what one card shows, not a model setting: .p3-gaps, the gaps
+//     the study leaves out, and .ex-sg-chips and .ex-mx-chips,
+//     the tables' rows and columns); no temporary allowance (item 37: the wall's version chips are
 //     a pill section now, after #debt-gdp and #tax-gdp lost theirs in item
 //     17);
 //  2. every radiogroup, radio and checkbox is inside .settings-pop; every
 //     select inside .on-this-page; one role=switch, in #hh-displaced;
-//  3. each OG-UK Explore page has one visible page pill, in the .model-row
-//     right after h2.page-q; scrolled 900px, the header pill shows and the
-//     page pill is under the stack;
+//  3. each OG-UK Explore page has one visible settings pill for the page,
+//     the header's (no copy in the .model-row), at the top of the page and
+//     scrolled 900px;
 //  4. pill text for defaults, &rule=fixed, &s=korinek&closure=closed&arm=tz
 //     &rule=dn and &s=uk_low&rule=fixed: every pill fits its box, shows its
 //     first segment, "N more" counts the dropped ones, is at most 32px tall,
-//     has no "…", and prints "common rule" only on Public finances;
+//     has no "…" (on phones the header's shows its icons only and names
+//     the scenario in its label), and prints "common rule" only on Public finances;
 //  5. each pill opens one visible dialog whose options all have a line; at
 //     390 the sheet's bottom is the viewport's, at 1280 it is in view;
-//  6. keys: on the page pill ArrowDown changes the scenario and the text,
+//  6. keys: on the header pill ArrowDown changes the scenario and the text,
 //     Escape closes and returns focus; on #debt-cells ArrowDown twice reaches
 //     Stress test with the panel open, Enter closes it;
 //  7. with &s=uk_low, Fixed spending and Debt-neutral are aria-disabled,
@@ -85,7 +88,7 @@ function sweep() {
   const parents = new Map();
   for (const b of document.querySelectorAll('button[aria-pressed]')) {
     if (!vis(b)) continue;
-    if (b.matches('.ex-mx-btn, .scrolly-show, .ch-icon-btn.is-motion') || b.closest(TEMP)) continue;
+    if (b.matches('.ex-mx-btn, .scrolly-show, .ch-icon-btn.is-motion, .p3-gaps button, .ex-sg-chips button, .ex-mx-chips button') || b.closest(TEMP)) continue;
     const p = b.parentElement.closest('ul, [role="group"]') ?? b.parentElement;
     parents.set(p, (parents.get(p) ?? 0) + 1);
   }
@@ -112,6 +115,9 @@ function pills() {
         // each later segment starts with a space in its text (R1-21, the
         // dot is CSS): read the words trimmed
         text: shown.map((s) => s.textContent.trim()).join(' · ') + (more && !more.hidden ? ` · ${more.textContent.trim()}` : ''),
+        // on a phone the header's pill is its two icons, no text: its name
+        // must then carry the scenario (checked below)
+        bare: b.closest('.is-header') !== null && t.clientWidth === 0,
         fits: t.scrollWidth <= t.clientWidth + 1,
         first: segs.length ? !segs[0].hidden : true,
         moreOk: (more && !more.hidden ? Number(more.textContent.trim().split(' ')[0]) : 0) === segs.length - shown.length,
@@ -168,14 +174,18 @@ for (const [W, H] of sizes) {
       const nl = k === 'households' ? 1 : 0;
       if ((row.links ?? []).length !== nl || (nl && (row.links[0][0] !== 'Household study' || !/tab=method&sub=households/.test(row.links[0][1])))) fail(`${k}: model line links ${JSON.stringify(row.links)}`);
     }
-    // 3: one page pill, in the model row
+    // 3: one pill for the page, the header's
     if (OGUK.includes(k)) {
-      const n = await page.locator('.model-row > .settings-chip-wrap.is-page .settings-chip:visible').count();
-      if (n !== 1) fail(`${k}: ${n} page pills`);
+      const n = await page.locator('.settings-chip-wrap.is-header .settings-chip:visible').count();
+      if (n !== 1) fail(`${k}: ${n} header pills`);
+      const inRow = await page.locator('.model-row .settings-chip:visible').count();
+      if (inRow) fail(`${k}: ${inRow} pills in the model row`);
     }
     // 4 (fit) and 8 (no fill) for every visible pill, 5 (open)
     for (const p of await page.evaluate(pills)) {
-      if (!p.fits) fail(`${k}: ${p.where} pill text does not fit: ${p.text}`);
+      if (p.bare && W > 600) fail(`${k}: the header pill has no room for its text`);
+      if (p.bare && !/UK central/.test(p.label ?? '')) fail(`${k}: the icon-only header pill's name has no scenario: ${p.label}`);
+      if (!p.bare && !p.fits) fail(`${k}: ${p.where} pill text does not fit: ${p.text}`);
       if (!p.first) fail(`${k}: ${p.where} pill dropped its first segment`);
       if (!p.moreOk) fail(`${k}: ${p.where} pill "N more" is wrong: ${p.text}`);
       if (p.h > 32) fail(`${k}: ${p.where} pill is ${p.h}px tall`);
@@ -183,10 +193,9 @@ for (const [W, H] of sizes) {
       if (/common rule/.test(p.text) && k !== 'finances') fail(`${k}: ${p.where} pill prints "common rule"`);
       console.log(`  ${k} ${p.where}: ${p.text}`);
     }
-    // a fixed list: the header pill appears as the page scrolls, so a live
-    // locator's indices would shift
+    // a fixed list, the header pill's included
     const chips = [];
-    for (const h of await page.locator('.settings-chip').elementHandles()) if (await h.evaluate((e) => e.offsetWidth > 0 && !e.closest('.is-header'))) chips.push(h);
+    for (const h of await page.locator('.settings-chip').elementHandles()) if (await h.evaluate((e) => e.offsetWidth > 0)) chips.push(h);
     for (const b of chips) {
       await b.scrollIntoViewIfNeeded();
       const bg0 = await b.evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -236,34 +245,32 @@ for (const [W, H] of sizes) {
       await page.waitForTimeout(400);
       const sc = await page.evaluate(() => {
         const h = document.querySelector('.settings-chip-wrap.is-header');
-        const p = document.querySelector('.tab-panel:not([hidden]) .settings-chip-wrap.is-page');
-        const stack = document.querySelector('.sticky-stack').getBoundingClientRect().bottom;
-        return { header: !!h && h.offsetWidth > 0, under: p ? p.getBoundingClientRect().bottom <= stack + 1 : false };
+        const r = h?.getBoundingClientRect();
+        return { header: !!r && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight };
       });
       if (!sc.header) fail(`${k}: scrolled 900px, no header pill`);
-      if (!sc.under) fail(`${k}: scrolled 900px, the page pill is not under the stack`);
     }
   }
 
   // 4: pill text for the address cases on Economy
   const CASES = [['', 'defaults'], ['&rule=fixed', 'fixed'], ['&s=korinek&closure=closed&arm=tz&rule=dn', 'korinek'], ['&s=uk_low&rule=fixed', 'uk_low']];
   const WANT = {
-    1280: { defaults: 'UK central · some foreign capital · automation + productivity', fixed: 'UK central · some foreign capital · automation + productivity · fixed spending', korinek: 'Korinek et al., substantial (US) · no foreign capital · technology unchanged · debt-neutral', uk_low: 'UK low · some foreign capital · automation + productivity · fixed spending' },
-    390: { defaults: 'UK central · some foreign capital · 1 more', fixed: 'UK central · fixed spending · 2 more', korinek: 'Korinek et al., substantial (US) · 3 more' },
+    1280: { defaults: 'UK central · some foreign capital · 1 more', fixed: 'UK central · some foreign capital · fixed spending · 1 more', korinek: 'Korinek et al., substantial (US) · no foreign capital · 2 more', uk_low: 'UK low · some foreign capital · fixed spending · 1 more' },
+    390: { defaults: 'UK central · 2 more', fixed: 'UK central · 3 more', korinek: 'Korinek et al., substantial (US) · 3 more' },
   };
   for (const [q, name] of CASES) {
     await page.goto(`${base}/?tab=explore${q}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(400);
-    const p = (await page.evaluate(pills)).find((x) => x.where === 'page');
+    const p = (await page.evaluate(pills)).find((x) => x.where === 'header');
     const want = WANT[W]?.[name];
     if (want && p?.text !== want) fail(`pill text ${name} at ${W}: "${p?.text}", wanted "${want}"`);
     console.log(`  economy${q || ' (defaults)'}: ${p?.text}`);
   }
 
-  // 6: keys on the page pill
+  // 6: keys on the header pill
   await page.goto(`${base}/?tab=explore`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const pill = page.locator('.model-row .settings-chip');
+  const pill = page.locator('.settings-chip-wrap.is-header .settings-chip');
   const t0 = await pill.innerText();
   await pill.focus();
   await page.keyboard.press('Enter');
@@ -303,7 +310,7 @@ for (const [W, H] of sizes) {
   // 7: disabled options
   await page.goto(`${base}/?tab=explore&s=uk_low`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  await page.locator('.model-row .settings-chip').click();
+  await page.locator('.settings-chip-wrap.is-header .settings-chip').click();
   await page.waitForTimeout(250);
   const dis = await page.evaluate(() =>
     [...document.querySelectorAll('.settings-pop:not([hidden]) .sp-option')]

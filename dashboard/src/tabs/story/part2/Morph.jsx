@@ -757,6 +757,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
             // shaded band already marks the shock year
             const crowd = lh0 === LH_PHONE && x === SURPRISE_YEAR && x !== CHART_START;
             const on = X_TICKS[k].includes(x) && !crowd;
+            const apart = lh0 !== LH_PHONE && SURPRISE_YEAR - CHART_START === 1 && (x === CHART_START || x === SURPRISE_YEAR);
             const sx = sc ? `${tickX(x, 1).toFixed(1)},${tickX(x, 2).toFixed(1)},${X_TICKS[1].includes(x) ? 1 : 0},${X_TICKS[2].includes(x) && !crowd ? 1 : 0}` : undefined;
             return (
               <g key={`x${x}`} className={`p2-mo-x${on ? ' is-on' : ''}`} data-scrub-x={sx} data-tx={`translate(${tickX(x, k).toFixed(1)}px, 0px)`} style={{ transform: `translate(${tickX(x, k).toFixed(1)}px, 0px)` }}>
@@ -765,7 +766,10 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
                     "2031" clipped at 390); its first year sits on the left
                     edge, start-anchored, clear of the "−2" tick, also while it
                     fades out across the scrubbed step (push B sign-off) */}
-                <text data-axis="" x={0} y={H - 8} textAnchor={k < 2 && x === OBR_LAST ? 'end' : (k < 2 || sc) && x === X_TICKS[1][0] ? 'start' : 'middle'} className="p2-tick">
+                {/* the gap axis's first two years are a year apart, closer than
+                    their labels are wide: they part from one another, each still
+                    over its tick */}
+                <text data-axis="" x={apart ? (x === CHART_START ? 8 : -8) : 0} y={H - 8} textAnchor={apart ? (x === CHART_START ? 'end' : 'start') : k < 2 && x === OBR_LAST ? 'end' : (k < 2 || sc) && x === X_TICKS[1][0] ? 'start' : 'middle'} className="p2-tick">
                   {x}
                 </text>
               </g>

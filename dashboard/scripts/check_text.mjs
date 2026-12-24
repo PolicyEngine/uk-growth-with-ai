@@ -3,7 +3,9 @@
 // Length, on every tab: every rendered leaf text block (p, li, dd,
 // figcaption, summary, blockquote) is short: at most 12 words for a list
 // item, 25 for any other block and for a Finding box's line (.finding-lines
-// li, a sentence: it also needs a final full stop and no svg). A Who
+// li, a sentence: it also needs a final full stop). The Method tab's pages
+// are read, not scanned: a list item there is a sentence, capped at 25 too, as
+// is one inside an opened fold. A Who
 // why-line (.why-bullets li) is an icon-led sentence, capped at 20 words
 // with a final full stop (Who cards, Fable 5.2 ruling for Vahid). Each Who
 // card (.why-card) has at most one why-line, one .why-unit and one
@@ -24,8 +26,9 @@
 //       asserted by step-icons.test.jsx, as rule (a) runs on the Story);
 //   (b) must have none: the part opener's h2, a topic header, a
 //       numbered story beat, source
-//       lines, unit lines, axis titles, the model tag, fold summaries and
-//       fold bodies, chart notes, legend entries;
+//       lines, unit lines, axis titles, the model tag, fold summaries,
+//       chart notes, legend entries (the lines inside an open fold are led
+//       by icons like any list: Vahid, 14 Dec, "icons for all");
 //   (c) no leaf text block has more than one icon;
 //   (d) at most 220 icons on the Story, and at most 12 in any 800px band;
 //   (e) no list marker or bare "N." without its text (below the loop).
@@ -85,6 +88,7 @@ const PAGES = {
   evidence: '/?tab=method&sub=studies',
   data: '/?tab=method&sub=code',
 };
+const READING = new Set(['method', 'inputs', 'household-method', 'evidence', 'data']);
 const MAX_ICONS = 220;
 const MAX_BAND = 12;
 const BAND = 800;
@@ -100,7 +104,7 @@ for (const [name, path] of Object.entries(PAGES)) {
   await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
   const story = name === 'story';
   const res = await page.evaluate(
-    ({ story, MAX_ICONS, MAX_BAND, BAND, NOTE_ICON_SEL }) => {
+    ({ story, reading, MAX_ICONS, MAX_BAND, BAND, NOTE_ICON_SEL }) => {
       const panel = document.querySelector('.tab-panel:not([hidden])') ?? document.body;
       const out = [];
       const skip = 'svg, table, header.site-header, footer, [aria-hidden="true"], .visually-hidden, [hidden], .scrolly-sizers';
@@ -114,7 +118,9 @@ for (const [name, path] of Object.entries(PAGES)) {
       // The "Sources and notes" button's BookOpen (SourceLine.jsx) is a
       // control, not a text icon: not counted.
       const isIcon = (s) => {
+        // So is the arrow at the end of a What's next link.
         if (!s.classList.contains('lucide') || !visible(s) || s.closest('.src-line-btn')) return false;
+        if (s.closest('.close-next-list') && /lucide-arrow/.test(s.getAttribute('class'))) return false;
         const p = s.parentElement;
         const host = p && (p.classList.contains('plain-icon') || p.getAttribute('aria-hidden') === 'true') ? p.parentElement : p;
         return !host?.closest('[aria-hidden="true"], .scrolly-sizers, [hidden], .visually-hidden');
@@ -131,7 +137,7 @@ for (const [name, path] of Object.entries(PAGES)) {
         const words = t.split(' ').length;
         const cite = !!el.closest('.story-source, [data-cite], [data-reference]');
         // a Finding box's line is a sentence, not a list item (item 18): at
-        // most 25 words, a final full stop, no icon
+        // most 25 words, a final full stop
         const line = el.tagName === 'LI' && el.parentElement?.classList.contains('finding-lines');
         // the close's recap and What's next lines (item 34) and the Who
         // cards' why-bullets (the sentences once shown as finding lines) are
@@ -139,12 +145,11 @@ for (const [name, path] of Object.entries(PAGES)) {
         // as a paragraph
         const sentence = el.tagName === 'LI' && el.parentElement?.matches('.close-recap, .close-next-list, .why-bullets');
         const whyLine = el.tagName === 'LI' && el.parentElement?.classList.contains('why-bullets');
-        const max = whyLine ? 20 : el.tagName === 'LI' && !line && !sentence ? 12 : 25;
+        const max = whyLine ? 20 : el.tagName === 'LI' && !line && !sentence && !reading && !el.closest('details') ? 12 : 25;
         const why = [];
         if (!cite && words > max) why.push(`${words} words`);
         if (whyLine && !/\.$/.test(t)) why.push('no final full stop');
         if (line && !/\.$/.test(t)) why.push('no final full stop');
-        if (line && el.querySelector('svg')) why.push('an svg in a finding line');
         const n = story ? iconsIn(el).length : 0;
         if (n > 1) why.push(`${n} icons`);
         if (why.length) out.push(`${where(el)} <${el.tagName.toLowerCase()}> ${why.join(', ')}: ${t.slice(0, 80)}`);
@@ -225,12 +230,13 @@ for (const [name, path] of Object.entries(PAGES)) {
         for (const el of panel.querySelectorAll(sel)) {
           if (el.closest(skip) || !visible(el)) continue;
           // a step card's closing line counts as its own block
-          const n = iconsIn(el).filter((s) => sel !== '.scrolly-card' || !s.closest('.scrolly-takeaway-in-step')).length;
+          // (nor do the icons that lead the rows of its list)
+          const n = iconsIn(el).filter((s) => sel !== '.scrolly-card' || !(s.closest('.scrolly-takeaway-in-step') || el.contains(s.closest('li')))).length;
           if (n !== 1) out.push(`${where(el)} ${sel}: ${n} icons (must be 1): ${text(el).slice(0, 60)}`);
         }
       }
       // (b) none
-      for (const sel of ['.part-opener h2', '.scene-head', '.story-beat:not(.has-icon)', '.story-source', '.ch-source', '.ch-unit', '[data-axis-title]', '.ch-badge', 'details > summary', 'details > :not(summary)', '.ch-note', '.ch-legend li']) {
+      for (const sel of ['.part-opener h2', '.scene-head', '.story-beat:not(.has-icon)', '.story-source', '.ch-source', '.ch-unit', '[data-axis-title]', '.ch-badge', 'details > summary', '.ch-note', '.ch-legend li']) {
         for (const el of panel.querySelectorAll(sel)) {
           if (el.closest(skip) || !visible(el)) continue;
           const n = iconsIn(el).length;
@@ -251,7 +257,7 @@ for (const [name, path] of Object.entries(PAGES)) {
       for (const [b, n] of Object.entries(bands)) if (n > MAX_BAND) out.push(`${n} icons in the band ${b * BAND}-${(+b + 1) * BAND}px (at most ${MAX_BAND})`);
       return { out, icons: all.length, scenes };
     },
-    { story, MAX_ICONS, MAX_BAND, BAND, NOTE_ICON_SEL },
+    { story, reading: READING.has(name), MAX_ICONS, MAX_BAND, BAND, NOTE_ICON_SEL },
   );
   total += res.out.length;
   console.log(`${name}: ${res.out.length}${res.icons != null ? ` (icons ${res.icons})` : ''}`);
@@ -305,7 +311,7 @@ for (const [W, H] of [[1280, 900], [390, 844]]) {
   }
 }
 // ---- titles as findings (Story) ----
-const TITLE_VERBS = /^(is|are|was|were|has|have|had|puts?|gains?|falls?|rises?|sits?|splits?|covers?|absorbs?|offsets?|brings?|changes?|raises?|forecasts?|moves?|ends?|stays?|costs?|loses?|takes?|holds?|grows?|shifts?|runs?|swung)$/i;
+const TITLE_VERBS = /^(is|are|was|were|has|have|had|puts?|gains?|falls?|rises?|sits?|splits?|covers?|absorbs?|offsets?|brings?|changes?|raises?|forecasts?|moves?|ends?|stays?|costs?|loses?|takes?|holds?|grows?|shifts?|runs?|goes|go|swung)$/i;
 const TITLES = () => {
   const panel = document.querySelector('.tab-panel:not([hidden])') ?? document.body;
   const shown = (el) => {

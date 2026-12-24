@@ -208,7 +208,7 @@ export function Bar({ value, max, parts, fill = 'is-neutral', thin = false, dela
 export function ValueTable({ cols, rows, bar = false, caption, rowHead = 'Row', layout = 'stack', className = '', foot }) {
   const width = 1 + (bar ? 1 : 0) + cols.length;
   return (
-    <div className={`hh-tblwrap is-${layout} ${className}`.trim()} style={{ '--hh-n': cols.length }}>
+    <div className={`hh-tblwrap is-${layout} ${className}`.trim()} data-no-axes={bar ? undefined : 'A table of values'} style={{ '--hh-n': cols.length }}>
       {/* the table's name as an aria-label, not a <caption> (push D, Q8.1):
           each card already shows the same words as its unit line or set
           head, and a visually hidden caption still reaches the page's text

@@ -144,7 +144,7 @@ function Cause({ icon, title, axis, ours, theirs, effect, up, tagIcon }) {
     <div className="cause-row">
       <div className="taxgap-label">
         <Icon name={icon} size={16} />
-        <span>{title}</span>
+        <span data-axis-title="y">{title}</span>
       </div>
       <div className="cause-axis">
         <span className="cause-track" aria-hidden="true" />

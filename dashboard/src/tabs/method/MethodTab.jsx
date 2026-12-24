@@ -286,7 +286,7 @@ const TAX_GAP = ETR.labour - ETR.capital_gross;
 export const LIMIT_GROUPS = [
   { key: 'structure', title: 'Structure', icon: 'model', titles: ['One sector', 'No unemployment', 'No regions or housing', 'No money, trade or exchange rate'] },
   { key: 'behaviour', title: 'Behaviour', icon: 'households', titles: ['Perfect foresight', 'Slow capital response', 'No markups', 'Substitution fixed at one'] },
-  { key: 'inputs', title: 'Inputs', icon: 'scenario', titles: ['Imposed technology paths', 'Productivity overlaps the OBR’s'] },
+  { key: 'inputs', title: 'Inputs', icon: 'scenario', titles: ['Imposed technology paths', 'Productivity overlaps the OBR’s', 'UK central’s input'] },
   { key: 'finances', title: 'Public finances', icon: 'finances', titles: ['Revenue may respond too little', 'Foreign AI providers'] },
 ];
 // What the model leaves out: one short list, a line each, every fact once.
@@ -316,11 +316,11 @@ function Limitations() {
       para: true,
       text: (
         <>
-          its {ext(SRC.bp9B14.url, 'forecast path')} adds {pctRange(CALENDAR)} over {SURPRISE_YEAR}–{HEADLINE_YEAR} if its curve starts in {OBR_YEAR_ONE} ({pctRange(ADOPTION)} if with the shock)
-          {CENTRAL_TFP != null ? `, against +${CENTRAL_TFP.toFixed(1)}% in UK central` : ''}; inputs are not net of it ({ext(issue(27), 'issue #27')}).
+          its {ext(SRC.bp9B14.url, 'forecast path')} adds {pctRange(CALENDAR)} over {SURPRISE_YEAR}–{HEADLINE_YEAR} if its curve starts in {OBR_YEAR_ONE} ({pctRange(ADOPTION)} if with the shock).
         </>
       ),
     },
+    { title: 'UK central’s input', text: <>{CENTRAL_TFP != null ? `+${CENTRAL_TFP.toFixed(1)}%, ` : ''}not net of the OBR’s effect ({ext(issue(27), 'issue #27')}).</> },
     { title: 'Perfect foresight', text: `from ${SURPRISE_YEAR} everyone knows the path; no precautionary saving.` },
     { title: 'Substitution fixed at one', text: 'the labour share follows γ exactly.' },
     { title: 'No markups', text: 'wages and rents equal marginal products.' },
@@ -586,7 +586,8 @@ export default function MethodTab() {
                 ['model', <>The macro model (<span data-package="">OG-UK</span>) is {MACRO_ABOUT}</>],
                 ['households', <>{MACRO_FOLLOWS}</>],
                 ['breakEven', 'Prices and pay adjust until every market clears'],
-                ['compare', <>Each result is a gap against the OBR’s central forecast path: the model’s own path on the OBR’s March 2026 productivity growth and debt target, restarted in {SURPRISE_YEAR} without the extra AI</>],
+                ['compare', <>Each result is a gap against the OBR’s central forecast path: the model’s own path on the OBR’s March 2026 productivity growth and debt</>],
+                ['timing', <>That path is restarted in {SURPRISE_YEAR} without the extra AI</>],
                 ['limit', 'A scenario, not a forecast'],
               ]}
             />
