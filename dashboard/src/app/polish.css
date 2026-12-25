@@ -1598,6 +1598,8 @@ tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gr
   .app, .app .tab-panel, .app .story-part, .app .story-hero, html, body { background: #fff !important; }
   .app .card svg[role='img'], .app .chart-plot svg { max-width: 100%; }
   .app pre { white-space: pre-wrap; overflow: visible; }
+  .app :is(th, td), .app :is(th, td) :is(a, code, span) { white-space: normal; overflow-wrap: anywhere; }
+  .app .table-wrap table { min-width: 0; width: 100%; font-size: 11px; }
   /* drawn in full, whether or not the reader scrolled to it */
   .app .sankey-link.is-pour { clip-path: none !important; transition: none !important; }
   .app .sankey-node.is-pour, .app .p2-out-later, .app :is(.p2-wf-value, .p2-wf-sum) { opacity: 1 !important; transform: none; transition: none !important; }
