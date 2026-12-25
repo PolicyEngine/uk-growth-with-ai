@@ -1472,7 +1472,8 @@ p.hero-sub {
   .app #p2-shock .scrolly-card { min-height: 0; }
   /* its first card is the longest: the same savings on larger phones too */
   .app #p2-who .scrolly-graphic-inner { padding-block: clamp(6px, calc(100svh - 740px), 12px) clamp(8px, calc(100svh - 740px), 12px); }
-  .app #p2-who .scrolly-graphic { padding-bottom: clamp(3px, calc(100svh - 740px), 10px); }
+  .app #p2-who .scrolly-graphic { padding-bottom: clamp(2px, calc(100svh - 740px), 10px); }
+  .app #p2-who .scrolly-graphic .scrolly-takeaway { margin-top: 25px; }
   .app #p2-who .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 736px), 15px); }
   .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 740px), 16px); }
 }
