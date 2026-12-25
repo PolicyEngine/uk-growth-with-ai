@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '@/components/ab/Icon.jsx';
 import { downloadCsv, downloadPng, downloadSvg, fromSvgEl } from '@/lib/download.js';
 import { ARM_PICK, PAGE_TITLE, closureLabel, pickersFor, ruleLabel } from '@/lib/labels.js';
 import { useNav, subOf } from '@/lib/nav.jsx';
 import { iconFor } from '@/lib/concepts.js';
+import { fitMenu } from '@/lib/fitMenu.js';
 import AI from '@/data/aiStudy2425.json';
 import { SCEN_NAME } from '@/tabs/ai/surprise.js';
 
@@ -131,6 +132,7 @@ export default function DownloadMenu({ title, context, table, legend, svg, cardR
   const { st, href } = useNav();
   const root = useRef(null);
   const button = useRef(null);
+  const menu = useRef(null);
   const menuId = useId();
   // what the button downloads, for its name and tooltip: a chart (drawn in
   // SVG, or given as `svg()`) in every format, else the table's data
@@ -152,6 +154,15 @@ export default function DownloadMenu({ title, context, table, legend, svg, cardR
       return vb && vb.width ? { ...p, w: vb.width, h: vb.height } : p;
     });
   };
+
+  // on the side of the button with room for it, before it is painted
+  useLayoutEffect(() => {
+    const m = menu.current;
+    if (!open || !m || !button.current) return;
+    const { above, max } = fitMenu(button.current.getBoundingClientRect(), m.offsetHeight, window.innerHeight);
+    m.classList.toggle('is-above', above);
+    m.style.maxHeight = max ? `${max}px` : '';
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -235,7 +246,7 @@ export default function DownloadMenu({ title, context, table, legend, svg, cardR
         <Icon name="download" size={15} />
       </button>
       {open ? (
-        <ul className="download-menu" id={menuId}>
+        <ul ref={menu} className="download-menu" id={menuId}>
           {formats.map((f) => (
             <li key={f.id}>
               <button type="button" className="download-item" onClick={() => run(f.id)}>

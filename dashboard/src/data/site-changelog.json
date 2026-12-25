@@ -6,12 +6,12 @@
   {
    "date": "2026-12-25",
    "commit": "68d5c7b",
-   "text": "Phones: numbered charts on Households have a key, and the long tables and equations on Method fit the screen. Tablets: whole labels in the scenario grid, and Households’ cards one below the other. Labels no longer overlap on the policy chart. Clearer names and contrast for screen readers and keyboard use."
+   "text": "Phones: numbered charts on Households have a key, and the long tables and equations on Method fit the screen. Tablets: whole labels in the scenario grid, and Households’ cards one below the other. Labels no longer overlap on the policy chart. Clearer names and contrast for screen readers; the keyboard no longer stops behind the top bar. Chart menus open where there is room."
   },
   {
    "date": "2026-12-24",
    "commit": "93072d3",
-   "text": "Phones: Story captions stay under their chart, with no blank bands between scenes. Explore names the scenario under its question."
+   "text": "Phones: Story captions stay under their chart, with less blank space between scenes. Explore names the scenario under its question."
   },
   {
    "date": "2026-12-24",

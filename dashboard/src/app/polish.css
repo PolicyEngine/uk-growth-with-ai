@@ -1566,3 +1566,16 @@ tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gr
 }
 /* the two channel cards start level (over Method's rhythm between blocks) */
 .ai-ch > .ai-ch-col.ai-ch-col { margin: 0; }
+
+/* a card still fading in as it scrolls into view is solid while one of its
+   menus is open (the fade would show the page through the menu) */
+.app .card:has(.download-menu) { opacity: 1 !important; }
+/* the download menu: as wide as its lines, never past a phone's edge */
+.download-menu { width: max-content; max-width: min(344px, calc(100vw - 48px)); }
+.download-menu .download-format { white-space: nowrap; }
+.download-menu .download-detail { text-align: right; }
+/* a link or button reached with the keyboard stops below the sticky bars,
+   not behind them (no weight of its own: a landing point keeps its margin) */
+:where(.app .tab-panel) :where(a, button, summary, input, select, [tabindex]) { scroll-margin: calc(var(--sticky-offset, 88px) + 8px) 0 8px; }
+/* the Story has its rail of parts under the tabs */
+:where(.app .tab-panel.tab-story, .app .tab-story) :where(a, button, summary, input, select, [tabindex]) { scroll-margin-top: calc(var(--sticky-offset, 48px) + 52px); }
