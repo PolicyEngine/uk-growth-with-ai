@@ -427,6 +427,13 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
     // a link lands at once (instant), as on desktop
     if (el) goToStep(el, box.current, reduce || instant);
   };
+  // Desktop shows one caption at a time, the others unseen in the same
+  // place: a link the keyboard reaches in one of those brings it up.
+  const showFocused = (i) => {
+    if (single || once || window.innerWidth <= 900) return;
+    const k = cardSteps.indexOf(i);
+    if (k >= 0) requestAnimationFrame(() => goStep(k, true));
+  };
   const goRef = useRef(goStep);
   useEffect(() => {
     goRef.current = goStep;
@@ -874,6 +881,7 @@ export default function Scrolly({ id, steps, graphic, label, wide = false, phone
               data-highlight-why={s.highlightWhy}
               className={`scrolly-step${i === active ? ' is-active' : i < active ? ' is-past' : ''}`}
               aria-current={i === active ? 'step' : undefined}
+              onFocus={i === active ? undefined : () => showFocused(i)}
             >
               {inline ? <InlineCopy graphic={graphic} i={i} reduce={reduce} label={label} highlight={s.highlight} /> : null}
               <div className={`scrolly-card${s.icon ? ' has-icon icon-line is-body' : ''}`}>

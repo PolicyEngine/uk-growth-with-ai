@@ -1579,3 +1579,31 @@ tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gr
 :where(.app .tab-panel) :where(a, button, summary, input, select, [tabindex]) { scroll-margin: calc(var(--sticky-offset, 88px) + 8px) 0 8px; }
 /* the Story has its rail of parts under the tabs */
 :where(.app .tab-panel.tab-story, .app .tab-story) :where(a, button, summary, input, select, [tabindex]) { scroll-margin-top: calc(var(--sticky-offset, 48px) + 52px); }
+
+/* ---- 54. Print (25 Dec): every caption of a scene under its chart, no
+   screen-high gaps, charts inside the paper, and filled dots and bars kept
+   filled (solid and hollow dots mean different cases) ---- */
+@media print {
+  .app, .app * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app :is(.view-tabs-bar, .story-rail, .download, .story-scroll-cue, .part-bridge, .q-stage, .src-line-btn, .scrolly-show, .scrolly-end, .scrolly-step.is-spacer) { display: none !important; }
+  .app .scrolly, .app .scrolly-steps { display: block !important; min-height: 0 !important; height: auto !important; }
+  .app .scrolly-graphic { position: static !important; min-height: 0 !important; break-inside: avoid; }
+  .app .scrolly-graphic-inner { min-height: 0 !important; }
+  .app .scrolly-steps > .scrolly-step { position: static !important; display: block !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 4px 0 !important; break-inside: avoid; }
+  .app .scrolly-steps .scrolly-card { position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important; margin: 0 !important; min-height: 0 !important; box-shadow: none; }
+  .app .scene-head { position: static !important; clip-path: none !important; clip: auto !important; width: auto !important; height: auto !important; opacity: 1 !important; margin: 24px 0 8px !important; break-after: avoid; }
+  .app :is(.part-opener, .story-beat, .scrolly, .guess-compare) { min-height: 0 !important; }
+  .app :is(h2, h3, h4, .section-heading, .chart-head) { break-after: avoid; }
+  .app :is(.card, .info-card, figure, svg, tr) { break-inside: avoid; }
+  .app, .app .tab-panel, .app .story-part, .app .story-hero, html, body { background: #fff !important; }
+  .app .card svg[role='img'], .app .chart-plot svg { max-width: 100%; }
+  .app pre { white-space: pre-wrap; overflow: visible; }
+  /* drawn in full, whether or not the reader scrolled to it */
+  .app .sankey-link.is-pour { clip-path: none !important; transition: none !important; }
+  .app .sankey-node.is-pour, .app .p2-out-later, .app :is(.p2-wf-value, .p2-wf-sum) { opacity: 1 !important; transform: none; transition: none !important; }
+  .app .sankey-rect, .app .p2-wf-bar { transform: none !important; transition: none !important; }
+  /* no caption is the current one on paper: nothing is faded */
+  .app { --mark-dim: 1; --label-dim: 1; }
+  .app [data-hl] [data-mark] { filter: none !important; transition: none !important; }
+  .app #p3-central [data-hl] .story-fact { opacity: 1 !important; }
+}

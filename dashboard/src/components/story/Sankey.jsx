@@ -415,7 +415,8 @@ export default function Sankey({
           let hover = null;
           if (interactive) {
             hover = {
-              tabIndex: 0,
+              // a flow too small to draw is no keyboard stop
+              tabIndex: l.width > 0.5 ? 0 : undefined,
               role: 'img',
               'aria-label': `${l.source.label} to ${l.target.label}`,
               onMouseEnter: () => enter({ kind: 'link', i }, l.target.id),
@@ -426,7 +427,8 @@ export default function Sankey({
             };
           } else if (onHover) {
             hover = {
-              tabIndex: 0,
+              // a flow too small to draw is no keyboard stop
+              tabIndex: l.width > 0.5 ? 0 : undefined,
               role: 'img',
               'aria-label': `${l.source.label} to ${l.target.label}`,
               onMouseEnter: () => onHover(l.target.id),
