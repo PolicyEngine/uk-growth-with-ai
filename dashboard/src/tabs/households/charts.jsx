@@ -165,7 +165,7 @@ export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, 
         />
       ))}
       {/* a wide plane: a direct label per point (`lab`, placed at `pos`: r,
-          l, t, b, tl, br); a narrow one: each point's number */}
+          l, t, b, tl, br, th, rw: right, on two lines); a narrow one: each point's number */}
       {points
         .filter((p) => (narrow ? p.n != null : p.lab))
         .map((p, i) => (

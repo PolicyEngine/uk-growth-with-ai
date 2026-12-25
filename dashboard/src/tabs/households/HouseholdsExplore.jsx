@@ -699,7 +699,7 @@ function Variants() {
 const RULES = [
   { id: 'uniform', n: 1, pos: 'br' },
   { id: 'junior', n: 2, pos: 'th', npos: 'l' },
-  { id: 'exposure', n: 3, main: true, pos: 'r', npos: 'r' },
+  { id: 'exposure', n: 3, main: true, pos: 'rw', npos: 'r' },
 ];
 // Card 4's lead: the cheapest and dearest of the four stylised rules, then
 // the extreme case (its cost has its home in this card's table), then the

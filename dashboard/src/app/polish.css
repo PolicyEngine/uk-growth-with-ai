@@ -1470,12 +1470,17 @@ p.hero-sub {
   .app .scrolly .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 686px), 15px); line-height: 1.35; }
   .app .scrolly.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 690px), 16px); }
   .app #p2-shock .scrolly-card { min-height: 0; }
-  /* its first card is the longest: the same savings on larger phones too */
-  .app #p2-who .scrolly-graphic-inner { padding-block: clamp(6px, calc(100svh - 740px), 12px) clamp(8px, calc(100svh - 740px), 12px); }
-  .app #p2-who .scrolly-graphic { padding-bottom: clamp(2px, calc(100svh - 740px), 10px); }
+  /* the scenes whose chart and first card fill the screen: the same savings
+     on larger phones too (the others would only gain blank room) */
+  .app :is(#p3-main, #p3-channels) .scrolly-graphic-inner { padding-block: clamp(6px, calc(100svh - 810px), 12px); }
+  .app :is(#p3-main, #p3-channels) .scrolly-graphic { padding-bottom: clamp(0px, calc(100svh - 810px), 10px); }
+  .app :is(#p3-main, #p3-channels) .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 806px), 15px); }
+  .app :is(#p3-main, #p3-channels).is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 810px), 16px); }
+  .app #p2-who .scrolly-graphic-inner { padding-block: clamp(6px, calc(100svh - 810px), 12px) clamp(8px, calc(100svh - 810px), 12px); }
+  .app #p2-who .scrolly-graphic { padding-bottom: clamp(2px, calc(100svh - 810px), 10px); }
   .app #p2-who .scrolly-graphic .scrolly-takeaway { margin-top: 25px; }
-  .app #p2-who .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 736px), 15px); }
-  .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 740px), 16px); }
+  .app #p2-who .scrolly-graphic .story-figure-unit { font-size: clamp(14px, calc(100svh - 806px), 15px); }
+  .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 810px), 16px); }
 }
 
 /* ===== phone pass on Explore and Method, 25 Dec ===== */
@@ -1552,6 +1557,12 @@ tr[id^='ev-row-oguk'] :is(.ev-loc, .ev-measure, td::before) { color: var(--pe-gr
   #tax-gap .cause-row { grid-template-columns: minmax(0, 1fr); }
 }
 /* a long label right of its point takes two lines, inside the card */
-.hh-pt-lab.is-r:not(.is-num) { width: max-content; max-width: 150px; white-space: normal; }
+.hh-pt-lab.is-rw { width: max-content; max-width: 126px; white-space: normal; transform: translate(9px, -50%); }
+/* between a phone's stacked rows and a tablet's width, a table wider than
+   its card scrolls inside it, or wraps its last column */
+@media (min-width: 601px) and (max-width: 760px) {
+  .ex-sg-wrap { overflow-x: auto; }
+  .mx-inputs-table td:last-child, .mx-inputs-table td:last-child * { white-space: normal; }
+}
 /* the two channel cards start level (over Method's rhythm between blocks) */
 .ai-ch > .ai-ch-col.ai-ch-col { margin: 0; }
