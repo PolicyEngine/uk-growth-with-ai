@@ -1483,6 +1483,23 @@ p.hero-sub {
   .app #p2-who.is-scene .scrolly-card { padding-block: clamp(8px, calc(100svh - 810px), 16px); }
 }
 
+/* tall phones: above 745px these charts take the extra height, pixel for
+   pixel, so the room under a held caption stays what it is at 745px. In svh:
+   the chart never moves as the browser bars slide. */
+@media (max-width: 600px) {
+  .app .scrolly.is-scene { --grow: clamp(0px, calc(100svh - 745px), 110px); }
+  .app .p1-plot { height: calc(var(--plot-h) + var(--grow, 0px)); }
+  /* the two grids share it; a big tile stays 9 to a small one's 8 */
+  .app #p2-shock { --grow: clamp(0px, calc(100svh - 745px), 84px); }
+  .app #p2-shock .p2-shock-overview { max-width: calc(162px + 1.5 * var(--grow)); margin-top: calc(2px + var(--grow) / 8); }
+  .app #p2-shock .p2-shock-strip { max-width: calc(176px + 1.63 * var(--grow)); }
+  .app #p2-morph .p2-canvas-box .p2-svg { height: calc(62.5cqw + var(--grow)); }
+  /* its facts are close together: the height goes between the rows */
+  .app #p3-central { --grow: clamp(0px, calc(100svh - 745px), 72px); }
+  .app #story-part-3 .p3-central { margin-top: calc(var(--grow, 0px) / 4); margin-bottom: calc(var(--grow, 0px) / 4); row-gap: calc(8px + var(--grow, 0px) / 4); }
+  .app #p3-deciles .p3-rows { row-gap: calc(4px + var(--grow) / 10); }
+}
+
 /* ===== phone pass on Explore and Method, 25 Dec ===== */
 /* the settings live in the bar: an empty model row takes no room */
 .model-row:empty { display: none; }

@@ -24,9 +24,10 @@ export const FALLBACK_W = 520;
 
 // The measured box of a plot: its width (capped at MAX_W) and its height.
 // On desktop (story-part1.css) the plot box has a CSS height that follows
-// the viewport, so the chart is drawn to fill the sticky figure; at 900px
-// and below it has none, so its height is the drawing's own (`fallbackH`)
-// and the figure stays short enough to stick. Without ResizeObserver
+// the viewport, so the chart is drawn to fill the sticky figure. On phones
+// (600px and below) the box is `fallbackH` tall, given to the CSS as --plot-h,
+// plus what a tall screen has to spare (polish.css --grow). In between it has
+// no CSS height, so its height is the drawing's own (`fallbackH`). Without ResizeObserver
 // (server, jsdom) both stay at their fallbacks, so every state renders.
 export function useBox(fallbackH, fallbackW = FALLBACK_W) {
   const ref = useRef(null);
@@ -37,9 +38,9 @@ export function useBox(fallbackH, fallbackW = FALLBACK_W) {
     const ro = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect;
       if (!r || r.width <= 0) return;
-      const desktop = window.matchMedia?.('(min-width: 901px)').matches;
+      const sized = window.matchMedia?.('(min-width: 901px), (max-width: 600px)').matches;
       const w = Math.min(Math.round(r.width), MAX_W);
-      const h = desktop ? Math.round(r.height) : 0;
+      const h = sized ? Math.round(r.height) : 0;
       setBox((b) => (b.w === w && b.h === h ? b : { w, h }));
     });
     ro.observe(el);
