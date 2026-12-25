@@ -1,6 +1,7 @@
 'use client';
 
-import { isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { fitMenu } from '@/lib/fitMenu.js';
 import IconLine from '@/components/ui/IconLine.jsx';
 import { createPortal } from 'react-dom';
 import Icon from '@/components/ab/Icon.jsx';
@@ -148,14 +149,22 @@ export default function SourceLine({ items = [], notes = [], groups = [], throug
     const r = btn.current.getBoundingClientRect();
     const w = Math.min(420, window.innerWidth - 32);
     const left = Math.max(16, Math.min(r.left, window.innerWidth - w - 16)) + window.scrollX;
-    const below = window.innerHeight - r.bottom > 300 || r.top < 300;
-    return { left, width: w, top: (below ? r.bottom + 6 : r.top - 6) + window.scrollY, above: !below };
+    return { left, width: w, top: r.bottom + 6 + window.scrollY, above: false, fit: false };
   };
   const toggle = () => {
     if (open) return setOpen(false);
     setPos(place());
     setOpen(true);
   };
+
+  // measured once drawn, before paint: over the button when it does not fit
+  // below and there is more room above, and never taller than the room
+  useLayoutEffect(() => {
+    if (!open || !pos || pos.sheet || pos.fit || !pop.current || !btn.current) return;
+    const r = btn.current.getBoundingClientRect();
+    const { above, max } = fitMenu(r, pop.current.offsetHeight, window.innerHeight, 6);
+    setPos({ ...pos, top: (above ? r.top - 6 : r.bottom + 6) + window.scrollY, above, max, fit: true });
+  }, [open, pos]);
 
   // focus moves into the list on open; Esc, a click outside or a resize close it
   useEffect(() => {
@@ -190,7 +199,7 @@ export default function SourceLine({ items = [], notes = [], groups = [], throug
     setOpen(false);
   };
 
-  const style = pos && !pos.sheet ? { left: pos.left, top: pos.top, width: pos.width } : undefined;
+  const style = pos && !pos.sheet ? { left: pos.left, top: pos.top, width: pos.width, ...(pos.max ? { maxHeight: pos.max } : null) } : undefined;
   const panel =
     open && pos && typeof document !== 'undefined'
       ? createPortal(

@@ -89,6 +89,11 @@ for (const [w, h, touch] of [
   await check('Space close', false);
   // tap
   if (touch) {
+    // the whole toggle in view first: a tap on one cut by the screen's edge
+    // makes Playwright scroll, which is not the page moving
+    await page.locator(SEL).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    s0 = await state(page);
     await page.tap(SEL);
     await check('tap open', true);
     await page.tap(SEL);

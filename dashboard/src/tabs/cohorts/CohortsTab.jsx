@@ -847,7 +847,7 @@ const MEASURE_UNIT = '% of remaining-lifetime consumption and bequests';
 const MEASURE_TIP = 'A consumption-equivalent welfare change: the constant % change in an adult’s spending and bequests, in every remaining year of their life, that leaves them as well off as the scenario does.';
 function MeasureUnit() {
   return (
-    <TipTarget className="why-unit-tip" label="What does this measure mean?" tip={<span>{MEASURE_TIP}</span>}>
+    <TipTarget className="why-unit-tip" label={`${MEASURE_UNIT}: what does this measure mean?`} tip={<span>{MEASURE_TIP}</span>}>
       {MEASURE_UNIT}
     </TipTarget>
   );

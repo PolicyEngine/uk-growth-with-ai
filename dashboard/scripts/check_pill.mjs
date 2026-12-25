@@ -31,7 +31,8 @@
 //     read "Not solved for UK low" and are never struck through;
 //  8. no fill: the pill at rest, hovered and open, and the chosen option,
 //     are the surface colour or transparent;
-//  9. item 22: no kicker; the row 10px (±1) under the title; "A different
+//  9. item 22: no kicker; the row 10px (±1) under the title (an empty
+//     row is not drawn); "A different
 //     model" nowhere; "Macro model settings don’t apply" once, on Explore >
 //     Households; the household model line's text and its one link;
 // 10. no console errors.
@@ -164,7 +165,7 @@ for (const [W, H] of sizes) {
     if (nApply !== (k === 'households' ? 1 : 0)) fail(`${k}: "Macro model settings don’t apply" ${nApply} times`);
     if ([...OGUK, 'households', 'mhh'].includes(k)) {
       if (!row.row) fail(`${k}: no .model-row after h2.page-q`);
-      else if (Math.abs(row.gap - 10) > 1) fail(`${k}: the row is ${row.gap}px under the title`);
+      else if (row.rowH && Math.abs(row.gap - 10) > 1) fail(`${k}: the row is ${row.gap}px under the title`);
       if (row.row && W >= 1280 && row.rowH > 32) fail(`${k}: the model row is ${row.rowH}px tall at ${W}`);
     }
     if (row.hasQ && !row.notesInQ) fail(`${k}: the Sources and notes icon is not on the title line`);

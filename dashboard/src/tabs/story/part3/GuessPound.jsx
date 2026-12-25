@@ -36,9 +36,9 @@ export default function GuessPound() {
   if (SHARE == null) return null;
   const side = guessSide(p);
   return (
-    <section className="p3-guess" aria-labelledby={`${id}-h`} data-no-axes="A question for the reader, not a result">
+    <section className="p3-guess" aria-labelledby={`${id}-h ${id}-q`} data-no-axes="A question for the reader, not a result">
       <IconLine as="h3" concept="question" tier="body" className="p3-guess-h" id={`${id}-h`}>Take a guess first</IconLine>
-      <label className="p3-guess-q" htmlFor={`${id}-r`}>
+      <label className="p3-guess-q" id={`${id}-q`} htmlFor={`${id}-r`}>
         When a pound of earnings is lost, how much do lower tax and higher benefits absorb, before employers’ NI?
       </label>
       {/* the reader's own number, not a result */}

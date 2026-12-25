@@ -1499,9 +1499,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ex-bars.ex-avg > li { transition: none; }
 }
-.ex-bars.ex-avg:has(> li.is-on) > li:not(.is-on) {
-  opacity: 0.55;
-}
+/* the other rows step back: the mark fades, the words stay readable */
+.ex-bars.ex-avg:has(> li.is-on) > li:not(.is-on) .ex-bar-track { opacity: 0.55; }
+.ex-bars.ex-avg:has(> li.is-on) > li:not(.is-on) :is(.ex-bar-code, .ex-dd) { font-weight: 400; color: var(--pe-gray-600); }
 #fin-across-part {
   margin-top: 40px;
 }

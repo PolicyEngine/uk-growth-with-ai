@@ -4,6 +4,16 @@
  "at": "ea2cc1c",
  "entries": [
   {
+   "date": "2026-12-25",
+   "commit": "73ceb11",
+   "text": "Phones: numbered charts on Households have a key, and the long tables and equations on Method fit the screen. Tablets: whole labels in the scenario grid, and Households’ cards one below the other. Labels no longer overlap on the policy chart. Clearer names and contrast for screen readers; the keyboard no longer stops behind the top bar. Chart menus open where there is room. Printed pages show every caption and whole charts."
+  },
+  {
+   "date": "2026-12-24",
+   "commit": "93072d3",
+   "text": "Phones: Story captions stay under their chart, with less blank space between scenes. Explore names the scenario under its question."
+  },
+  {
    "date": "2026-12-24",
    "commit": "52c66c0",
    "text": "Part 1 updated to the ONS’s 15 and 22 December releases: 2026 Q3 growth is 0.6%, unemployment 4.7%, employment 75.3% and regular pay growth 3.4%. Method now says productivity Z is set to give each scenario’s gain, not that Z rises. Who gains fits narrow phones with both foreign-capital cases shown."

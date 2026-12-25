@@ -1004,6 +1004,11 @@ html[data-nav-pending] .app .tabs-bar .view-tab {
   border: 1px solid var(--pe-gray-200);
   border-radius: var(--pe-radius-md);
   box-shadow: 0 8px 24px var(--shadow-soft);
+  overflow-y: auto;
+}
+.download-menu.is-above {
+  top: auto;
+  bottom: calc(100% + 4px);
 }
 .download-item {
   display: flex;

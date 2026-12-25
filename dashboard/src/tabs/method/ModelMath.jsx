@@ -24,6 +24,7 @@ const ROWS = [
     icon: 'timing',
     head: 'Where AI enters',
     tex: String.raw`\gamma_t = \gamma_0 + \omega_t(\gamma_1-\gamma_0),\quad Z_t = 1 + \omega_t(Z_1 - 1),\quad \omega_t = \min\!\Big(1,\ \tfrac{t-t_0}{4}\Big)`,
+    narrow: String.raw`\begin{aligned}\gamma_t &= \gamma_0 + \omega_t(\gamma_1-\gamma_0)\\ Z_t &= 1 + \omega_t(Z_1 - 1)\\ \omega_t &= \min\!\Big(1,\ \tfrac{t-t_0}{4}\Big)\end{aligned}`,
     say: 'Automation raises γ. Productivity Z is set to give the scenario’s gain, ending below 1, as γ alone lifts output. Both ramp over four years.',
   },
   {
@@ -38,6 +39,7 @@ const ROWS = [
     icon: 'foreign',
     head: 'Foreign capital',
     tex: String.raw`K_t = K^d_t + K^f_t,\qquad K^f_t = \zeta_K\big(K^{r^*}_t - K^d_t\big)`,
+    narrow: String.raw`\begin{aligned}K_t &= K^d_t + K^f_t\\ K^f_t &= \zeta_K\big(K^{r^*}_t - K^d_t\big)\end{aligned}`,
     say: 'Foreigners supply a share ζK of the extra capital firms would want at the world interest rate r*. ζK = 0: a closed capital account.',
   },
   {
@@ -52,6 +54,7 @@ const ROWS = [
     icon: 'rule',
     head: 'The budget, debt-neutral',
     tex: String.raw`D_{t+1} = (1+r_{gov,t})D_t + G_t + TR_t + P_t - R_t,\qquad \frac{D_{t+1}}{Y_{t+1}} = \Big(\frac{D}{Y}\Big)^{\text{path}}_{t+1}`,
+    narrow: String.raw`\begin{aligned}D_{t+1} &= (1+r_{gov,t})D_t + G_t\\ &\quad + TR_t + P_t - R_t\\ \frac{D_{t+1}}{Y_{t+1}} &= \Big(\frac{D}{Y}\Big)^{\text{path}}_{t+1}\end{aligned}`,
     say: 'Debt grows with interest, spending G, transfers TR and pensions P, less revenue R (main items). Transfers adjust to keep debt/GDP on the path.',
   },
   {
@@ -75,8 +78,20 @@ export default function ModelMath() {
             <IconLine as="p" concept={r.icon} className="mx-math-head">
               {r.head}
             </IconLine>
-            <div className="mx-math-eq">
-              <Tex tex={r.tex} display />
+            {/* a long one is stacked on a phone; it still scrolls if narrower */}
+            <div className={`mx-math-eq${r.narrow ? ' has-narrow' : ''}`} {...(r.narrow ? { tabIndex: 0, role: 'group', 'aria-label': `Equation: ${r.head}` } : {})}>
+              {r.narrow ? (
+                <>
+                  <span className="is-wide">
+                    <Tex tex={r.tex} display />
+                  </span>
+                  <span className="is-narrow">
+                    <Tex tex={r.narrow} display />
+                  </span>
+                </>
+              ) : (
+                <Tex tex={r.tex} display />
+              )}
             </div>
             <p className="mx-math-say">
               <MathText>{r.say}</MathText>

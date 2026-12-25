@@ -23,11 +23,11 @@ export default function GuessGdp() {
   const [locked, setLocked] = useState(false);
   const show = gapWords(v);
   return (
-    <section className="p3-guess p2-guess" aria-labelledby={`${id}-h`} data-no-axes="A question for the reader, not a result">
+    <section className="p3-guess p2-guess" aria-labelledby={`${id}-h ${id}-q`} data-no-axes="A question for the reader, not a result">
       <IconLine as="h3" concept="question" tier="body" className="p3-guess-h" id={`${id}-h`}>
         Take a guess first
       </IconLine>
-      <label className="p3-guess-q" htmlFor={`${id}-r`}>
+      <label className="p3-guess-q" id={`${id}-q`} htmlFor={`${id}-r`}>
         In the UK central scenario, is GDP above or below the OBR’s forecast path in {HEADLINE_YEAR}, and by how much?
       </label>
       {/* what the path is (Vahid, 14 Dec) */}

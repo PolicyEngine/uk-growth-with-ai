@@ -67,8 +67,10 @@ export const signedTick = (t) => `${t > 0 ? '+' : t < 0 ? MINUS : ''}${Math.abs(
 // top, falls in poverty below it). `points`: [{ id, n, x, y, group, ring, name, lab, pos }]
 // (`n` the number a narrow plane draws, and the table's marker shows);
 // `arrows`: [[fromId, toId]] (callers draw them only within a group). Axis
-// titles name the quantity only; the ticks carry £bn and pp.
-export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, xUnit, yUnit, on, label, height = 240, yTitle, xTitle }) {
+// titles name the quantity only; the ticks carry £bn and pp. A narrow plane
+// numbers its dots, so it prints their key underneath: each point's `lab`,
+// or `keyItems` ([[numbers, words], ...]) where several share one.
+export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, xUnit, yUnit, on, label, height = 240, yTitle, xTitle, keyItems }) {
   const [ref, W] = useWidth(560);
   const narrow = W < NARROW;
   const L = 48;
@@ -123,6 +125,8 @@ export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, 
           const dx = X(q.x) - X(p.x);
           const dy = Y(q.y) - Y(p.y);
           const d = Math.hypot(dx, dy) || 1;
+          // two dots that touch leave no room for an arrow
+          if (d < 22) return null;
           const k = Math.max(0, (d - 9) / d);
           return (
             <path
@@ -161,7 +165,7 @@ export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, 
         />
       ))}
       {/* a wide plane: a direct label per point (`lab`, placed at `pos`: r,
-          l, t, b, tl, br); a narrow one: each point's number */}
+          l, t, b, tl, br, th, rw: right, on two lines); a narrow one: each point's number */}
       {points
         .filter((p) => (narrow ? p.n != null : p.lab))
         .map((p, i) => (
@@ -175,6 +179,15 @@ export function Plane({ points, arrows = [], xMax, yMax, yMin = 0, yStep = 0.5, 
           </span>
         ))}
       </ChartHover>
+      {narrow ? (
+        <ol className="hh-plane-key" aria-label="The numbered points">
+          {(keyItems ?? points.filter((p) => p.n != null).map((p) => [p.n, p.lab ?? p.name])).map(([n, words]) => (
+            <li key={n}>
+              <b data-axis="">{n}</b> {words}
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }

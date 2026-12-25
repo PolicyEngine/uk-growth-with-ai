@@ -126,7 +126,7 @@ describe('part openers', () => {
       expect(h.querySelector('h2 svg, .part-opener-q, .part-opener-model')).toBeNull();
       expect(h.querySelector('h2').textContent).toMatch(/\?$/);
       const tip = h.querySelector('.part-opener-model-tip');
-      expect(tip.getAttribute('aria-label')).toBe('Which model is this?');
+      expect(tip.getAttribute('aria-label')).toBe(`${tip.textContent.replaceAll('\u2011', '-')}: which model is this?`);
     }
     for (const m of Object.values(MODELS)) expect(m.tip).not.toMatch(/\d\s?(%|pp)/);
     // the household tip no longer says "never added": the part 3 fold and the close say it

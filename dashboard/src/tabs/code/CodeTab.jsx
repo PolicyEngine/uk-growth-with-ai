@@ -361,7 +361,7 @@ function Vintages() {
   return (
     <div className="cards-stack">
       <InfoCard icon={iconFor('data')} title="Data files and builds" id="data-files">
-        <div className="table-wrap">
+        <div className="table-wrap is-stack">
           <table className="data-table ledger-table">
             <caption className="visually-hidden">Each data file or build, its model, what it feeds, its vintage, its release date and the code that reproduces it</caption>
             <thead>
@@ -378,15 +378,15 @@ function Vintages() {
             <tbody>
               {VINTAGES.map((v) => (
                 <tr key={v.file}>
-                  <td>
+                  <td data-th="Model">
                     <ModelCell m={v.model} />
                   </td>
                   <th scope="row">{v.file.includes('.') ? <code>{v.file}</code> : v.file}</th>
-                  <td>{v.what}</td>
-                  <td>{v.url ? ext(v.url, v.vintage) : v.vintage}</td>
-                  <td className="ledger-date-cell">{v.released ?? '—'}</td>
-                  <td className="ledger-date-cell">{v.date ?? '—'}</td>
-                  <td>
+                  <td data-th="Feeds">{v.what}</td>
+                  <td data-th="Vintage">{v.url ? ext(v.url, v.vintage) : v.vintage}</td>
+                  <td data-th="Released" className="ledger-date-cell">{v.released ?? '—'}</td>
+                  <td data-th="Built or read" className="ledger-date-cell">{v.date ?? '—'}</td>
+                  <td data-th="Replicate">
                     {v.code ? ext(v.code.url, v.code.label) : null}
                     {v.code && v.result ? ' · ' : null}
                     {v.result ? ext(v.result.url, v.result.label) : null}
@@ -413,7 +413,7 @@ function Vintages() {
           differ in height by hundreds of pixels */}
       <div className="cards-grid mx-stack-grid">
       <InfoCard icon={iconFor('version')} title="Model versions" id="model-versions">
-        <div className="table-wrap">
+        <div className="table-wrap is-stack">
           <table className="data-table ledger-table" data-reference="">
             <caption className="visually-hidden">Software versions, by model</caption>
             <thead>
@@ -426,11 +426,11 @@ function Vintages() {
             <tbody>
               {MODEL_VERSIONS.map((e) => (
                 <tr key={e.id}>
-                  <td>
+                  <td data-th="Model">
                     <ModelCell m={e.model} />
                   </td>
                   <th scope="row" data-package="">{e.label}</th>
-                  <td>
+                  <td data-th="Version">
                     {e.url ? ext(e.url, mathNodes(e.value)) : mathNodes(e.value)}{' '}
                     <span className="ledger-where">{e.where}</span>
                   </td>
@@ -507,7 +507,7 @@ function Ledger() {
       }}
       download={{ title: 'Source ledger', context: `Data last updated ${LAST_UPDATED}`, table: ledgerTable }}
     >
-      <div className="table-wrap ledger-wrap" data-no-axes="A table of sources">
+      <div className="table-wrap ledger-wrap is-stack" data-no-axes="A table of sources">
         <table className="data-table ledger-table">
           <caption className="visually-hidden">Source ledger</caption>
           <thead>
@@ -530,9 +530,9 @@ function Ledger() {
                 .map((r, i) => (
                   <tr key={`${g}-${i}`}>
                     <th scope="row">{r.figure}</th>
-                    <td>{r.url ? ext(r.url, r.source) : r.source}</td>
-                    <td>{r.vintage}</td>
-                    <td>
+                    <td data-th="Source">{r.url ? ext(r.url, r.source) : r.source}</td>
+                    <td data-th="Vintage">{r.vintage}</td>
+                    <td data-th="Checked">
                       {r.checked ?? '—'}
                       {r.how ? (
                         <>

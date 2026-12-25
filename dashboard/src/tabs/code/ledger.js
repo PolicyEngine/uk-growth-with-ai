@@ -105,7 +105,8 @@ function officialRows(checks) {
     return checks.figures.map((c) => ({
       figure: UK.facts[c.id]?.label ? `${UK.facts[c.id].label}, ${c.period}` : `${c.series_id}, ${c.period}`,
       source: `${c.publisher}, ${c.dataset}`,
-      url: c.url,
+      // a ratio of two series lists both data files: link its page instead
+      url: c.url.includes(' ; ') ? c.page : c.url,
       vintage: `${c.period}; released ${c.release_date}`,
       checked: FETCHED,
       how: c.read_by,
