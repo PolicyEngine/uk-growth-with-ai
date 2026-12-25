@@ -1487,7 +1487,8 @@ p.hero-sub {
    pixel, so the room under a held caption stays what it is at 745px. In svh:
    the chart never moves as the browser bars slide. */
 @media (max-width: 600px) {
-  .app .scrolly.is-scene { --grow: clamp(0px, calc(100svh - 745px), 110px); }
+  /* by id: a state class comes only once the page runs, and the chart would jump */
+  .app :is(#p1-output, #p1-work, #p1-ai, #p2-morph, #p3-deciles) { --grow: clamp(0px, calc(100svh - 745px), 110px); }
   .app .p1-plot { height: calc(var(--plot-h) + var(--grow, 0px)); }
   /* the two grids share it; a big tile stays 9 to a small one's 8 */
   .app #p2-shock { --grow: clamp(0px, calc(100svh - 745px), 84px); }
