@@ -1496,9 +1496,12 @@ p.hero-sub {
   .app #p2-shock .p2-shock-strip { max-width: calc(176px + 1.63 * var(--grow)); }
   .app #p2-morph .p2-canvas-box .p2-svg { height: calc(62.5cqw + var(--grow)); }
   /* its facts are close together: the height goes between the rows */
-  .app #p3-central { --grow: clamp(0px, calc(100svh - 745px), 72px); }
   .app #story-part-3 .p3-central { margin-top: calc(var(--grow, 0px) / 4); margin-bottom: calc(var(--grow, 0px) / 4); row-gap: calc(8px + var(--grow, 0px) / 4); }
   .app #p3-deciles .p3-rows { row-gap: calc(4px + var(--grow) / 10); }
+}
+/* narrower than this the scene only just fits, and more height would unpin it */
+@media (min-width: 360px) and (max-width: 600px) {
+  .app #p3-central { --grow: clamp(0px, calc(100svh - 745px), 72px); }
 }
 
 /* ===== phone pass on Explore and Method, 25 Dec ===== */
