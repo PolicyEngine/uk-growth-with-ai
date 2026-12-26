@@ -1,10 +1,11 @@
 """Figure: consumption-equivalent welfare change by birth year and lifetime-earnings
-group, UK central, 2028 surprise.  Rows: the three arms; columns: the two closures.
+group, UK central, 2027 surprise.  Rows: the three arms; columns: the two closures.
 Solid lines: debt-neutral transfers (headline); grey dotted: all groups under the
 common fiscal rule (comparison).  Run from the repo root:
 
     python paper/figures/make_cohort_figure.py      # writes cohort_cev.pdf and .png here
 """
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+os.environ["UGAI_SURPRISE_YEAR"] = "2027"     # read by cohort_welfare when it is imported
 import cohort_welfare as cw  # noqa: E402
 
 GROUPS = ((0, "Bottom 25% (lifetime earnings)", "#2a78d6"), (2, "50th–70th percentile", "#1baf7a"),
@@ -23,7 +25,7 @@ ARMS = (("tfp", "Automation + productivity"),
         ("zfixed", "Automation, technology unchanged"),
         ("stress", "OBR-style stress test: no output gain"))
 CLOS = (("zk0.1", r"$\zeta_K = 0.1$ (central)"), ("zk0", r"$\zeta_K = 0$ (closed-capital bound)"))
-LAST_ALIVE = cw.SHOCK_YEAR - cw.FIRST_AGE      # born 2008: aged 20 in 2028
+LAST_ALIVE = cw.SHOCK_YEAR - cw.FIRST_AGE      # born 2007: aged 20 in 2027
 
 
 def main(out=HERE):
@@ -54,7 +56,7 @@ def main(out=HERE):
                 ax.set_ylabel("Welfare change, %")
             if r == 2:
                 ax.set_xlabel("Birth year")
-    axes[0, 0].text(LAST_ALIVE + 2, axes[0, 0].get_ylim()[1] * 0.92, "enter after 2028",
+    axes[0, 0].text(LAST_ALIVE + 2, axes[0, 0].get_ylim()[1] * 0.92, f"enter after {cw.SHOCK_YEAR}",
                     fontsize=7, color="#52514e", va="top")
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=7.5)

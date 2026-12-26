@@ -37,7 +37,7 @@ Growth, 2030 & & \genObrOctGrowthThirty{} & \genBaseGrowthThirty{} & \\
 \subsection{Solution diagnostics}
 \label{app:diagnostics}
 
-Every solve is checked after it runs (\texttt{analysis/surprise/sanity.py}): the accounting identities $K = K^d + K^f$, $K^d = B - D^d$ and $D = D^d + D^f$; the resource constraint; equality with the baseline in \genStartYear{} and \genRampZeroYear{}; the \genShockYear{} stocks against the baseline's; and the labour-share gap against its target in each year of the ramp. Table~\ref{tab:diagnostics} gives the largest errors across all the solves used in the paper, including the two solves to the horizon (Section~\ref{sec:incidence}) at the central closure. The no-shock restart's agreement with the committed baseline is in Section~\ref{sec:timing}.
+Every solve is checked after it runs (\texttt{analysis/surprise/sanity.py}): the accounting identities $K = K^d + K^f$, $K^d = B - D^d$ and $D = D^d + D^f$; the resource constraint; equality with the baseline in \genRampZeroYear{}; the \genShockYear{} stocks against the baseline's; and the labour-share gap against its target in each year of the ramp. Table~\ref{tab:diagnostics} gives the largest errors across all the solves used in the paper, including the two solves to the horizon (Section~\ref{sec:incidence}) at the central closure. The no-shock restart's agreement with the committed baseline is in Section~\ref{sec:timing}.
 
 \begin{table}[htbp]
 \centering
@@ -56,7 +56,7 @@ Longest solve, minutes & \genSolveMinMaxCentral{} & \genSolveMinMaxBound{} & \ge
 \end{tabular}
 \par\medskip
 \begin{minipage}{0.92\textwidth}
-\footnotesize \emph{Notes:} OG-Core's \texttt{ENFORCE\_SOLUTION\_CHECKS} is off, so solution quality is recorded per solve rather than enforced at solve time. Solves count the restart, the arms and, at the central closure, the two solves to the horizon. The $\zetaK = \genZetaKHalf{}$ column is the sensitivity of Section~\ref{sec:results-half}: restart and arms under the common fiscal rule only. Investment follows from the capital law of motion; it is not a residual. Source: \texttt{analysis/surprise/output/}.
+\footnotesize \emph{Notes:} OG-Core's \texttt{ENFORCE\_SOLUTION\_CHECKS} is off, so solution quality is recorded per solve rather than enforced at solve time. Solves count the restart, the arms and, at the central closure, the two solves to the horizon. The $\zetaK = \genZetaKHalf{}$ column is the sensitivity of Section~\ref{sec:results-half}: restart and arms under the common fiscal rule only. Investment follows from the capital law of motion; it is not a residual. Source: \texttt{analysis/surprise2027/output/}.
 \end{minipage}
 \end{table}
 
@@ -82,18 +82,45 @@ Table~\ref{tab:fixed} reports UK central and the upper case under two alternativ
 GNI, \%     & \genUkCentralMainGniCentral{} & \genUkCentralMainFsGniCentral{} & \genUkCentralMainDnGniCentral{} & \genKorinekMainGniCentral{} & \genKorinekMainFsGniCentral{} & \genKorinekMainDnGniCentral{} \\
 GDP, \%     & \genUkCentralMainGdpCentral{} & \genUkCentralMainFsGdpCentral{} & \genUkCentralMainDnGdpCentral{} & \genKorinekMainGdpCentral{} & \genKorinekMainFsGdpCentral{} & \genKorinekMainDnGdpCentral{} \\
 Consumption, \% & \genUkCentralMainConsumptionCentral{} & \genUkCentralMainFsConsumptionCentral{} & \genUkCentralMainDnConsumptionCentral{} & \genKorinekMainConsumptionCentral{} & \genKorinekMainFsConsumptionCentral{} & \genKorinekMainDnConsumptionCentral{} \\
+Debt/GDP, pp, \genLastFlowYear{} & \genUkCentralMainDebtPpLateCentral{} & \genUkCentralMainFsDebtPpLateCentral{} & \genUkCentralMainDnDebtPpLateCentral{} & \genKorinekMainDebtPpLateCentral{} & \genKorinekMainFsDebtPpLateCentral{} & \genKorinekMainDnDebtPpLateCentral{} \\
 Debt/GDP, pp, \genDebtRuleYear{} & \genUkCentralMainDebtPpRuleCentral{} & \genUkCentralMainFsDebtPpRuleCentral{} & \genUkCentralMainDnDebtPpRuleCentral{} & \genKorinekMainDebtPpRuleCentral{} & \genKorinekMainFsDebtPpRuleCentral{} & \genKorinekMainDnDebtPpRuleCentral{} \\
 \addlinespace
 \multicolumn{7}{l}{\emph{Closed-capital bound, $\zetaK = \genZetaKBound{}$}} \\
 GNI, \%     & \genUkCentralMainGniBound{} & \genUkCentralMainFsGniBound{} & \genUkCentralMainDnGniBound{} & \genKorinekMainGniBound{} & \genKorinekMainFsGniBound{} & \genKorinekMainDnGniBound{} \\
 GDP, \%     & \genUkCentralMainGdpBound{} & \genUkCentralMainFsGdpBound{} & \genUkCentralMainDnGdpBound{} & \genKorinekMainGdpBound{} & \genKorinekMainFsGdpBound{} & \genKorinekMainDnGdpBound{} \\
 Consumption, \% & \genUkCentralMainConsumptionBound{} & \genUkCentralMainFsConsumptionBound{} & \genUkCentralMainDnConsumptionBound{} & \genKorinekMainConsumptionBound{} & \genKorinekMainFsConsumptionBound{} & \genKorinekMainDnConsumptionBound{} \\
+Debt/GDP, pp, \genLastFlowYear{} & \genUkCentralMainDebtPpLateBound{} & \genUkCentralMainFsDebtPpLateBound{} & \genUkCentralMainDnDebtPpLateBound{} & \genKorinekMainDebtPpLateBound{} & \genKorinekMainFsDebtPpLateBound{} & \genKorinekMainDnDebtPpLateBound{} \\
 Debt/GDP, pp, \genDebtRuleYear{} & \genUkCentralMainDebtPpRuleBound{} & \genUkCentralMainFsDebtPpRuleBound{} & \genUkCentralMainDnDebtPpRuleBound{} & \genKorinekMainDebtPpRuleBound{} & \genKorinekMainFsDebtPpRuleBound{} & \genKorinekMainDnDebtPpRuleBound{} \\
 \bottomrule
 \end{tabular}
 \par\medskip
 \begin{minipage}{0.92\textwidth}
-\raggedright\footnotesize \emph{Notes:} gaps against the path at the same closure. ``Shared share'' is the convention of the main text. In the debt-neutral runs debt/GDP follows the path by construction to \genDebtRuleYear{}. Source: \texttt{analysis/surprise/output/}.
+\raggedright\footnotesize \emph{Notes:} gaps against the path at the same closure. ``Shared share'' is the convention of the main text. In the debt-neutral runs debt/GDP follows the path by construction to \genDebtRuleYear{}. Debt/GDP is the model's figure; the repriced one is computed for the shared-share convention only. Source: \texttt{analysis/surprise2027/output/}.
+\end{minipage}
+\end{table}
+
+\subsection{The earlier design, with arrival in \genEarlierShockYear{}}
+\label{app:earlier}
+
+An earlier version of this design had AI arrive in \genEarlierShockYear{} and reach full size in \genEarlierHeadYear{}, with the same inputs, closures and arms. The results are close. Table~\ref{tab:earlier} gives the largest absolute differences between the two sets, each at its own headline year, over the four scenarios, three arms and three closures under the common fiscal rule (\genNEarlierCells{} pairs of solves). In both the central-and-bound column and the overall column, the largest GDP difference is in the upper case's main arm. In the earlier design \genDebtRuleYear{} was the ninth year after arrival; here the ninth year is \genLastFlowYear{}, so \genLastFlowYear{} is the like-for-like late year.
+
+\begin{table}[htbp]
+\centering
+\caption{Largest differences from the earlier design, headline year, percentage points}
+\label{tab:earlier}
+\small
+\begin{tabular}{lrr}
+\toprule
+ & $\zetaK = \genZetaKCentral{}$ and $\genZetaKBound{}$ & All three closures \\
+\midrule
+GNI & \genEarlierGniDiffReportedMax{} & \genEarlierGniDiffMax{} \\
+GDP & \genEarlierGdpDiffReportedMax{} & \genEarlierGdpDiffMax{} \\
+Real wage & \genEarlierWageDiffReportedMax{} & \genEarlierWageDiffMax{} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.92\textwidth}
+\footnotesize \emph{Notes:} source: \texttt{dashboard/src/data/surprise2027.json} and \texttt{surprise2028.json}.
 \end{minipage}
 \end{table}
 
@@ -173,11 +200,12 @@ Stress test & debt-neutral & \genCohStressDnCentralAvg{} & \genCohStressDnCentra
 \subsection{Reproduction}
 \label{app:reproduction}
 
-Runs used OG-Core \genOgcoreVersion{} with the patch above, OG-UK at commit \genOgukSha{} and PolicyEngine UK \genPolicyengineUkVersion{}. OG-UK reads PolicyEngine's UK data from Hugging Face, so a re-run needs a token. The design and the solve plan are in \texttt{docs/surprise\_2028.md}; the calibration in \texttt{docs/uk\_calibration.md}. The paper reads only committed files. From the repository root:
+Runs used OG-Core \genOgcoreVersion{} with the patch above, OG-UK at commit \genOgukSha{} and PolicyEngine UK \genPolicyengineUkVersion{}. OG-UK reads PolicyEngine's UK data from Hugging Face, so a re-run needs a token. The design and the solve plan are in \texttt{docs/surprise\_2027.md}; the calibration in \texttt{docs/uk\_calibration.md}. The paper reads only committed files. From the repository root:
 
 \begin{verbatim}
 python paper/make_values.py --check     # values_generated.tex is current
+python paper/check_site_values.py       # same figures as the dashboard
 cd paper && tectonic main.tex           # or: pdflatex main && pdflatex main
 \end{verbatim}
 
-Every model result is a macro in \texttt{paper/values\_generated.tex}, generated from the per-solve records in \texttt{analysis/surprise/output/<closure>/}. \texttt{make\_values.py} stops with an error if a record is missing (other than the solves still queued, which print as pending), if a record fails its checks, or if a sentence that the paper states in words (for example, that debt/GDP is higher by \genDebtRuleYear{} in every arm) no longer holds.
+Every model result is a macro in \texttt{paper/values\_generated.tex}, generated from the per-solve records in \texttt{analysis/surprise2027/output/<closure>/}. \texttt{make\_values.py} stops with an error if a record is missing, if a record fails its checks, or if a sentence that the paper states in words (for example, that the model's debt/GDP is above the path in \genDebtRuleYear{} in every arm) no longer holds.

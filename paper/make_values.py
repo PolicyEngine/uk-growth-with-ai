@@ -493,6 +493,14 @@ def emit(v: Values, R: dict) -> None:
         v.put(f"MainWageLevelMin{cw}", min(gs), "{:.1f}")
         v.put(f"MainWageLevelMax{cw}", max(gs), "{:.1f}")
 
+    # the upper case's wage gap turns positive late, main arm, central closure
+    kor, ref_ = R["zk0.1"]["arms"][("korinek", "")]["tfp"], R["zk0.1"]["ref"]
+    above = [y for y in range(SHOCK, LAST_FLOW + 1) if pct(kor, ref_, "w", y) > 0]
+    if above != list(range(min(above, default=0), LAST_FLOW + 1)) or min(above, default=0) <= HEAD:
+        raise ResultsError(f"'the upper case's wage is above the path from a late year on' fails: {above}")
+    v.put("KorinekMainWageFirstPosCentral", min(above), "{:.0f}")
+    v.signed("KorinekMainWageLateCentral", pct(kor, ref_, "w", LAST_FLOW))
+
     # ---- tax: Korinek main arm at the bound, by base -------------------------
     ref0, rk = R["zk0"]["ref"], R["zk0"]["arms"][("korinek", "")]["tfp"]
     tau = rk["tau_payroll"]
