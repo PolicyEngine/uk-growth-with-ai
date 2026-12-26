@@ -1,4 +1,4 @@
-"""Emit paper/values_generated.tex from the committed 2028-surprise solves.
+"""Emit paper/values_generated.tex from the committed 2027-surprise solves.
 
 Every number in the paper's text is a LaTeX macro defined here, so no result is
 typed into a .tex file by hand.  Run from the repo root:
@@ -6,35 +6,34 @@ typed into a .tex file by hand.  Run from the repo root:
     python paper/make_values.py                 # writes paper/values_generated.tex
     python paper/make_values.py --check         # exits 1 if the file is stale
 
-Design (docs/surprise_2028.md, docs/uk_calibration.md, #27):
+Design (docs/surprise_2027.md, docs/uk_calibration.md, #27):
 
-* AI is an unanticipated shock announced at the start of 2028.  2026-27 equal
-  the OBR-central path (which already includes the OBR's own AI assumption); gamma and Z ramp with weights 0/.25/.5/.75/1
-  over 2027-2031; the headline year is 2031.
+* AI is an unanticipated shock announced at the start of 2027.  2026 equals the
+  OBR-central path (which already includes the OBR's own AI assumption); gamma and Z ramp
+  with weights 0/.25/.5/.75/1 over 2026-2030; the headline year is 2030 and the report
+  window 2026-2030.
 * Four scenarios: UK low / UK central (headline) / UK high, calibrated to
   IMF UK 2026, OBR FRS 2026 and BP9, and Korinek et al.'s US "substantial"
   case as the labelled upper scenario.
 * Three arms per scenario: "automation + productivity" (``_share_shift_tfp_ramp``,
   the main arm), "automation, technology unchanged" (``_share_shift_ramp_zfixed``)
   and the "OBR-style stress test: no output gain" (the accepted R4 iteration,
-  ``surprise.accepted_r4``; 2031 GDP held at the no-shock path).
-* Two closures: zeta_K = 0.1 (central) and 0 (closed-capital bound).
+  ``surprise.accepted_r4``; headline-year GDP held at the no-shock path).
+* Two closures: zeta_K = 0.1 (central) and 0 (closed-capital bound); 0.5 is a sensitivity.
 * Gaps are measured against the gated no-shock restart (``surprise.reference_ext``),
   by calendar year from each record's 2026-2036 ``series``.
-* Debt/GDP is quoted with its 2036 value; 2036 is the debt rule's first year,
-  so no other series is quoted for 2036 (checked: only Debt macros may carry
-  a ThirtySix suffix).
+* Debt/GDP is quoted for 2035, the like-for-like late year, beside 2036, the debt rule's
+  first year, and always with the figure repriced at the OBR's speed
+  (``repriced_debt_pp`` of analysis/surprise/build_dashboard_data.py, imported, not copied).
+  No other series is quoted for 2036 (checked: only Debt macros may carry a Rule suffix).
 
-The per-solve records are read from ``analysis/surprise/output/<closure>/``.
-A record that is missing is a hard error, EXCEPT for the explicit allowlist
-``PENDING_OK``: the debt-neutral (``_dn``) and fixed-spending (``_fs``)
-variants, and UK low / UK high at zeta_K = 0, which run overnight.  Their
-macros are emitted as ``\\pend{}`` (red "pending" in drafts, a build error with
-``\\submissiontrue``).  A variant record that is present but fails its sanity
-report or its debt-neutral check also stays pending, with the reason printed.
+The per-solve records are read from ``analysis/surprise2027/output/<closure>/``.  A record
+that is missing or fails its checks is a hard error.  The fiscal variants (``_dn``, ``_fs``)
+exist for UK central and the upper case only (``VARIANT_SCEN``).
 
 Every sentence the paper states in words is checked in ``check_claims``.  If a
 new solve breaks one, the build stops: rewrite the sentence, do not publish it.
+paper/check_site_values.py compares the printed macros with the dashboard's data files.
 """
 
 from __future__ import annotations
@@ -43,6 +42,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -57,11 +57,20 @@ from uk_growth_with_ai import scenarios as scen  # noqa: E402
 from uk_growth_with_ai import surprise as sp  # noqa: E402
 from uk_growth_with_ai.data_access import DATA, normalise_arms  # noqa: E402
 
+# The paper reports the 2027-surprise set.  Both modules below fix the year when they are
+# imported, so it is set here (not taken from the caller's environment).
+SURPRISE = 2027
+os.environ["UGAI_SURPRISE_YEAR"] = str(SURPRISE)
 sys.path.insert(0, str(ROOT / "paper"))
+sys.path.append(str(ROOT / "analysis" / "surprise"))
+import build_dashboard_data as bdd  # noqa: E402  (the debt-repricing recursion lives there)
 import cohort_welfare as cwf  # noqa: E402
+if not SURPRISE == cwf.SHOCK_YEAR == bdd.SURPRISE:
+    raise SystemExit(f"make_values: shock years differ: {SURPRISE}, {cwf.SHOCK_YEAR}, {bdd.SURPRISE}")
 
 OUT = ROOT / "paper" / "values_generated.tex"
-OUTDIR = ROOT / sp.OUTDIR
+OUTDIR = cwf.OUTDIR                  # analysis/surprise2027/output
+OUTREL = OUTDIR.relative_to(ROOT).as_posix()
 NICS = ROOT / "analysis" / "nics"
 # The committed R1-R4 baseline the surprise runs restart from (zeta_K = 0.1).
 # Read for its calibration and for the OBR growth comparison only; the gaps
@@ -77,18 +86,21 @@ SCEN = {"uk_low": "UkLow", "uk_central": "UkCentral", "uk_high": "UkHigh",
 UK = ("uk_low", "uk_central", "uk_high")
 ARMS = {"tfp": "Main", "zfixed": "Flat", "stress": "Stress"}
 VARIANTS = {"": "", "dn": "Dn", "fs": "Fs"}
-# Solves allowed to be missing: the fiscal variants are run for UK central and the upper case only.
-PENDING_OK = {(cl, sc, v) for cl in CLOSURES for sc in ("uk_low", "uk_high") for v in ("dn", "fs")}
+# The fiscal variants are solved for these scenarios only; everything else must be there.
+VARIANT_SCEN = ("uk_central", "korinek")
 
-W = sp.window()
-HEAD = W["headline_year"]            # 2031
-SHOCK = W["surprise_year"]           # 2028
+W = sp.window(SURPRISE)
+HEAD = W["headline_year"]            # 2030
+SHOCK = W["surprise_year"]           # 2027
+RAMP_ZERO = W["ramp_zero_year"]      # 2026
 DEBT_RULE = W["debt_rule_year"]      # 2036
 LAST_FLOW = DEBT_RULE - 1            # 2035: no flow is quoted for 2036
 START = scen.START                   # 2026
-YW = {2026: "TwentySix", 2027: "TwentySeven", 2028: "TwentyEight", 2029: "TwentyNine",
-      2030: "Thirty", 2031: "ThirtyOne", 2032: "ThirtyTwo", 2033: "ThirtyThree",
-      2034: "ThirtyFour", 2035: "ThirtyFive", 2036: "ThirtySix"}
+# Shock-relative macros are named by role, so a shift of the shock year moves no macro name
+# in the text; only calendar-fixed series (the OBR comparison) carry a year word.
+ROLE = {RAMP_ZERO: "RampZero", SHOCK: "Shock", SHOCK + 1: "ShockPlusOne", SHOCK + 2: "ShockPlusTwo",
+        HEAD: "Head", LAST_FLOW: "Late", DEBT_RULE: "Rule"}
+YW = {2027: "TwentySeven", 2028: "TwentyEight", 2029: "TwentyNine", 2030: "Thirty"}
 G0 = scen.G_BASE
 
 # Published benchmarks.
@@ -106,12 +118,18 @@ OBR_OCT_TREND_PROD = {2028: 1.0, 2029: 1.1, 2030: 1.1, 2031: 1.1}   # trend prod
 IMF_COST_SAVING_PCT = 27                                   # SIP/2026/072 para 44
 # OBR FRS 2026 Box 4.1 "reduced labour share": wage and salary share of GDP, linear
 OBR_WAGE_SHARE_PATH = ((2030, 40.0), (2075, 20.0))         # 2030-31 to 2075-76
-OBR_AI_BOOST_PP = {"uk_low": 0.1, "uk_central": 0.2, "uk_high": 0.8}   # pp a year by year five (BP9, FRS)
+# pp a year by year five, for the two scenarios whose TFP input is the OBR's linear ramp (BP9, FRS)
+OBR_AI_BOOST_PP = {"uk_low": 0.1, "uk_high": 0.8}
+OBR_CENTRAL_BOOST_PP = 0.2                                 # BP9 para B.14; EFO Oct 2026 para 1.27
+# OBR BP9 Chart B.4 (p.51): level effect of AI on productivity, %, by OBR year 1-6, on its J- and
+# S-curves, read off the chart's vector data (docs/uk_calibration.md section 2; the full series is
+# in dashboard/src/lib/obrOverlap.js, which paper/check_site_values.py compares with these)
+OBR_B4_LEVEL = {"J": (0.03, 0.06, 0.11, 0.19, 0.30, 0.47), "S": (0.03, 0.08, 0.17, 0.33, 0.57, 0.88)}
+OBR_YEAR_ONE = 2026                                        # the calendar year of OBR year 1: assumed here
 IMF_LONGRUN_SHARE_PP, IMF_LONGRUN_YEARS = 10, 17          # SIP/2026/072 para 44
 KORINEK_T5_WAGE_PCT = {"One": -1.6, "Three": 2.1, "Six": 3.7, "Inf": 5.6}
-PE = r"\pend{}"
 SHARE = "share"                      # Values.put format for a % of adults losing
-COH_INCOME_AGE = 45                  # income-by-source illustration, age in 2028
+COH_INCOME_AGE = 45                  # income-by-source illustration, age in the shock year
 
 
 class ResultsError(SystemExit):
@@ -146,13 +164,13 @@ def validate(rec: dict, ref: dict, base_ext: dict, cl: str, sc: str | None) -> N
     if rec.get("closure_label") != cl:
         raise ResultsError(f"{cl}/{lab}: closure_label {rec.get('closure_label')}")
     if not (rec.get("surprise") or {}).get("predetermined", {}).get("ok"):
-        raise ResultsError(f"{cl}/{lab}: predetermined 2028 stocks do not match the baseline")
+        raise ResultsError(f"{cl}/{lab}: predetermined {SHOCK} stocks do not match the baseline")
     if not rec["diagnostics"].get("tpi_converged"):
         raise ResultsError(f"{cl}/{lab}: TPI did not converge")
     if rec.get("run_period0_year") != SHOCK:
         raise ResultsError(f"{cl}/{lab}: run starts in {rec.get('run_period0_year')}, not {SHOCK}")
     for v in ("Y", "K", "L", "C", "D", "w", "r", "GNI", "NNI"):
-        for y in (2026, 2027):
+        for y in range(START, SHOCK):
             if s_(rec, v, y) != float(base_ext["series"][v][ix(y)]):
                 raise ResultsError(f"{cl}/{lab}: {v} in {y} differs from the baseline")
     if sc is None:
@@ -186,32 +204,24 @@ def load_all() -> dict:
         done = sp.load(OUTDIR, cl)
         cont = done["continuation"]
         validate(cont, ref, base_ext, cl, None)
-        arms, why = {}, {}
+        arms = {}
         for sc in SCEN:
             for v in VARIANTS:
+                if v and sc not in VARIANT_SCEN:
+                    continue
                 k = sp._keys(v, sc)
                 recs = {"tfp": done.get(k["tfp"]), "zfixed": done.get(k["zfixed"]),
-                        "stress": sp.accepted_r4(done, ref, v, scenario=sc)}
-                for a, r in list(recs.items()):
-                    if r is None:
-                        continue
+                        "stress": sp.accepted_r4(done, ref, v, SURPRISE, scenario=sc)}
+                missing = [a for a, r in recs.items() if r is None]
+                if missing:
+                    raise ResultsError(f"{cl}: {sc}{'_' + v if v else ''} lacks arm(s) {missing}")
+                for r in recs.values():
                     ok, reason = sanity_ok(cl, r["label"])
                     if v == "dn" and not (r.get("dn_check") or {}).get("ok"):
                         ok, reason = False, "debt-neutral check failed"
                     if not ok:
-                        if v == "":
-                            raise ResultsError(f"{cl}/{r['label']}: {reason}")
-                        print(f"pending {cl}/{r['label']}: {reason}", file=sys.stderr)
-                        recs[a] = None
-                        continue
+                        raise ResultsError(f"{cl}/{r['label']}: {reason}")
                     validate(r, ref, base_ext, cl, sc)
-                missing = [a for a, r in recs.items() if r is None]
-                if missing and (cl, sc, v) not in PENDING_OK:
-                    raise ResultsError(f"{cl}: {sc}{'_' + v if v else ''} lacks arm(s) {missing} "
-                                       f"and is not on the pending allowlist")
-                if missing and v == "" and len(missing) < 3:
-                    # a partial set at the bound: report none of it until all three exist
-                    recs = {a: None for a in recs}
                 arms[(sc, v)] = recs
         out[cl] = {"ref": ref, "base_ext": base_ext, "cont": cont, "arms": arms}
     return out
@@ -232,7 +242,7 @@ def load_half() -> dict:
     for sc in SCEN:
         k = sp._keys("", sc)
         recs = {"tfp": done.get(k["tfp"]), "zfixed": done.get(k["zfixed"]),
-                "stress": sp.accepted_r4(done, ref, "", scenario=sc)}
+                "stress": sp.accepted_r4(done, ref, "", SURPRISE, scenario=sc)}
         for a, r in recs.items():
             if r is None:
                 raise ResultsError(f"{cl}: {sc} lacks arm {a}")
@@ -254,56 +264,12 @@ def debt_pp(rec, ref, y):
     return (s_(rec, "D", y) / s_(rec, "Y", y) - s_(ref, "D", y) / s_(ref, "Y", y)) * 100
 
 
-# Debt repriced at the OBR's speed.  The model's debt is one-period, so a rise in
-# the interest rate reaches the whole stock at once.  This redoes the debt
-# recursion with the rate gap (arm less path) reaching the stock at the speed of
-# the OBR's debt interest ready reckoner, holding GDP, the primary balance and
-# the market rate at the solve's values (first order, no feedback).  Same method
-# and source as docs/debt_repricing.md (PR #43): OBR, October 2026 Economic and
-# fiscal outlook, detailed forecast tables, debt interest ready reckoner table
-# 5.1 (GBP bn for +1pp on gilt and on short rates, 2026-27 to 2031-32) and
-# aggregates tables 6.13 and 6.17 (2025-26 to 2031-32).
-OBR_RR_GILT = (1.1313, 3.7303, 6.4512, 8.6640, 10.5657, 12.6125)
-OBR_RR_SHORT = (6.5150, 7.1503, 6.6096, 6.1767, 5.5172, 5.2053)
-OBR_CG_GROSS_DEBT_BN = (2996.06, 3172.4991, 3336.7799, 3489.3976, 3619.2944, 3735.8203,
-                        3857.1338)
-OBR_CG_GROSS_DEBT_PCT = (98.4223, 101.0028, 101.9149, 102.4897, 101.8414, 101.6155, 101.3471)
-OBR_PSND_PCT = (93.1017, 95.5055, 96.6997, 97.2848, 96.6742, 95.8675, 95.6107)
-
-
-def obr_passthrough(n: int) -> list[float]:
-    """Share of a sustained rate rise that has reached the debt stock in its k-th
-    year, k = 1..n: the cost of +1pp on gilt and short rates over 1% of public
-    sector net debt (mean of opening and closing stock).  The OBR gives six years;
-    later years add the mean annual step of years three to six."""
-    psnd = [b * p / c for b, p, c in
-            zip(OBR_CG_GROSS_DEBT_BN, OBR_PSND_PCT, OBR_CG_GROSS_DEBT_PCT)]
-    phi = [(g + s) / (0.01 * 0.5 * (psnd[k] + psnd[k + 1]))
-           for k, (g, s) in enumerate(zip(OBR_RR_GILT, OBR_RR_SHORT))]
-    step = (phi[5] - phi[2]) / 3
-    while len(phi) < n:
-        phi.append(min(1.0, phi[-1] + step))
-    return phi[:n]
-
-
 def repriced_debt_pp(rec, ref, y, full: bool = False) -> float:
-    """Debt/GDP gap in year y with the rate gap phased in at the OBR's speed.
-    ``full=True`` passes the whole gap through at once and returns the solve's own
-    gap (the check that the recursion is the model's)."""
-    S, Rf = rec["series"], ref["series"]
-    k0, n = ix(SHOCK), ix(y)
-    phi = [1.0] * (n - k0) if full else obr_passthrough(n - k0)
-    pd = [Rf["G"][t] + Rf["I_g"][t] + Rf["TR"][t] + Rf["agg_pension_outlays"][t]
-          - Rf["total_tax_revenue"][t] for t in range(n)]
-    growth = [((1 + Rf["r_gov"][t]) * Rf["D"][t] + pd[t]) / Rf["D"][t + 1] for t in range(n)]
-    gap = [S["r_gov"][t] - Rf["r_gov"][t] for t in range(n)]
-    D = S["D"][k0]                                # debt in the shock year is predetermined
-    for t in range(k0, n):
-        eff = sum(phi[t - j] * (gap[j] - (gap[j - 1] if j > k0 else 0.0))
-                  for j in range(k0, t + 1))
-        D = S["D"][t + 1] + ((1 + Rf["r_gov"][t] + eff) * D
-                             - (1 + S["r_gov"][t]) * S["D"][t]) / growth[t]
-    return (D / S["Y"][n] - Rf["D"][n] / Rf["Y"][n]) * 100
+    """Debt/GDP gap in year y with the rate gap reaching the stock at the speed of the OBR's
+    debt interest ready reckoner: the site's own recursion (build_dashboard_data.py), which
+    holds GDP, the primary balance and the market rate at the solve's values.  ``full=True``
+    passes the whole gap through at once and returns the solve's own gap."""
+    return bdd.repriced_debt_pp(rec["series"], ref["series"], y, full)
 
 
 def tax_pp(rec, ref, y, base="total_tax_revenue"):
@@ -353,11 +319,9 @@ class Values(dict):
                up="above", down="below") -> None:
         """Signed value (2dp; Short = 1dp), its magnitude and a direction word, so prose
         that reads "\\genXAbs{} per cent \\genXDir{} ..." stays true if the sign flips.
-        ``x is None`` emits the pending marker for every form."""
+        ``x is None`` (no solve) is an error."""
         if x is None:
-            for suf in ("", "Short", "Abs", "Dir", "Verb"):
-                self.put(name + suf, PE)
-            return
+            raise ResultsError(f"no value for macro \\gen{name}")
 
         def typeset(t):   # typeset sign, not a hyphen; no sign on a printed zero
             if t.lstrip("+-").strip("0.") == "":
@@ -373,31 +337,33 @@ class Values(dict):
 # --- emitters -----------------------------------------------------------------
 
 def emit_grid(v: Values, R: dict) -> None:
-    """Scenario x arm x closure x variant: 2031 gaps, 2028 response, debt 2036."""
+    """Scenario x arm x closure x variant: headline-year gaps, shock-year response, late debt."""
     for cl, (cw, _) in CLOSURES.items():
         ref = R[cl]["ref"]
         for (sc, var), recs in R[cl]["arms"].items():
             for a, aw in ARMS.items():
                 rec = recs[a]
                 pre = f"{SCEN[sc]}{aw}{VARIANTS[var]}"
-                m = measures(rec, ref, HEAD) if rec else {}
+                m = measures(rec, ref, HEAD)
                 for k in FLOW_VARS + ("DebtPp", "LabourSharePp"):
-                    v.signed(f"{pre}{k}{cw}", m.get(k) if rec else None,
+                    v.signed(f"{pre}{k}{cw}", m.get(k),
                              fmt_signed="{:+.0f}" if k == "InterestBp" else "{:+.2f}",
                              fmt_abs="{:.0f}" if k == "InterestBp" else "{:.2f}")
-                v.signed(f"{pre}DebtPpThirtySix{cw}", debt_pp(rec, ref, DEBT_RULE) if rec else None)
+                v.signed(f"{pre}DebtPpRule{cw}", debt_pp(rec, ref, DEBT_RULE))
+                v.signed(f"{pre}DebtPpLate{cw}", debt_pp(rec, ref, LAST_FLOW))
                 if var:
                     continue
-                v.signed(f"{pre}DebtRepricedThirtySix{cw}",
-                         repriced_debt_pp(rec, ref, DEBT_RULE) if rec else None)
-                m28 = measures(rec, ref, SHOCK) if rec else {}
+                for y, w in ((LAST_FLOW, "Late"), (DEBT_RULE, "Rule")):
+                    v.signed(f"{pre}DebtRepriced{w}{cw}",
+                             repriced_debt_pp(rec, ref, y))
+                m28 = measures(rec, ref, SHOCK)
                 for k in ("Gdp", "Capital", "Labour", "Consumption", "Investment"):
-                    v.signed(f"{pre}{k}TwentyEight{cw}", m28.get(k) if rec else None)
-                v.signed(f"{pre}GdpThirtyFive{cw}", pct(rec, ref, "Y", LAST_FLOW) if rec else None)
-                v.put(f"{pre}Z{cw}", f"{rec['Z_terminal']:.4f}" if rec else PE)
+                    v.signed(f"{pre}{k}Shock{cw}", m28.get(k))
+                v.signed(f"{pre}GdpLate{cw}", pct(rec, ref, "Y", LAST_FLOW))
+                v.put(f"{pre}Z{cw}", f"{rec['Z_terminal']:.4f}")
                 v.signed(f"{pre}TaxPerPp{cw}",
-                         m["TaxGdpPp"] / sp.scenario_grid()[sc]["labour_share_fall_pp"]
-                         if rec else None, fmt_signed="{:+.3f}", fmt_abs="{:.2f}")
+                         m["TaxGdpPp"] / sp.scenario_grid()[sc]["labour_share_fall_pp"],
+                         fmt_signed="{:+.3f}", fmt_abs="{:.2f}")
 
 
 def emit(v: Values, R: dict) -> None:
@@ -456,16 +422,16 @@ def emit(v: Values, R: dict) -> None:
         cad = (s_(ref, "C", y) + s_(ref, "I", y) + s_(ref, "G", y) - s_(ref, "GNI", y)) / Y * 100
         v.put(f"CurrentAccountDeficitBase{cw}", cad, "{:.1f}")
         v.put(f"ForeignOwnedCapitalBase{cw}", s_(ref, "K_f", y) / s_(ref, "K", y) * 100, "{:.0f}")
-        v.put(f"BaseDebtGdpThirtyOne{cw}", s_(ref, "D", y) / Y * 100, "{:.1f}")
+        v.put(f"BaseDebtGdpHead{cw}", s_(ref, "D", y) / Y * 100, "{:.1f}")
         v.put(f"BaseDebtGdpShockRound{cw}", s_(ref, "D", SHOCK) / s_(ref, "Y", SHOCK) * 100, "{:.0f}")
-        v.put(f"BaseDebtGdpThirtySix{cw}", s_(ref, "D", DEBT_RULE) / s_(ref, "Y", DEBT_RULE) * 100, "{:.1f}")
+        v.put(f"BaseDebtGdpRule{cw}", s_(ref, "D", DEBT_RULE) / s_(ref, "Y", DEBT_RULE) * 100, "{:.1f}")
         v.put(f"BaseInterestPct{cw}", s_(ref, "r", y) * 100, "{:.1f}")
-        # who supplies the extra capital: UK central main arm, 2031
+        # who supplies the extra capital: UK central main arm, headline year
         rec = R[cl]["arms"][("uk_central", "")]["tfp"]
         dk = s_(rec, "K", y) - s_(ref, "K", y)
         v.put(f"UkCentralForeignShareExtraK{cw}",
               (s_(rec, "K_f", y) - s_(ref, "K_f", y)) / dk * 100, "{:.0f}")
-        # extra national saving (GNI - C - G) over extra investment, 2028-2031
+        # extra national saving (GNI - C - G) over extra investment, shock to headline year
         nsave = lambda x, t: s_(x, "GNI", t) - s_(x, "C", t) - s_(x, "G", t)
         yrs = range(SHOCK, HEAD + 1)
         ds = sum(nsave(rec, t) - nsave(ref, t) for t in yrs)
@@ -476,25 +442,27 @@ def emit(v: Values, R: dict) -> None:
         v.put(f"GateMax{cw}", sci(g["max"]))
         v.put(f"GateY{cw}", sci(g["tight"]["Y"]))
 
-    # ---- the 2031 grid ------------------------------------------------------
+    # ---- the headline-year grid ----------------------------------------------------
     emit_grid(v, R)
 
     # stress test against technology unchanged: output at fixed inputs, per cent
     for cl, (cw, _) in CLOSURES.items():
         for sc, sw in SCEN.items():
             r = R[cl]["arms"][(sc, "")]
-            x = (r["stress"]["Z_terminal"] / r["zfixed"]["Z_terminal"] - 1) * 100 if r["stress"] else None
+            x = (r["stress"]["Z_terminal"] / r["zfixed"]["Z_terminal"] - 1) * 100
             v.signed(f"{sw}StressZVsFlat{cw}", x, fmt_signed="{:+.2f}", fmt_abs="{:.2f}")
 
     # ---- UK central main arm, central closure, by year ----------------------
     ref, rec = R["zk0.1"]["ref"], R["zk0.1"]["arms"][("uk_central", "")]["tfp"]
-    for y in range(W["ramp_zero_year"], LAST_FLOW + 1):
+    for y in ROLE:
+        if y > LAST_FLOW:
+            continue
         m = measures(rec, ref, y)
         for k in ("Gdp", "Gni", "Nni", "Capital", "Labour", "Wage", "Consumption", "Investment"):
-            v.signed(f"PathUkCentral{k}{YW[y]}", m[k])
-        v.signed(f"PathUkCentralInterestBp{YW[y]}", m["InterestBp"], fmt_signed="{:+.0f}")
-    for y in range(W["ramp_zero_year"], DEBT_RULE + 1):
-        v.signed(f"PathUkCentralDebtPp{YW[y]}", debt_pp(rec, ref, y))
+            v.signed(f"PathUkCentral{k}{ROLE[y]}", m[k])
+        v.signed(f"PathUkCentralInterestBp{ROLE[y]}", m["InterestBp"], fmt_signed="{:+.0f}")
+    for y in ROLE:
+        v.signed(f"PathUkCentralDebtPp{ROLE[y]}", debt_pp(rec, ref, y))
     # first year the UK central main-arm wage and consumption are back above the path
     for cl, (cw, _) in CLOSURES.items():
         ref_, rec_ = R[cl]["ref"], R[cl]["arms"][("uk_central", "")]["tfp"]
@@ -503,21 +471,27 @@ def emit(v: Values, R: dict) -> None:
             v.put(f"UkCentralMain{k}FirstPos{cw}", f"{min(pos)}" if pos else f"after {LAST_FLOW}")
         pos = [y for y in range(SHOCK, LAST_FLOW + 1) if tax_pp(rec_, ref_, y) > 0]
         v.put(f"UkCentralMainTaxFirstPos{cw}", f"{min(pos)}" if pos else "never")
-        r_k = R[cl]["arms"][("korinek", "")]["tfp"]
-        pos = [y for y in range(SHOCK, LAST_FLOW + 1) if tax_pp(r_k, ref_, y) > 0]
-        v.put(f"KorinekMainTaxFirstPos{cw}", f"{min(pos)}" if pos else "never")
+        for sc in ("uk_low", "uk_high", "korinek"):
+            r_k = R[cl]["arms"][(sc, "")]["tfp"]
+            pos = [y for y in range(SHOCK, LAST_FLOW + 1) if tax_pp(r_k, ref_, y) > 0]
+            v.put(f"{SCEN[sc]}MainTaxFirstPos{cw}", f"{min(pos)}" if pos else "never")
         pos = [y for y in range(SHOCK, DEBT_RULE + 1) if debt_pp(rec_, ref_, y) > 0]
         v.put(f"UkCentralMainDebtFirstPos{cw}", f"{min(pos)}")
         for sc, sw in SCEN.items():
             if sc == "uk_central":
                 continue
             r_s = R[cl]["arms"][(sc, "")]["tfp"]
-            if r_s is None:
-                v.put(f"{sw}MainDebtFirstPos{cw}", PE)
-                continue
             pos = [y for y in range(SHOCK, DEBT_RULE + 1) if debt_pp(r_s, ref_, y) > 0]
             v.put(f"{sw}MainDebtFirstPos{cw}", f"{min(pos)}" if pos else "never")
-    # the 2028 capital that arrives with no 2027 investment (zeta_K = 0.1)
+
+    # the wage level: growth over the window on the path and in UK central's main arm
+    grow = lambda r: (math.prod(1 + x / 100 for x in bdd.pay_growth(r)[1:ix(HEAD) + 1]) - 1) * 100
+    for cl, (cw, _) in CLOSURES.items():
+        v.put(f"WageLevelPath{cw}", grow(R[cl]["cont"]), "{:.1f}")
+        gs = [grow(R[cl]["arms"][(sc, "")]["tfp"]) for sc in SCEN]
+        v.put(f"UkCentralMainWageLevel{cw}", grow(R[cl]["arms"][("uk_central", "")]["tfp"]), "{:.1f}")
+        v.put(f"MainWageLevelMin{cw}", min(gs), "{:.1f}")
+        v.put(f"MainWageLevelMax{cw}", max(gs), "{:.1f}")
 
     # ---- tax: Korinek main arm at the bound, by base -------------------------
     ref0, rk = R["zk0"]["ref"], R["zk0"]["arms"][("korinek", "")]["tfp"]
@@ -533,10 +507,10 @@ def emit(v: Values, R: dict) -> None:
     hk = lambda x: s_(x, "r_p", HEAD) * s_(x, "B", HEAD) / s_(x, "Y", HEAD)
     v.signed("KorinekMainBoundHhCapIncPp", (hk(rk) - hk(ref0)) * 100)
 
-    # effective rates on the continuation, 2031 (the sanity gate's own calculation)
+    # effective rates on the continuation, headline year (the sanity gate's own calculation)
     for cl, (cw, _) in CLOSURES.items():
         eff = json.loads((OUTDIR / cl / "uk_central_share_shift_tfp_ramp.sanity.json")
-                         .read_text())["diagnostics"]["effective_rates_2031"]["reference"]
+                         .read_text())["diagnostics"][f"effective_rates_{HEAD}"]["reference"]
         v.put(f"EffLabourPct{cw}", eff["labour"], "{:.1f}")
         v.put(f"EffCapitalPct{cw}", eff["capital_gross"], "{:.1f}")
         v.put(f"EffWedgePp{cw}", eff["labour"] - eff["capital_gross"], "{:.1f}")
@@ -549,12 +523,12 @@ def emit(v: Values, R: dict) -> None:
     v.put("ObrEffRateLabourPct", OBR_EFF_RATE_LABOUR, "{:.0f}")
     v.put("ObrEffRateProfitsPct", OBR_EFF_RATE_PROFITS, "{:.0f}")
     # PolicyEngine-UK employer and employee NICs, 2027-28 (analysis/nics, evidence only)
-    n = {y: json.loads((NICS / f"nics_{y}.json").read_text()) for y in (2027, 2028)}
+    n = {SHOCK: json.loads((NICS / f"nics_{SHOCK}.json").read_text())}
     v.put("NicsEmployerOnLabourCostPct",
-          n[2028]["avg_employer_rate_on_total_labour_cost"] * 100, "{:.0f}")
+          n[SHOCK]["avg_employer_rate_on_total_labour_cost"] * 100, "{:.0f}")
     v.put("NicsEmployerOnEarningsPct",
-          n[2028]["avg_employer_rate_on_employment_income"] * 100, "{:.1f}")
-    v.put("NicsEmployeePct", n[2028]["avg_employee_rate_on_employment_income"] * 100, "{:.1f}")
+          n[SHOCK]["avg_employer_rate_on_employment_income"] * 100, "{:.1f}")
+    v.put("NicsEmployeePct", n[SHOCK]["avg_employee_rate_on_employment_income"] * 100, "{:.1f}")
 
     # ---- against Korinek et al. and the IMF ---------------------------------
     A = scen.ANTHROPIC_SUBSTANTIAL
@@ -578,7 +552,15 @@ def emit(v: Values, R: dict) -> None:
     ramp4 = lambda g: sum(g * k / 5 for k in range(1, 5))   # linear to g by year five, level at year four
     v.put("ImfTfpYFourLoPct", IMF_TFP_Y4_READ[0], "{:.2f}")
     v.put("ImfTfpYFourHiPct", IMF_TFP_Y4_READ[1], "{:.2f}")
-    v.put("UkCentralTfpInputTwoDp", ramp4(OBR_AI_BOOST_PP["uk_central"]), "{:.2f}")
+    v.put("ObrCentralBoostPp", OBR_CENTRAL_BOOST_PP, "{:.1f}")
+    lvl = lambda c, n: OBR_B4_LEVEL[c][n - 1] if n > 0 else 0.0
+    n4 = HEAD - RAMP_ZERO
+    v.put("ObrLevelYFourJPct", lvl("J", n4), "{:.2f}")
+    v.put("ObrLevelYFourSPct", lvl("S", n4), "{:.2f}")
+    v.put("ObrYearOne", OBR_YEAR_ONE, "{:.0f}")
+    cal = {c: lvl(c, HEAD - OBR_YEAR_ONE + 1) - lvl(c, SHOCK - OBR_YEAR_ONE) for c in ("J", "S")}
+    v.put("ObrCalendarJPct", cal["J"], "{:.2f}")
+    v.put("ObrCalendarSPct", cal["S"], "{:.2f}")
     v.put("ImfShareReadLoPp", share(IMF_TFP_Y4_READ[0]), "{:.1f}")
     v.put("ImfShareReadHiPp", share(IMF_TFP_Y4_READ[1]), "{:.1f}")
     v.put("UkCentralShareInputConsistentPp", share(tfp_in), "{:.1f}")
@@ -604,7 +586,13 @@ def emit(v: Values, R: dict) -> None:
     if not IMF_TFP_Y4_READ[0] <= IMF_TFP_Y4_PCT <= IMF_TFP_Y4_READ[1]:
         fails.append("IMF year-4 reading outside its range")
     if round(IMF_TFP_Y4_PCT, 1) != round(tfp_in, 1):
-        fails.append("'the two UK central sources agree to one decimal place' fails")
+        fails.append("'UK central's input is the IMF reading, rounded' fails")
+    if not lvl("J", n4) < lvl("S", n4) < tfp_in:
+        fails.append("'the OBR's year-four range is below UK central's input' fails")
+    if not (cal["J"] > grid["uk_low"]["tfp_gain"] * 100 and cal["J"] > 0.5 * tfp_in and cal["S"] > tfp_in
+            and cal["S"] < 0.5 * grid["uk_high"]["tfp_gain"] * 100):
+        fails.append("'over the calendar years the OBR path holds all of UK low's input, most or all of "
+                     "UK central's and under half of UK high's' fails")
     for sc, g in OBR_AI_BOOST_PP.items():   # each scenario's TFP input is its OBR ramp
         if not math.isclose(ramp4(g), grid[sc]["tfp_gain"] * 100, abs_tol=1e-9):
             fails.append(f"{sc} TFP input is not the OBR linear ramp to {g}pp a year by year five")
@@ -628,7 +616,7 @@ def emit(v: Values, R: dict) -> None:
     g1, Z = rec["gamma_terminal"], rec["Z_terminal"]
     K0, L0, Y0 = (s_(ref, k, HEAD) for k in ("K", "L", "Y"))
     if abs(K0 ** G0 * L0 ** (1 - G0) / Y0 - 1) > 1e-4:
-        raise ResultsError("the path's 2031 output is not K^gamma L^(1-gamma)")
+        raise ResultsError("the path's headline-year output is not K^gamma L^(1-gamma)")
     c = G0 * Y0 / K0
 
     def elastic(L):
@@ -639,7 +627,7 @@ def emit(v: Values, R: dict) -> None:
     v.put("ElasticBoundGdpPct", gdp_e, "{:.1f}")
     v.put("ElasticBoundKPct", k_e, "{:.1f}")
     v.put("ElasticBoundGdpOwnLPct", gdp_el, "{:.1f}")
-    # capital-supply elasticity, 2031 / 2036 / steady state (sanity diagnostics)
+    # capital-supply elasticity, headline year / 2036 / steady state (sanity diagnostics)
     for cl, (cw, _) in CLOSURES.items():
         d = json.loads((OUTDIR / cl / "uk_central_share_shift_tfp_ramp.sanity.json").read_text())
         e = d["diagnostics"]["capital_supply_elasticity"]
@@ -690,6 +678,43 @@ def emit(v: Values, R: dict) -> None:
 
 
 
+# --- against the earlier design (arrival in 2028, full size in 2031) ----------------
+
+def emit_compare(v: Values) -> None:
+    """Largest absolute difference between the 2027 and 2028 sets, each at its own headline
+    year, over every accepted common-rule solve: 4 scenarios x 3 arms x 3 closures.  Read from
+    the dashboard's exports of the two sets (percentage points)."""
+    D = {y: json.loads((ROOT / "dashboard" / "src" / "data" / f"surprise{y}.json").read_text())
+         for y in (SURPRISE, SURPRISE + 1)}
+
+    def cells(d):
+        i = d["years"].index(d["headline_year"])
+        for sc, arms in d["results"].items():
+            for a, cls in arms.items():
+                for cl, c in cls.items():
+                    yield (cl, sc, a), c, i
+        for cl, x in d["sensitivity"].items():
+            for sc, arms in x["results"].items():
+                for a, c in arms.items():
+                    yield (cl, sc, a), c, i
+    new, old = ({k: (c, i) for k, c, i in cells(D[y])} for y in (SURPRISE, SURPRISE + 1))
+    if set(new) != set(old) or len(new) != 36:
+        raise ResultsError(f"the two sets' cells differ ({len(new)}, {len(old)})")
+    for var, name in (("Y", "Gdp"), ("GNI", "Gni"), ("w", "Wage")):
+        diff = {k: abs(new[k][0]["gaps"][var][new[k][1]] - old[k][0]["gaps"][var][old[k][1]])
+                for k in new}
+        for nm, keep in (("Max", lambda k: True), ("ReportedMax", lambda k: k[0] in CLOSURES)):
+            v.put(f"Earlier{name}Diff{nm}", max(x for k, x in diff.items() if keep(k)), "{:.3f}")
+        if var == "Y" and (max(diff, key=diff.get) != ("zk0.5", "korinek", "tfp")
+                           or max((k for k in diff if k[0] in CLOSURES), key=diff.get)
+                           != ("zk0.1", "korinek", "tfp")):
+            raise ResultsError(f"the largest GDP difference is not where the text says: "
+                               f"{max(diff, key=diff.get)}")
+    v.put("EarlierShockYear", SURPRISE + 1, "{:.0f}")
+    v.put("EarlierHeadYear", D[SURPRISE + 1]["headline_year"], "{:.0f}")
+    v.put("NEarlierCells", len(new), "{:.0f}")
+
+
 # --- zeta_K = 0.5 sensitivity (results.tex, "A more open capital account") --------
 
 def emit_half(v: Values, R: dict, H: dict) -> None:
@@ -709,15 +734,16 @@ def emit_half(v: Values, R: dict, H: dict) -> None:
                 v.signed(f"{pre}{k}{cw}", m[k],
                          fmt_signed="{:+.0f}" if k == "InterestBp" else "{:+.2f}",
                          fmt_abs="{:.0f}" if k == "InterestBp" else "{:.2f}")
-            v.signed(f"{pre}DebtPpThirtySix{cw}", debt_pp(rec, ref, DEBT_RULE))
+            v.signed(f"{pre}DebtPpRule{cw}", debt_pp(rec, ref, DEBT_RULE))
+            v.signed(f"{pre}DebtPpLate{cw}", debt_pp(rec, ref, LAST_FLOW))
             m28 = measures(rec, ref, SHOCK)
             for k in ("Labour", "Consumption", "Investment"):
-                v.signed(f"{pre}{k}TwentyEight{cw}", m28[k])
+                v.signed(f"{pre}{k}Shock{cw}", m28[k])
     # UK central main-arm investment over the ramp, central closure and zeta_K = 0.5
     for RR, w in ((R["zk0.1"], "Central"), (H, cw)):
         rec = RR["arms"][("uk_central", "")]["tfp"]
-        for y in (2029, 2030):
-            v.signed(f"UkCentralMainInvestment{YW[y]}{w}", pct(rec, RR["ref"], "I", y))
+        for y in (SHOCK + 1, SHOCK + 2):
+            v.signed(f"UkCentralMainInvestment{ROLE[y]}{w}", pct(rec, RR["ref"], "I", y))
     recs = [H["cont"]] + [r for x in H["arms"].values() for r in x.values()]
     v.put(f"NSolves{cw}", len(recs), "{:.0f}")
     v.put(f"RcMax{cw}", sci(max(r["diagnostics"]["rc_rel_Y_max_abs_interior"] for r in recs)))
@@ -747,12 +773,14 @@ def check_half(R: dict, H: dict, v: Values) -> None:
         m28 = M(sc, "tfp", SHOCK)
         if not (m28["Labour"] < 0 and m28["Consumption"] > 0):
             fail.append(f"zk0.5: {sc} main arm, {SHOCK} hours do not fall or consumption does not rise")
-        if (D36(sc, "tfp") < 0) != (sc == "korinek"):
-            fail.append(f"zk0.5: {sc} main-arm {DEBT_RULE} debt sign differs from the text")
+        d35 = debt_pp(H["arms"][(sc, "")]["tfp"], ref, LAST_FLOW)
+        if (d35 < 0) != (sc == "korinek") or not D36(sc, "tfp") > 0:
+            fail.append(f"zk0.5: {sc} main-arm {LAST_FLOW} or {DEBT_RULE} debt sign differs from the text")
         for a in ("zfixed", "stress"):
-            if not (M(sc, a)["Wage"] < 0 and D36(sc, a) > 0):
+            if not (M(sc, a)["Wage"] < 0 and D36(sc, a) > 0
+                    and debt_pp(H["arms"][(sc, "")][a], ref, LAST_FLOW) > 0):
                 fail.append(f"zk0.5: {sc} {a}: wage not below or debt not above the path")
-    # the investment sentence: rises over 2028-30, then drops in 2031, at both closures
+    # the investment sentence: rises over the ramp, then drops in the headline year, at both closures
     for RR, w in ((R["zk0.1"], "Central"), (H, "Half")):
         rec = RR["arms"][("uk_central", "")]["tfp"]
         inv = [pct(rec, RR["ref"], "I", y) for y in range(SHOCK, HEAD + 1)]
@@ -802,31 +830,20 @@ def korinek_results(cl: str) -> dict:
             "gshort": {key: cwf.g_shortfall(cl, key, k) for key in cwf.labels(cl, k)}}
 
 
-# The \pending in the incidence section that the dnfull solve replaces; the claim check
-# fails once the matched no-shock reference is in and this text is still there.
-INCIDENCE_TEX = ROOT / "paper" / "sections" / "incidence.tex"
-DNFULL_PENDING = "a no-shock path with transfers, not government consumption"
-DNFULL_SENTENCE = r"\genCohMainDnfullCentralNoBeqAvgRange"
+# Text files the claim checks read: no pending marker may be left in any of them.
+TEX = [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("*.tex"))]
 
 
 def emit_dnfull(v: Values) -> None:
     """The debt-neutral-to-the-horizon solve against the matched no-shock reference
-    (UK central, main arm, zeta_K = 0.1), both fills as a range.  Pending until
-    cohort_welfare.dnfull_ready: against the usual continuation it is not like-for-like."""
+    (UK central, main arm, zeta_K = 0.1), both fills as a range."""
     pre = "CohMainDnfullCentral"
     cols = (("joint_avg", "Avg", None), ("no_bequest_avg", "NoBeqAvg", None),
             ("joint_losing_pct", "LosingPct", SHARE),
             ("no_bequest_losing_pct", "NoBeqLosingPct", SHARE),
             ("oldest_losing_on_average", "OldestLosingAge", "{:.0f}"))
     if not cwf.dnfull_ready("zk0.1"):
-        for _, kw, fmt in cols:
-            for lh in ("Lo", "Hi"):
-                if fmt is None:
-                    v.signed(f"{pre}{kw}{lh}", None)
-                else:
-                    v.put(f"{pre}{kw}{lh}", PE)
-            v.put(f"{pre}{kw}Range", PE)
-        return
+        raise ResultsError("the solve to the horizon or its matched reference is missing")
     m = cwf.dnfull_measures("zk0.1", "matched")
     for k, kw, fmt in cols:
         xs = [m[f][k] for f in cwf.FILL_PATHS]
@@ -969,7 +986,7 @@ def emit_cohorts(v: Values, CR: dict) -> None:
             d = (cwf.averages(par, X["R"][("dn", a)])["alive_all"]
                  - cwf.averages(par, X["R"][("", a)])["alive_all"])
             v.signed(f"Coh{aword}DnLessCommon{cw}", d)
-        # income by source over 2028-35, age 45 in 2028, main arm: per cent of consumption
+        # income by source from the shock year to 2035, age 45 in the shock year, main arm: per cent of consumption
         for var, rw in COH_RULE.items():
             ia = cwf.income_accounts(cl, (var, "tfp"))
             s45 = COH_INCOME_AGE - cwf.FIRST_AGE
@@ -1048,7 +1065,7 @@ def check_claims(R: dict, v: Values) -> None:
         for sc in solved(cl):
             arms = R[cl]["arms"][(sc, "")]
             m = {a: M(cl, sc, a) for a in ARMS}
-            # the stress test holds 2031 GDP
+            # the stress test holds headline-year GDP
             if not abs(m["stress"]["Gdp"]) <= sp.R4_TOL_PP:
                 fail.append(f"stress-test GDP not held in {HEAD}: {sc} {cl}")
             # the main arm: GNI below GDP; wage falls; capital and the return rise
@@ -1065,30 +1082,36 @@ def check_claims(R: dict, v: Values) -> None:
                 if not (m28["Investment"] > 0 and m28["Labour"] > 0 and m28["Consumption"] < 0):
                     fail.append(f"'in {SHOCK} investment and hours rise, consumption falls' "
                                 f"fails: {sc} {a} {cl}")
-                # debt/GDP is higher by 2036 in every arm
-                if not debt_pp(arms[a], ref, DEBT_RULE) > 0:
-                    fail.append(f"'debt/GDP is higher by {DEBT_RULE} in every arm' fails: {sc} {a} {cl}")
-                # ... and at the OBR's repricing speed: the recursion is the model's;
-                # the rise is smaller (RepriceRatio{Min,Max}Pct); it ends below the path
-                # only in the main arm of UK high and the upper case
-                d36, rp36 = debt_pp(arms[a], ref, DEBT_RULE), repriced_debt_pp(arms[a], ref, DEBT_RULE)
-                if not abs(repriced_debt_pp(arms[a], ref, DEBT_RULE, full=True) - d36) < 1e-9:
-                    fail.append(f"the debt recursion does not reproduce the solve: {sc} {a} {cl}")
+                # in the model debt/GDP is above the path in 2035 and 2036 in every arm; at the
+                # OBR's repricing speed the gap is smaller (RepriceRatio{Min,Max}Pct) and is
+                # below the path only in the main arm of UK high and the upper case
                 lower = a == "tfp" and sc in ("uk_high", "korinek")
-                if (rp36 < 0) != lower:
-                    fail.append(f"'at the OBR's speed debt/GDP ends below the path only in the main "
-                                f"arm of UK high and the upper case' fails: {sc} {a} {cl} ({rp36:+.2f})")
-                if not lower and not 0 < rp36 / d36 < 1:
-                    fail.append(f"'the rise is smaller but still a rise at the OBR's speed' "
-                                f"fails: {sc} {a} {cl} ({rp36 / d36:.2f})")
-                # the stress test sits below technology unchanged on the wage at 0.1
-            # the main arm's wage gap is slower growth, not a cut: the level (the
-            # stationary wage re-trended at e^g_y a year) rises over 2027-31
-            g_y = float(R[cl]["cont"]["g_y_annual_used"])
-            lvl = (s_(arms["tfp"], "w", HEAD) / s_(arms["tfp"], "w", W["ramp_zero_year"])
-                   * math.exp(g_y * (HEAD - W["ramp_zero_year"])))
-            if not lvl > 1:
-                fail.append(f"'the wage level still rises in the main arm' fails: {sc} {cl} ({lvl:.4f})")
+                for y in (LAST_FLOW, DEBT_RULE):
+                    d, rp = debt_pp(arms[a], ref, y), repriced_debt_pp(arms[a], ref, y)
+                    if not d > 0:
+                        fail.append(f"'debt/GDP is higher by {y} in every arm' fails: {sc} {a} {cl}")
+                    if not abs(repriced_debt_pp(arms[a], ref, y, full=True) - d) < 1e-9:
+                        fail.append(f"the debt recursion does not reproduce the solve: {sc} {a} {cl} {y}")
+                    if (rp < 0) != lower:
+                        fail.append(f"'at the OBR's speed debt/GDP is below the path only in the main arm "
+                                    f"of UK high and the upper case' fails: {sc} {a} {cl} {y} ({rp:+.2f})")
+                    if not lower and not 0 < rp / d < 1:
+                        fail.append(f"'the rise is smaller but still a rise at the OBR's speed' "
+                                    f"fails: {sc} {a} {cl} {y} ({rp / d:.2f})")
+            # the wage level (the stationary wage re-trended at the run's own growth rate):
+            # UK central, every arm: rises every year; main arm: rises every year at 0.1, and
+            # over the window at 0, where UK high and the upper case are flat in the shock year
+            pay = {a: bdd.pay_growth(arms[a])[1:ix(HEAD) + 1] for a in ARMS}
+            if sc == "uk_central" and not all(x > 0 for a in ARMS for x in pay[a]):
+                fail.append(f"'UK central's wage level rises every year in every arm' fails: {cl}")
+            if cl == "zk0.1" and not min(pay["tfp"]) > 0:
+                fail.append(f"'the main arm's wage level rises every year at 0.1' fails: {sc}")
+            if not (sum(pay["tfp"]) > 0 and min(pay["tfp"][1:]) > 0):
+                fail.append(f"'the main arm's wage level rises over the window' fails: {sc} {cl}")
+            if cl == "zk0" and (abs(pay["tfp"][0]) < 0.05) != (sc in ("uk_high", "korinek")):
+                fail.append(f"'at 0 the wage level is flat in {SHOCK} in UK high and the upper case' fails: {sc}")
+            if sc == "korinek" and not (sum(pay["zfixed"]) < 0 and sum(pay["stress"]) < 0):
+                fail.append(f"'without an output gain the upper case's wage level falls' fails: {cl}")
             if not m["tfp"]["Gni"] > max(m["zfixed"]["Gni"], m["stress"]["Gni"]):
                 fail.append(f"'the two other arms bound the main arm's GNI from below' fails: {sc} {cl}")
             if not m["tfp"]["Gdp"] > m["zfixed"]["Gdp"]:
@@ -1125,27 +1148,29 @@ def check_claims(R: dict, v: Values) -> None:
             # consumption below the path while GNI is above it (main arm)
             if sc != "korinek" and not (m["tfp"]["Consumption"] < 0 < m["tfp"]["Gni"]):
                 fail.append(f"'consumption falls while GNI rises in {HEAD}' fails: {sc} {cl}")
-    # Korinek at 0.1: consumption is above the path by 2031 (the exception)
+    # Korinek at 0.1: consumption is above the path by the headline year (the exception)
     if not M("zk0.1", "korinek", "tfp")["Consumption"] > 0:
-        fail.append("'Korinek's main-arm consumption is above the path at 0.1 in 2031' fails")
+        fail.append("'Korinek's main-arm consumption is above the path at 0.1 in the headline year' fails")
     if not M("zk0", "korinek", "tfp")["Consumption"] < 0:
-        fail.append("'Korinek's main-arm consumption is below the path at 0 in 2031' fails")
+        fail.append("'Korinek's main-arm consumption is below the path at 0 in the headline year' fails")
     # UK central main arm: consumption below the path in every year to 2035 at 0.1
     ref, rec = R["zk0.1"]["ref"], R["zk0.1"]["arms"][("uk_central", "")]["tfp"]
     if not all(pct(rec, ref, "C", y) < 0 < pct(rec, ref, "GNI", y) for y in range(SHOCK, LAST_FLOW + 1)):
         fail.append(f"'UK central consumption below, GNI above, {SHOCK}-{LAST_FLOW}' fails")
     if not all(pct(rec, ref, "w", y) < 0 for y in range(SHOCK, LAST_FLOW + 1)):
         fail.append(f"'UK central wage below the path to {LAST_FLOW}' fails")
-    # tax/GDP at the bound: rises for Korinek main; UK central main ~0 in 2031, positive later
-    k0 = M("zk0", "korinek", "tfp")["TaxGdpPp"]
-    if not k0 > 0:
-        fail.append("'tax/GDP rises for Korinek at the bound' fails")
+    # tax/GDP at the bound: rises for Korinek main; UK central main ~0 in the headline year, positive later
+    for sc in ("uk_high", "korinek"):
+        if not M("zk0", sc, "tfp")["TaxGdpPp"] > 0:
+            fail.append(f"'tax/GDP rises for UK high and Korinek at the bound' fails: {sc}")
+    if not -0.02 < M("zk0", "uk_low", "tfp")["TaxGdpPp"] < 0:
+        fail.append("'UK low main tax/GDP is about zero, slightly negative, at the bound' fails")
     u0 = M("zk0", "uk_central", "tfp")["TaxGdpPp"]
     if not -0.02 < u0 < 0:
         fail.append(f"'UK central main tax/GDP is about zero, slightly negative, at the bound' fails ({u0:.3f})")
     if not v["UkCentralMainTaxFirstPosBound"].isdigit():
         fail.append("'UK central main tax/GDP turns positive at the bound' fails")
-    if v["UkCentralMainTaxFirstPosCentral"] != "never" or v["KorinekMainTaxFirstPosCentral"] != "never":
+    if any(v[f"{SCEN[sc]}MainTaxFirstPosCentral"] != "never" for sc in SCEN):
         fail.append("'no main arm's tax/GDP turns positive at 0.1' fails")
     # monotonic in shock size at 0.1, main arm
     order = ("uk_low", "uk_central", "uk_high", "korinek")
@@ -1214,7 +1239,7 @@ def check_claims(R: dict, v: Values) -> None:
             dGNI = s_(arms["tfp"], "GNI", HEAD) - s_(ref, "GNI", HEAD)
             if not 0 < dG < dGNI:
                 fail.append(f"'government consumption takes part of the GNI gain' fails: {sc} {cl}")
-            # stress-test GDP drift after 2031: below at 0.1, above at 0
+            # stress-test GDP drift after the headline year: below at 0.1, above at 0
             d35 = pct(arms["stress"], ref, "Y", LAST_FLOW)
             if (cl == "zk0.1" and not d35 < 0) or (cl == "zk0" and not d35 > 0):
                 fail.append(f"'stress-test GDP drifts below (0.1) / above (0) after {HEAD}' fails: {sc} {cl}")
@@ -1240,12 +1265,13 @@ def check_claims(R: dict, v: Values) -> None:
                    ("KorinekMainBoundHhCapIncPp", 1)):
         if not v[k + "Dir"] == ("above" if sgn > 0 else "below"):
             fail.append(f"'{k} has the stated sign' fails")
-    for sc, key in (("korinek", "KorinekMainTaxFirstPosBound"), ("uk_central", "UkCentralMainTaxFirstPosBound")):
+    for sc in SCEN:
+        key = f"{SCEN[sc]}MainTaxFirstPosBound"
         r_ = R["zk0"]["arms"][(sc, "")]["tfp"]
         y0 = int(v[key])
         if not all(tax_pp(r_, ref0, y) > 0 for y in range(y0, LAST_FLOW + 1)):
             fail.append(f"'tax/GDP positive in every year from {y0} at the bound' fails: {sc}")
-    # debt, main arm at 0.1: negative in 2031 and positive by 2036 in every scenario
+    # debt, main arm at 0.1: negative in the headline year and positive by 2036 in every scenario
     for sc in SCEN:
         r_ = R["zk0.1"]["arms"][(sc, "")]["tfp"]
         if r_ is not None and not (debt_pp(r_, R["zk0.1"]["ref"], HEAD) < 0 < debt_pp(r_, R["zk0.1"]["ref"], DEBT_RULE)):
@@ -1268,21 +1294,28 @@ def check_claims(R: dict, v: Values) -> None:
     dd = [debt_pp(rec, ref, y) for y in range(y0, DEBT_RULE + 1)]
     if not all(x2 > x1 for x1, x2 in zip(dd, dd[1:])):
         fail.append("'UK central main-arm debt gap rises every year after it turns positive' fails")
-    # investment: high while the ramp runs, drops in 2031 (UK central main, 0.1)
+    # investment: high while the ramp runs, drops in the headline year (UK central main, 0.1)
     inv = {y: pct(rec, ref, "I", y) for y in range(SHOCK, HEAD + 1)}
     if not all(inv[y] > inv[HEAD] for y in range(SHOCK, HEAD)):
-        fail.append("'investment drops in 2031 when the ramp ends' fails")
-    # capital-supply elasticity below 1 in 2031, Korinek main arm, both closures
-    for cl in CLOSURES:
-        d = json.loads((OUTDIR / cl / "korinek_share_shift_tfp_ramp.sanity.json").read_text())
-        if not d["diagnostics"]["capital_supply_elasticity"][str(HEAD)]["elasticity"] < 1:
-            fail.append(f"'the upper case's capital-supply elasticity is below 1 in {HEAD}' fails at {cl}")
+        fail.append("'investment drops in the headline year when the ramp ends' fails")
+    # capital-supply elasticity in the headline year, main arm: below 1 (the lowest value in
+    # Korinek et al.'s Table 5) in every scenario at both closures
+    for cl, (cw, _) in CLOSURES.items():
+        es = []
+        for sc in SCEN:
+            d = json.loads((OUTDIR / cl / f"{sc}_share_shift_tfp_ramp.sanity.json").read_text())
+            es.append(d["diagnostics"]["capital_supply_elasticity"][str(HEAD)]["elasticity"])
+        v.put(f"ElasticityMin{cw}", min(es), "{:.2f}")
+        v.put(f"ElasticityMax{cw}", max(es), "{:.2f}")
+        if not max(es) < 1:
+            fail.append(f"'the capital-supply elasticity is below 1 in {HEAD}' fails at {cl}")
     # methodology: saving shares near the published coefficients
     if not 0.25 <= float(v["UkCentralSavingShareCentral"]) <= 0.45:
         fail.append("'the central saving share is close to the EU's 0.36' fails")
     if not 0.75 <= float(v["UkCentralSavingShareBound"]) <= 0.95:
         fail.append("'the bound saving share is close to 0.89' fails")
-    # the realised technology gain at 2031 inputs is 2-6% short of each target (A11)
+    # the realised technology gain at headline-year inputs falls a little short of each target (A11)
+    shorts = []
     for sc in SCEN:
         r_ = R["zk0.1"]["arms"][(sc, "")]["tfp"]
         ref = R["zk0.1"]["ref"]
@@ -1290,22 +1323,26 @@ def check_claims(R: dict, v: Values) -> None:
         g1 = r_["gamma_terminal"]
         tech = r_["Z_terminal"] * K0 ** g1 * L0 ** (1 - g1) / (K0 ** G0 * L0 ** (1 - G0)) - 1
         short = 1 - tech / grid[sc]["tfp_gain"]
-        if not 0.01 <= short <= 0.07:
-            fail.append(f"'the gain at {HEAD} inputs is 2-6% short of the target' fails: {sc} ({short:.3f})")
+        shorts.append(short)
+        if not 0 < short < 0.1:
+            fail.append(f"'the gain at {HEAD} inputs is a little short of the target' fails: {sc} ({short:.3f})")
+    v.put("RealisedShortMinPct", 100 * min(shorts), "{:.0f}")
+    v.put("RealisedShortMaxPct", 100 * max(shorts), "{:.0f}")
 
     # the rise at the OBR's speed as a share of the solve's, over the cells where it stays a rise
-    ratios = [repriced_debt_pp(r, R[cl]["ref"], DEBT_RULE) / debt_pp(r, R[cl]["ref"], DEBT_RULE)
-              for cl in CLOSURES for sc in solved(cl)
+    ratios = [repriced_debt_pp(r, R[cl]["ref"], y) / debt_pp(r, R[cl]["ref"], y)
+              for y in (LAST_FLOW, DEBT_RULE) for cl in CLOSURES for sc in solved(cl)
               for a, r in R[cl]["arms"][(sc, "")].items()
               if not (a == "tfp" and sc in ("uk_high", "korinek"))]
     v.put("RepriceRatioMinPct", 100 * min(ratios), "{:.0f}")
     v.put("RepriceRatioMaxPct", 100 * max(ratios), "{:.0f}")
-    phi = obr_passthrough(DEBT_RULE - SHOCK)
+    phi = bdd.obr_passthrough(DEBT_RULE - SHOCK)
     v.put("ObrPassFirstPct", 100 * phi[0], "{:.0f}")
     v.put("ObrPassSixthPct", 100 * phi[5], "{:.0f}")
 
     # the 2036 guard: only debt/GDP may be quoted in the debt rule's first year
-    bad = [k for k in v if "ThirtySix" in k and "Debt" not in k]
+    bad = [k for k in v if re.search(r"Rule(Central|Bound|Half)?(Short|Abs|Dir|Verb)?$", k)
+           and "Debt" not in k]
     if bad:
         fail.append(f"non-debt macros quote {DEBT_RULE}: {bad[:5]}")
     if fail:
@@ -1322,19 +1359,20 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
         aw, gw = cwf.alive_weights(par), cwf.group_weights(par)
         ref = R[cl]["ref"]
         avg = {k: cwf.averages(par, X["R"][k]) for k in X["labels"]}
+        alive0 = aw > 0
         for a in ARMS:
-            # debt-neutral transfers: above the path in 2028, below it every year 2029-2035
+            # debt-neutral transfers: above the path in the shock year, below it every year after to 2035
             rec_ = R[cl]["arms"][("uk_central", "dn")][a]
             if rec_ is not None and not (pct(rec_, ref, "TR", SHOCK) > 0 and all(
                     pct(rec_, ref, "TR", y) < 0 for y in range(SHOCK + 1, LAST_FLOW + 1))):
-                fail.append(f"'debt-neutral transfers higher in {SHOCK}, lower 2029-{LAST_FLOW}' fails: {a} {cl}")
-            # debt-neutral: aggregate consumption below the path every year 2028-2035
+                fail.append(f"'debt-neutral transfers higher in {SHOCK}, lower {SHOCK + 1}-{LAST_FLOW}' fails: {a} {cl}")
+            # debt-neutral: aggregate consumption below the path every year from the shock to 2035
             rec = R[cl]["arms"][("uk_central", "dn")][a]
             if rec is None or not all(pct(rec, ref, "C", y) < 0 for y in range(SHOCK, LAST_FLOW + 1)):
                 fail.append(f"'debt-neutral C below the path every year {SHOCK}-{LAST_FLOW}' fails: {a} {cl}")
             for var in ("dn", ""):
                 k = (var, a)
-                # bottom group gains more than the top 1% on average, alive in 2028
+                # bottom group gains more than the top 1% on average, alive in the shock year
                 if not avg[k]["alive_by_group"][0] > avg[k]["alive_by_group"][6]:
                     fail.append(f"'bottom 25% above top 1%' fails: {k} {cl}")
                 # bequests are the largest part, then leisure (alive average)
@@ -1352,8 +1390,14 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
             fail.append(f"'main-arm debt-neutral average gain' fails: {cl}")
         if not 0 < X["parts"][m]["consumption"]["all"] < 0.2:
             fail.append(f"'main-arm consumption part small and positive' fails: {cl}")
-        if not float(aw @ (X["R"][m] < 0) @ gw) < 0.01:
-            fail.append(f"'almost nobody alive in 2028 loses in the main arm' fails: {cl}")
+        # its few losers are young and high-earning: the top 1% only at 0.1, the top 20% at 0
+        lost = (X["R"][m] < 0) & alive0[:, None]
+        if not lost.any() or lost[:, :6 if cl == "zk0.1" else 4].any():
+            fail.append(f"'the main arm's losers are in the top groups only' fails: {cl}")
+        else:
+            v.put(f"CohMainDn{cw}OldestLoserAge", SHOCK - int(b[lost.any(axis=1)].min()), "{:.0f}")
+            if not int(v[f"CohMainDn{cw}OldestLoserAge"]) < 30:
+                fail.append(f"'the main arm's losers are under 30' fails: {cl}")
         # consumption-only measure exceeds the joint one, main arm
         if not float(aw @ X["Rc"][m] @ gw) > avg[m]["alive_all"]:
             fail.append(f"'consumption-only exceeds joint' fails: {cl}")
@@ -1362,7 +1406,7 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
         alive = aw > 0
         peak = SHOCK - int(b[np.argmax(np.where(alive, allg, -np.inf))])
         if not 55 <= peak <= 75:
-            fail.append(f"'the gain peaks for those in their 60s in 2028' fails: {cl} ({peak})")
+            fail.append(f"'the gain peaks for those in their 60s in {SHOCK}' fails: {cl} ({peak})")
         # the C gap turns positive in the main arm in the late 2030s
         fc = cwf.first_c_above(cl, m)
         if fc is None or not 2036 <= fc <= 2040:
@@ -1436,10 +1480,10 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
     if not abs(m["sources"]["total"] - float(cwf.alive_weights(X["par"]) @ X["Rc"][("dn", "tfp")]
                                               @ cwf.group_weights(X["par"]))) < 0.3:
         fail.append("'the lifetime income total is close to the consumption-only measure' fails")
-    # stress test, debt-neutral, central closure: about zero on average, young lose in every group
+    # stress test, debt-neutral, central closure: a small loss on average, young lose in every group
     s = ("dn", "stress")
-    if not abs(cwf.averages(X["par"], X["R"][s])["alive_all"]) < 0.1:
-        fail.append("'stress test debt-neutral average about zero at 0.1' fails")
+    if not -0.25 < cwf.averages(X["par"], X["R"][s])["alive_all"] < 0:
+        fail.append("'the stress test averages a small loss at 0.1' fails")
     if X["rob"][s]["all_lose_up_to_age"] != int(v["CohStressDnCentralAllLoseUpToAge"]):
         fail.append("'every group aged N or younger loses in the stress test' is not contiguous from 20")
     if not v["CohStressDnCentralAllLoseUpToAge"].isdigit() or int(v["CohStressDnCentralAllLoseUpToAge"]) < 35:
@@ -1448,11 +1492,12 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
     old = (ages >= 65) & (ages <= 99)
     if not (X["R"][s][old] > 0).all():
         fail.append("'in the stress test everyone 65 and over gains' fails")
-    # the stress-test rank flips are tiny
+    # the stress-test rank flips are one run of birth years (the text gives first, last and size)
     lam = X["R"][s]
     flip = lam[:, 0] <= lam[:, 6]
-    if flip.any() and not np.abs(lam[flip, 0] - lam[flip, 6]).max() < 0.03:
-        fail.append("'where the ranking flips the two differ by less than 0.03' fails")
+    fy = np.sort(X["b"][flip])
+    if len(fy) and not (np.diff(fy) == 1).all():
+        fail.append("'the ranking flips for cohorts born first--last' fails: not contiguous")
     # technology unchanged: losers are the younger and higher-earning
     f = X["R"][("dn", "zfixed")]
     aw = cwf.alive_weights(X["par"])
@@ -1464,29 +1509,22 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
     # at the bound the stress test still gives an average gain
     if not cwf.averages(CR["zk0"]["par"], CR["zk0"]["R"][s])["alive_all"] > 0:
         fail.append("'the stress test averages a gain at the bound' fails")
-    # the charge-back stays first order (\pending in the incidence section): the solve with
-    # debt-neutral transfers to the horizon is not like-for-like against the continuation,
-    # whose G leaves its GDP share under the debt rule from 2036
-    if cwf.dnfull_available("zk0.1") and cwf.dnfull_comparable("zk0.1"):
-        fail.append("'the debt-neutral-to-the-horizon solve also moves the no-shock path's "
-                    "consolidation onto transfers' no longer holds: quote the solve")
-    # ... and once the matched no-shock reference is in, the \pending has to go: the
-    # sentence commented out under it quotes the \genCohMainDnfullCentral* macros
-    tex = INCIDENCE_TEX.read_text()
-    if cwf.dnfull_ready("zk0.1") and (DNFULL_PENDING in tex or DNFULL_SENTENCE not in tex):
-        fail.append("the matched no-shock reference for the dnfull solve is in: replace the "
-                    "\\pending in the incidence section with the sentence commented under it")
-    # abstract and intro: 'between fewer than 1 per cent and <solve> per cent ... lose'
+    # the solve to the horizon replaces the first-order charge for the main arm; against the
+    # usual continuation, whose G leaves its GDP share from 2036, it would not be like for like
+    if cwf.dnfull_comparable("zk0.1"):
+        fail.append("'the usual path moves its own consolidation onto G from 2036' fails: the text "
+                    "gives that as the reason for the matched reference")
+    if any(m[f]["oldest_losing_on_average"] is None or m[f]["joint_losing_pct"] >= m[f]["no_bequest_losing_pct"]
+           for m in [cwf.dnfull_measures("zk0.1", "matched")] for f in cwf.FILL_PATHS):
+        fail.append("'in the solve to the horizon more adults lose if bequests are not valued' fails")
     # 'in the stress test it changes the sign of the average' (central closure)
     Xs = CR["zk0.1"]
     a_c = cwf.averages(Xs["par"], Xs["R"][("", "stress")])["alive_all"]
     a_d = cwf.averages(Xs["par"], Xs["R"][("dn", "stress")])["alive_all"]
     if not (a_c > 0 > a_d):
         fail.append(f"'debt-neutral transfers change the sign of the stress-test average' fails ({a_c:+.2f}, {a_d:+.2f})")
-    for cl_ in CLOSURES:
-        Xc = CR[cl_]
-        if not cwf.losing_pct(Xc["par"], Xc["R"][("dn", "tfp")]) < 1:
-            fail.append(f"'fewer than 1 per cent of adults lose in the main arm' fails: {cl_}")
+    if not cwf.losing_pct(X["par"], X["R"][("dn", "tfp")]) < 1:
+        fail.append("'fewer than 1 per cent of adults lose in the main arm at 0.1' fails")
     # 'capital income rises by about the same in both' (bottom 25% and top 1%, main arm, dn, central)
     if not abs(float(v["CohMainDnCentralSrcCapBottomAbs"]) - float(v["CohMainDnCentralSrcCapTopOneAbs"])) <= 0.05:
         fail.append("'capital income rises by about the same in the bottom and top groups' fails")
@@ -1496,7 +1534,7 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
         par_ = Xc["par"]
         alive_ = cwf.alive_weights(par_) > 0
         if not K["R"][("dn", "tfp")][alive_].min() > 0:
-            fail.append(f"'Korinek main arm: every cohort and group alive in 2028 gains' fails: {cl_}")
+            fail.append(f"'Korinek main arm: every cohort and group alive in {SHOCK} gains' fails: {cl_}")
         for a in ARMS:
             g = cwf.averages(par_, K["R"][("dn", a)])["alive_by_group"]
             if not g[0] > g[6]:
@@ -1513,8 +1551,9 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
                 ko = abs(K["gshort"][("dn", a)]["ss_pct_gdp"])
                 if not ko > uk:
                     fail.append(f"'Korinek's uncharged cost is larger than UK central's' fails: {a}")
-    if any("Korinek" in x for x in re.findall(r"\\pending\{([^}]*)\}", INCIDENCE_TEX.read_text())):
-        fail.append("the Korinek cohort results are in but incidence.tex still has its \\pending note")
+    left = [f.name for f in TEX if re.search(r"\\pend(ing)?\b", f.read_text())]
+    if left:
+        fail.append(f"every solve the text uses is in, but a pending marker is left in {left}")
     if fail:
         raise ResultsError("cohort claims in the text no longer hold:\n  " + "\n  ".join(fail))
 
@@ -1525,6 +1564,7 @@ def build() -> tuple[Values, list[str]]:
     check_claims(R, v)
     H = load_half()
     emit_half(v, R, H)
+    emit_compare(v)
     check_half(R, H, v)
     CR = cohort_results()
     emit_cohorts(v, CR)
@@ -1534,14 +1574,11 @@ def build() -> tuple[Values, list[str]]:
     sources = [f"baseline  {BASELINE_FILE.relative_to(ROOT)} (calibration, OBR comparison)"]
     for cl in CLOSURES:
         labs = sorted(r["label"] for x in R[cl]["arms"].values() for r in x.values() if r)
-        sources.append(f"{cl}  {sp.OUTDIR}/{cl}/: continuation + " + ", ".join(labs))
-        pend = sorted(f"{sc}{'_' + var if var else ''}" for (sc, var), x in R[cl]["arms"].items()
-                      if any(r is None for r in x.values()))
-        sources.append(f"{cl}  pending: " + ", ".join(pend))
-    sources.append(f"{HALF[0]}  {sp.OUTDIR}/{HALF[0]}/: continuation + "
+        sources.append(f"{cl}  {OUTREL}/{cl}/: continuation + " + ", ".join(labs))
+    sources.append(f"{HALF[0]}  {OUTREL}/{HALF[0]}/: continuation + "
                    + ", ".join(sorted(r["label"] for x in H["arms"].values() for r in x.values())))
-    sources.append("nics  analysis/nics/nics_2027.json, nics_2028.json")
-    sources.append("cohorts  analysis/surprise/cohorts/<closure>/*.npz via paper/cohort_welfare.py")
+    sources.append("nics  analysis/nics/nics_2027.json")
+    sources.append("cohorts  analysis/surprise2027/cohorts/<closure>/*.npz via paper/cohort_welfare.py")
     return v, sources
 
 
@@ -1552,17 +1589,16 @@ def main() -> int:
     args = ap.parse_args()
     v, sources = build()
     text = render(v, sources)
-    npend = sum(1 for x in v.values() if x == PE)
     if args.check:
         current = OUT.read_text() if OUT.exists() else ""
         strip = lambda s: "\n".join(l for l in s.splitlines() if not l.startswith("% generated"))
         if strip(current) != strip(text):
             print("values_generated.tex is stale; run python paper/make_values.py")
             return 1
-        print(f"values_generated.tex is up to date ({len(v)} macros, {npend} pending)")
+        print(f"values_generated.tex is up to date ({len(v)} macros)")
         return 0
     OUT.write_text(text)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(v)} macros, {npend} pending)")
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(v)} macros)")
     return 0
 
 
