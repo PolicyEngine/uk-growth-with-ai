@@ -133,7 +133,7 @@ In 2035 the main arm of Korinek et al. is below the path in the model too, so el
 | 2034 | 34.6 | 18.3 | −1.40 |
 | 2035 | 34.2 | 19.3 | −1.58 |
 
-  The last row takes the model's +2.41pp in 2036 to +0.84pp.
+  To three decimals, the last row takes the model's +2.414pp in 2036 to +0.835pp.
 - **Budget residual.** Rebuilding debt from the arm's own primary deficit, instead of from the solve's debt path, gives +0.83pp for that cell and −2.45pp in place of −2.43pp for Korinek et al. The difference is the solves' budget-identity residual, which the form used here removes.
 
 ### The 2028 set

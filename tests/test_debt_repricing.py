@@ -108,6 +108,29 @@ def test_separate_derivation_agrees(year, closure, scenario):
         row(result(year), closure, scenario)["obr"][2036], abs=1e-9)
 
 
+def test_budget_residual_figures_in_the_note():
+    """Debt rebuilt from the arm's own primary deficit, not from its debt path."""
+    note = NOTE.read_text()
+    out = ROOT / "analysis" / "surprise2027" / "output" / "zk0.1"
+    ref = json.loads((out / "continuation.json").read_text())["series"]
+    deficit = lambda x, i: (x["G"][i] + x["I_g"][i] + x["TR"][i] + x["agg_pension_outlays"][i]
+                            - x["total_tax_revenue"][i])
+    got = {}
+    for sid in ("uk_central", "korinek"):
+        arm = json.loads((out / f"{sid}_share_shift_tfp_ramp.json").read_text())["series"]
+        D = arm["D"][1]
+        for y, _, paid, _ in derive(2027, "zk0.1", sid)[0]:
+            i = y - 2026
+            growth = (ref["D"][i] * (1 + ref["r_gov"][i]) + deficit(ref, i)) / ref["D"][i + 1]
+            D = (D * (1 + ref["r_gov"][i] + paid) + deficit(arm, i)) / growth
+        got[sid] = dr.pp(100 * (D / arm["Y"][10] - ref["D"][10] / ref["Y"][10]))
+    k = dr.pp(row(result(2027), "zk0.1", "korinek")["obr"][2036])
+    assert (f"gives {got['uk_central']}pp for that cell and {got['korinek']}pp in place of "
+            f"{k}pp for Korinek et al.") in note
+    steps, total = derive(2027, "zk0.1", "uk_central")
+    assert f"model's {total - steps[-1][3]:+.3f}pp in 2036 to {total:+.3f}pp" in note
+
+
 # --- schedule ----------------------------------------------------------------------
 
 def test_published_schedule_ends_where_the_note_says():
@@ -119,7 +142,11 @@ def test_published_schedule_ends_where_the_note_says():
     with dr.passthrough(b, dr.flat_tail(b)):
         assert gap(2033) == usual[2033] and gap(2034) != usual[2034]
     assert gap(2034) == usual[2034]                   # the swap is undone
-    assert result(2027)["last_debt_year_on_published_schedule"] == 2033
+    last = result(2027)["last_debt_year_on_published_schedule"]
+    assert last == 2033 and f"so {last} is the last debt/GDP figure" in NOTE.read_text()
+    # debt in year y rests on interest paid in 2027 .. y-1
+    assert [y - 1 - (last - 1) for y in (2035, 2036)] == [2, 3]
+    assert "2035 figure uses two extended years" in NOTE.read_text()
 
 
 def test_no_sign_depends_on_the_tail():
