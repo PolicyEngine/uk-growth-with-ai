@@ -1,5 +1,29 @@
 # OG-UK against OBR: what is numerically comparable, and what does not match
 
+> **Superseded (26 December 2026).** This note was first written for an early OG-UK run with
+> `g_y_annual = 0.011`. That run is not in the repository, so the growth table and the OG-UK
+> column of the components table below cannot be recomputed and are left as written. Do not
+> quote them. For the committed 2026-start run (`uk_growth_with_ai/data/scenarios.json`,
+> `g_y_annual = 0.010`), `python -m uk_growth_with_ai obr` gives:
+>
+> | | OG-UK | OBR, March 2026 EFO |
+> |---|---|---|
+> | GDP growth 2027, 2028, 2029, 2030 | 1.61%, 1.54%, 1.58%, 1.57% | |
+> | GDP growth, 2027–30 mean | 1.57% | 1.6% |
+> | Productivity growth, medium term | 1.01% | 1.0% |
+> | Population growth 21–100, 2030 (OBR: labour supply) | 0.76% | 0.5% |
+> | Balanced-growth rate, 2030 (OBR: potential output) | 1.77% | 1.5% |
+> | Balanced-growth rate, 2026→27 (OBR: potential output, 2026) | 1.78% | 1.2% |
+>
+> The OBR column is the March 2026 forecast, the vintage the model baseline uses, not the
+> OBR's October 2026 forecast.
+>
+> Current documents: [`README.md`](../README.md) (results and commands),
+> [`rerun_r1_r4.md`](rerun_r1_r4.md) (the baseline and its growth and debt paths),
+> [`closure_choice.md`](closure_choice.md) (capital closure),
+> [`surprise_2027.md`](surprise_2027.md) (the headline 2027 set) and
+> [`uk_calibration.md`](uk_calibration.md) (scenario inputs).
+
 Answers a question from Max: *"on the OLG model — what OBR result is this intending
 to replicate?"*
 
