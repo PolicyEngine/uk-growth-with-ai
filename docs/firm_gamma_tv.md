@@ -25,8 +25,16 @@ uses -- `[-1]` in the steady state, `[: p.T]` along the transition.
             return x[-1, m] if m is not None else x[-1]
         return x[: p.T, m] if m is not None else x[: p.T]
 
-Then replace every `p.gamma[m]` / `p.gamma_g[m]` / bare `p.gamma` with
-`_tv(p.gamma, p, method, m)`.
+Then replace every read of `gamma` (`p.gamma[m]` and bare `p.gamma`) with
+`_tv(p.gamma, p, method, m)`, and every indexed `p.gamma_g[m]` with the same
+call on `p.gamma_g`.
+
+Bare `p.gamma_g` is replaced in `get_L_from_Y` (`_tv` without `m`) but not in
+`get_Y`: four reads remain there, in the all-industries (`m is None`) branches,
+two for the steady state and two for the transition. So a time-varying `gamma`
+is supported throughout `firm.py`, and a time-varying `gamma_g` is not. This does
+not affect the results here: `gamma_g` is zero (the OG-Core 0.17.0 default, which
+OG-UK's default parameters do not override).
 
 One further fix is required. `get_MPx` reshapes `Y` and `x` to `(T, 1)` for the
 transition and documents `share` as a scalar. A time-varying share arrives as

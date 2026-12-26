@@ -103,7 +103,8 @@ def _is_number(v) -> bool:
 class _Report:
     """PASS / FAIL / INFO, plus two counted statuses that do not fail the run:
     WARN (implausible but not impossible; needs a look) and KNOWN (an open,
-    tracked defect inside its documented bound, e.g. the 2026 residual, #15)."""
+    tracked defect inside its documented bound, e.g. the 2026 residual of files solved
+    before its fix, #15)."""
 
     def __init__(self):
         self.failed = 0
@@ -456,11 +457,13 @@ def shocked_checks(res, arms, r, ctx=None):
 #    as a share of that year's Y. solve.py saves absolute values, so the sign
 #    is lost. Tolerance RC_TOL = 0.1% of GDP in every reported year; any year
 #    from 2027 over it fails, and any over RC_WARN = 0.01% is a WARN (2028
-#    sits at ~0.09% in every arm, hundreds of times its neighbours). The
-#    2026 error is ~0.95% of GDP in every arm (#15, unresolved; not shown to
-#    cancel in the gaps). It is reported as KNOWN, counted in the summary,
-#    while it stays at or below RC_2026_KNOWN_MAX = 1.0% of GDP; above that
-#    it fails.
+#    sat at ~0.09% in every arm of the files solved before R1-R4).
+#    2026 has the same tolerance. The one exception is a 2026-start file
+#    solved without the pre-TP demographics fix (R2, #15; ``_pretp_recorded``),
+#    such as the two in data/legacy: its 2026 error is ~0.95% of GDP in every
+#    arm, so there it is reported as KNOWN and counted in the summary up to
+#    RC_2026_KNOWN_MAX = 1.0% of GDP, and fails above that. With the fix the
+#    error is 0.0002% or less, so a file that records it gets no allowance.
 # 2. The derived residual X = Y - C - I - G (I is total private investment).
 #    X is public investment + the external balance (incl. foreign-owned
 #    investment) + the RC error above; it is NOT net exports. It must stay
@@ -474,7 +477,7 @@ def shocked_checks(res, arms, r, ctx=None):
 #    calibration choices).
 RC_TOL = 0.1                 # % of GDP, every reported year
 RC_WARN = 0.01               # % of GDP, 2027+: inside tolerance but worth a look
-RC_2026_KNOWN_MAX = 1.0      # % of GDP: the #15 residual is ~0.95%
+RC_2026_KNOWN_MAX = 1.0      # % of GDP: the #15 residual is ~0.95%; files without R2 only
 X_SHARE_MAX = 6.0            # % of GDP
 X_STEP_WARN = 2.0            # pp of GDP, year on year
 R_BAND = (0.0, 0.15)
@@ -495,13 +498,26 @@ def _rc_share_surprise(res, a, ctx) -> np.ndarray:
     return np.abs(np.asarray(out)) * 100
 
 
+def _pretp_recorded(res) -> bool:
+    """True if the file records the pre-TP demographics fix (R2, #15), in its
+    assumptions or in any column. ``solve`` writes ``demographics.pretp`` as the
+    fix's before/after record when it is applied and False when it is not;
+    files solved before R1-R4 have no such field."""
+    a = res.get("assumptions")
+    if isinstance(a, dict) and a.get("pretp"):
+        return True
+    return any(isinstance(x, dict) and isinstance(x.get("demographics"), dict)
+               and bool(x["demographics"].get("pretp")) for x in res.values())
+
+
 def accounts_checks(res, arms, r, ctx=None):
     ctx = ctx or _context(res)
     Y_ = ctx["years"]
-    legacy = not ctx["surprise"]
+    legacy = not ctx["surprise"]          # the 2026-start window, current files too
+    known_2026 = legacy and not _pretp_recorded(res)
     print("\nNational accounts: model resource-constraint error, % of GDP "
           f"(tolerance {RC_TOL}"
-          + (f"; 2026 known, #15, bound {RC_2026_KNOWN_MAX})" if legacy else
+          + (f"; 2026 known, #15, bound {RC_2026_KNOWN_MAX})" if known_2026 else ")" if legacy else
              f"; calendar RC/Y, the committed baseline's before {ctx['start']})"))
     for a in ["baseline", *arms]:
         x = res[a]
@@ -517,7 +533,7 @@ def accounts_checks(res, arms, r, ctx=None):
             r.line("FAIL", f"{a}: the resource-constraint diagnostics are not {NPER} "
                            "finite values")
             continue
-        first = 1 if legacy else 0
+        first = 1 if known_2026 else 0
         r.check(bool(np.all(share[first:] <= RC_TOL)),
                 f"{a}: " + ", ".join(f"{y} {s:.3f}" for y, s in zip(Y_, share))
                 + f" ({Y_[first]}+ within {RC_TOL})")
@@ -525,11 +541,10 @@ def accounts_checks(res, arms, r, ctx=None):
             if RC_WARN < s <= RC_TOL:
                 r.line("WARN", f"{a}: {y} resource-constraint error {s:.3f}% of GDP, "
                                f"inside the {RC_TOL}% tolerance but over {RC_WARN}%")
-        if not legacy:
+        if not known_2026:
             continue
         if share[0] <= RC_TOL:
-            r.line("PASS", f"{a}: 2026 residual {share[0]:.3f}% is within tolerance; "
-                           "if #15 is fixed, drop the KNOWN allowance")
+            r.line("PASS", f"{a}: 2026 residual {share[0]:.3f}% is within tolerance")
         elif share[0] <= RC_2026_KNOWN_MAX:
             r.line("KNOWN", f"{a}: 2026 resource-constraint error {share[0]:.3f}% of GDP "
                             f"exceeds the {RC_TOL}% tolerance (#15, unresolved; 2026 levels "

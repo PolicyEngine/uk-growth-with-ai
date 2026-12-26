@@ -109,4 +109,4 @@ Checking time path for violations of constraints.
 Max Euler error, savings: 1.823874384854207e-12
 Max Euler error labor supply: 1.2820855488371308e-12
 OK 6.9 min | SS labour share 0.6110 | RC/Y 2026 -0.0001% | RC interior max 3.88e-06 | TPI dist 5.9453166589704896e-05 in 10 its
-wrote /Users/vahid/ugai-rerun/analysis/rerun/output/zk0/share_shift_tfp_ramp_fs.json
+wrote analysis/rerun/output/zk0/share_shift_tfp_ramp_fs.json
