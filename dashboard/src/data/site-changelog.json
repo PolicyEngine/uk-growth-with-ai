@@ -4,6 +4,11 @@
  "at": "ea2cc1c",
  "entries": [
   {
+   "date": "2026-12-26",
+   "commit": "02d5a3c",
+   "text": "Explore’s investment chart says why investment jumps in the first year. The OBR displacement debt figure on Evidence links to its own page of the report."
+  },
+  {
    "date": "2026-12-25",
    "commit": "73ceb11",
    "text": "Phones: numbered charts on Households have a key, and the long tables and equations on Method fit the screen. Tablets: whole labels in the scenario grid, and Households’ cards one below the other. Labels no longer overlap on the policy chart. Clearer names and contrast for screen readers; the keyboard no longer stops behind the top bar. Chart menus open where there is room. Printed pages show every caption and whole charts. Tall phones: the Story’s charts use the extra height, with less blank space under the captions."
