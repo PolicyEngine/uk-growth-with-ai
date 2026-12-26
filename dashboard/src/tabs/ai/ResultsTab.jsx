@@ -208,6 +208,16 @@ function consumptionFinding(sid, closure, rule = 'common') {
     : null;
 }
 
+// The Investment chart's finding: the side of the path in the headline
+// year, then why investment jumps in the shock year, on the chart itself
+// and not only in More info (issue 16). The second sentence only where
+// investment is above the path that year in every version and closure shown.
+export function investmentFinding(sid, arms, closure, rule = 'common') {
+  const lead = findingFor(sid, 'I', arms, closure, 'investment', rule);
+  const xs = closuresFor(closure).flatMap((cl) => arms.map((a) => gap(sid, a, cl, 'I', SURPRISE_YEAR, rule))).filter((x) => x != null);
+  return lead && xs.length && xs.every((x) => x > 0) ? `${lead} It jumps in ${SURPRISE_YEAR}: the model omits adjustment costs.` : lead;
+}
+
 // The NNI tile's finding: GNI, before depreciation, beside it, by side of
 // the path in the headline year (sign-aware; NNI's gap is not always the
 // smaller).
@@ -310,7 +320,7 @@ const ECONOMY = [
           ),
         })),
         TOP_FLAG && !shownInvestFlags(sid, closure, rule).some((f) => sameFlag(f, TOP_FLAG)) ? { key: 'flag', icon: 'caveat', text: <>{SN[TOP_FLAG.sid]}{TOP_FLAG.arm === 'tfp' ? ', main version' : ''}, <MathSym name="zetaK" value={TOP_FLAG.zeta} />: +{Math.round(TOP_FLAG.x)}% in {SURPRISE_YEAR}</> } : null,
-        TOP_FLAG ? { key: 'flag2', icon: 'limit', text: <>Above our +{I_FLAG_PCT}% {ext(OG_RESULT_URLS.sanity, 'investment flag')}: a model property (no adjustment costs), not a forecast of a boom</> } : null,
+        TOP_FLAG ? { key: 'flag2', icon: 'limit', text: <>Above our +{I_FLAG_PCT}% {ext(OG_RESULT_URLS.sanity, 'investment flag')}</> } : null,
       ]} />,
     }) },
   ] },
@@ -561,7 +571,7 @@ function EconomyPanel({ sid }) {
           </>
         }
         explain={MEASURE_EXPLAIN[v]}
-        finding={v === 'C' ? (consumptionFinding(sid, st.closure, st.rule) ?? undefined) : v === 'NNI' ? (gniBeside(sid, st.closure, st.rule) ?? undefined) : v === 'labour_share_pp' ? (coincideFinding(sid, st.closure, st.rule) ?? undefined) : undefined}
+        finding={v === 'C' ? (consumptionFinding(sid, st.closure, st.rule) ?? undefined) : v === 'I' ? (investmentFinding(sid, st.arms, st.closure, st.rule) ?? undefined) : v === 'NNI' ? (gniBeside(sid, st.closure, st.rule) ?? undefined) : v === 'labour_share_pp' ? (coincideFinding(sid, st.closure, st.rule) ?? undefined) : undefined}
         about={typeof r.about === 'function' ? r.about(sid, st.closure, st.rule) : r.about}
         method={r.method ?? 'model'}
       />
