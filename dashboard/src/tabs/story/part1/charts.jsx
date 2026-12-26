@@ -200,7 +200,7 @@ export function OutputCanvas({ state, notes }) {
       source={source}
       className="p1-out"
     >
-      <div ref={box} className="p1-plot">
+      <div ref={box} className="p1-plot" style={{ '--plot-h': `${OUT_H}px` }}>
         <Crosshair {...cross} width={w} height={h} top={T} bottom={B} label={label}>
         <g className={`p1-canvas${zoomed ? ' is-q' : ''}${fc ? ' is-fc' : ''}${seen ? ' is-seen' : ''}`} data-state={state}>
           <defs>
@@ -421,7 +421,7 @@ export function LabourBoard({ focus, notes }) {
       source={<SourceLine items={cur.src} through={periodLabel(cur.s.last ?? cur.s.x[cur.s.x.length - 1])} notes={notes} />}
       className="p1-board"
     >
-      <div ref={box} className="p1-plot">
+      <div ref={box} className="p1-plot" style={{ '--plot-h': `${BOARD_H}px` }}>
         <Crosshair {...boardCross} width={w} height={h} top={T} bottom={B} label={label}>
           <g className={`p1-board-svg${seen ? ' is-seen' : ''}`} data-focus={f}>
             {all.map((x, i) => {
@@ -526,7 +526,7 @@ export function AiUseChart({ notes, lines = 2 }) {
       source={<SourceLine items={[{ id: a.source, name: 'Business Insights and Conditions Survey', detail: `Wave ${BICS_WAVE}, Figure 1` }]} through={`Wave ${BICS_WAVE}, ${a.x[last]}`} notes={notes} />}
       className="p1-ai"
     >
-      <div ref={box} className="p1-plot">
+      <div ref={box} className="p1-plot" style={{ '--plot-h': `${AI_H}px` }}>
         <Crosshair
           xs={idx}
           x={X}

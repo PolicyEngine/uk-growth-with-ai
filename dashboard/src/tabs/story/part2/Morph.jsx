@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { subscribe } from '@/lib/scrollLoop.js';
 import { useSvgScale } from '@/lib/svgScale.js';
 import Tween from '@/components/story/Tween.jsx';
@@ -136,11 +136,12 @@ const from0 = (i) => Math.max(i, I0);
 
 // Everything the chart draws in geometry state s (0-2), as coordinates.
 // `dom` is the set of values the gap axis must hold (default: gapYs).
-export function morphGeometry(s, gapYs, dom = gapYs) {
+// `dh`: extra height, in user units (a tall phone's; 0 everywhere else).
+export function morphGeometry(s, gapYs, dom = gapYs, dh = 0) {
   const X = xScale(s);
-  const Yg = lin(G_LO, G_HI, PY1, PY0);
+  const Yg = lin(G_LO, G_HI, PY1 + dh, PY0);
   const ga = gapAxis(dom);
-  const Yd = lin(ga.lo, ga.hi, PY1, PY0);
+  const Yd = lin(ga.lo, ga.hi, PY1 + dh, PY0);
   const gapState = s >= 2;
   const zeroY = gapState ? Yd(0) : Yg(0);
   const obrAt = (yr) => {
@@ -172,7 +173,7 @@ export function morphGeometry(s, gapYs, dom = gapYs) {
     yTicksG: G_TICKS.ticks.map((v) => ({ v, y: Yg(v), t: tickText(v, G_TICKS.step) })),
     yTicksD: ga.ticks.map((v) => ({ v, y: Yd(v), t: tickText(v, ga.step) })),
     off: ACT.filter(([, y]) => Math.abs(y) > OFF).map(([x, y]) => ({ x: X(x), year: x, up: y > 0 })),
-    breaks: frameBreaks(act),
+    breaks: frameBreaks(act, dh),
   };
 }
 
@@ -181,12 +182,12 @@ export function morphGeometry(s, gapYs, dom = gapYs) {
 // 2021) reads as cut, not as a line running out of the frame.
 const CLIP_T = PY0 - 3;
 const CLIP_B = PY1 + 3;
-function frameBreaks(pts) {
+function frameBreaks(pts, dh = 0) {
   const out = [];
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0] = pts[i - 1];
     const [x1, y1] = pts[i];
-    for (const edge of [CLIP_T, CLIP_B]) {
+    for (const edge of [CLIP_T, CLIP_B + dh]) {
       if ((y0 - edge) * (y1 - edge) < 0) out.push({ key: `${i}-${edge === CLIP_T ? 't' : 'b'}`, x: x0 + ((edge - y0) / (y1 - y0)) * (x1 - x0), y: edge });
     }
   }
@@ -200,7 +201,7 @@ function frameBreaks(pts) {
 // year off the top ("2021 ↑") right of the segment coming down out of it,
 // start-anchored. Measured from the line's x at the note's nearer edge
 // (fs: the note's font size in user units).
-export function offNotePlace(act, o, fs) {
+export function offNotePlace(act, o, fs, dh = 0) {
   const i = ACT.findIndex(([x]) => x === o.year);
   const O = act[i];
   const at = (A, B, y) => A[0] + ((y - A[1]) / (B[1] - A[1])) * (B[0] - A[0]);
@@ -211,11 +212,11 @@ export function offNotePlace(act, o, fs) {
     if (N && N[1] > bottom && O[1] < bottom) return { x: at(O, N, bottom) + 4, y, anchor: 'start' };
   } else if (O) {
     const P = act[i - 1];
-    const y = PY1 - 0.25 * fs - 4;
+    const y = PY1 + dh - 0.25 * fs - 4;
     const top = y - 0.75 * fs;
     if (P && P[1] < top && O[1] > top) return { x: at(P, O, top) - 4, y, anchor: 'end' };
   }
-  return { x: o.x + (o.up ? 7 : -7), y: o.up ? PY0 + 8 : PY1 - 20, anchor: o.up ? 'start' : 'end' };
+  return { x: o.x + (o.up ? 7 : -7), y: o.up ? PY0 + 8 : PY1 + dh - 20, anchor: o.up ? 'start' : 'end' };
 }
 
 // The scenarios drawn on the canvas, and the values each state's gap axis
@@ -556,12 +557,35 @@ function useMorphScrub(ref, on, g1, g2) {
   }, [on, ref]);
 }
 
+// How much taller than W by H the drawing's box is, in user units: 0 unless
+// the CSS gives the box more height than the viewBox's own shape. The box's
+// height is the CSS's alone, so what is drawn never changes it.
+function useExtraHeight(fig) {
+  const [dh, setDh] = useState(0);
+  useEffect(() => {
+    const el = fig.current?.querySelector('.p2-canvas-box .p2-svg');
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      const phone = window.matchMedia?.('(max-width: 600px)').matches;
+      setDh(phone && r.width > 0 ? Math.max(0, Math.round((r.height * W) / r.width - H)) : 0);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fig]);
+  return dh;
+}
+
 export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
   const s = Math.max(0, Math.min(4, state));
   const figRef = useRef(null);
   // the viewBox is drawn scaled (about 1.35 on desktop, 0.83 on a phone):
   // text sizes in user units come from the chart type scale over it
   const [svgRef, sz] = useSvgScale(W, 1.35);
+  // on a tall phone the drawing's box is taller than the viewBox's shape
+  // (polish.css --grow): the plot takes the rest, in user units
+  const dh = useExtraHeight(figRef);
+  const bot = PY1 + dh;
   const lh0 = useIsPhone() ? LH_PHONE : LH;
   const lh = Math.max(lh0, Math.round(sz.label * 1.4));
   // one clip per copy (phones draw a copy per step)
@@ -572,14 +596,14 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
   const pinned = pinnedOf(pin, sid, lines);
   const from = (id) => (id === pinned ? 2 : lineFrom(id, sid));
   const domAt = (st) => canvasDomain(st, sid, lines, pinned);
-  const g = morphGeometry(k, ys, domAt(s));
+  const g = morphGeometry(k, ys, domAt(s), dh);
   const all = STATE_TEXT(sid, cl);
   const allTicks = [...new Set(X_TICKS.flat())].sort((a, b) => a - b);
   // Layers shown in one state only are drawn where that state puts them,
   // so they never jump while fading out.
-  const g0 = k === 0 ? g : morphGeometry(0, ys, domAt(2));
-  const g1 = k === 1 ? g : morphGeometry(1, ys, domAt(2));
-  const g2 = k === 2 ? g : morphGeometry(2, ys, domAt(2));
+  const g0 = k === 0 ? g : morphGeometry(0, ys, domAt(2), dh);
+  const g1 = k === 1 ? g : morphGeometry(1, ys, domAt(2), dh);
+  const g2 = k === 2 ? g : morphGeometry(2, ys, domAt(2), dh);
   // scrubbed from growth (state 1) to the gap (state 2) across the step
   const sc = scrub && s === 2;
   useMorphScrub(figRef, sc, { act: g1.act, obr: g1.obr, gap: g1.gap, zeroY: g1.zeroY }, { act: g2.act, obr: g2.obr, gap: g2.gap, zeroY: g2.zeroY });
@@ -590,7 +614,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
   const dPath = (pts) => pathOf(pts);
   // the gap axis's ticks over states 2-4: one element per value, sliding
   // with the rescale; a value that leaves fades where the new scale puts it
-  const tickSets = [2, 4].map((st) => morphGeometry(2, ys, domAt(st)).yTicksD);
+  const tickSets = [2, 4].map((st) => morphGeometry(2, ys, domAt(st), dh).yTicksD);
   const dTicks = [...new Map(tickSets.flat().map((t) => [t.v, t])).values()].sort((a, b) => a.v - b.v);
   const dNow = new Set(gG.yTicksD.map((t) => t.v));
   const resc = rescales(sid, cl, pinned);
@@ -624,7 +648,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
       pinned: l.id === pinned,
     })),
   ];
-  const placed = placeLabels(labelItems, gG.Yd, PY0, PY1, lh);
+  const placed = placeLabels(labelItems, gG.Yd, PY0, bot, lh);
   const shownNames = lines.filter((l) => s >= from(l.id));
   // hover (M4), as a crosshair: one transparent column per year, listing
   // each series drawn there. Growth states: the ONS record and the OBR
@@ -691,30 +715,30 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
       </p>
       <div className="p2-canvas-box">
         <ChartHover label="GDP, from growth to the gap against the forecast path" items={tips}>
-        <svg ref={svgRef} className="story-svg p2-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ '--svg-k': sz.k }}>
+        <svg ref={svgRef} className="story-svg p2-svg" viewBox={`0 0 ${W} ${H + dh}`} role="img" aria-label={label} style={{ '--svg-k': sz.k }}>
           <defs>
             <clipPath id={clip}>
-              <rect x={PX0 - 4} y={CLIP_T} width={PX1 - PX0 + 8} height={CLIP_B - CLIP_T} />
+              <rect x={PX0 - 4} y={CLIP_T} width={PX1 - PX0 + 8} height={CLIP_B + dh - CLIP_T} />
             </clipPath>
             {/* the scrub's left-to-right reveal of the gap line, from the
                 surprise year, on the gap axis's own x scale */}
             {sc ? (
               <clipPath id={`${clip}-rev`}>
-                <rect data-scrub-reveal={`${(g2.X(SURPRISE_YEAR) - 4).toFixed(1)},${(PX1G - g2.X(SURPRISE_YEAR) + 8).toFixed(1)}`} x={g2.X(SURPRISE_YEAR) - 4} y={CLIP_T} width={0} height={CLIP_B - CLIP_T} />
+                <rect data-scrub-reveal={`${(g2.X(SURPRISE_YEAR) - 4).toFixed(1)},${(PX1G - g2.X(SURPRISE_YEAR) + 8).toFixed(1)}`} x={g2.X(SURPRISE_YEAR) - 4} y={CLIP_T} width={0} height={CLIP_B + dh - CLIP_T} />
               </clipPath>
             ) : null}
           </defs>
           {/* bands: the OBR's forecast years (state 1), the shock (gap states) */}
           {split != null ? (
             <g className={`p2-mo-fade${s === 1 ? ' is-on' : ''}`} data-scrub={sc ? 'out' : undefined}>
-              <rect x={split} y={PY0} width={Math.max(0, PX1 - split)} height={PY1 - PY0} className="p2-band-period" />
+              <rect x={split} y={PY0} width={Math.max(0, PX1 - split)} height={bot - PY0} className="p2-band-period" />
               <text data-axis="" x={split + 4} y={PY0 + 10} className="p2-band-note">
                 Forecast
               </text>
             </g>
           ) : null}
           <g className={`p2-mo-fade${s >= 2 ? ' is-on' : ''}`} data-scrub={sc ? 'in' : undefined}>
-            <rect x={g2.X(SURPRISE_YEAR)} y={PY0} width={g2.X(HEADLINE_YEAR) - g2.X(SURPRISE_YEAR)} height={PY1 - PY0} className="p2-band-shock" />
+            <rect x={g2.X(SURPRISE_YEAR)} y={PY0} width={g2.X(HEADLINE_YEAR) - g2.X(SURPRISE_YEAR)} height={bot - PY0} className="p2-band-shock" />
             <text data-axis="" x={g2.X(SURPRISE_YEAR) + 4} y={PY0 + 10} className="p2-band-note">
               Extra AI
             </text>
@@ -728,7 +752,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
                     the plot's foot meets the first year below it ("−2" over
                     "2016", check_fontsize at 390): that one label is left out,
                     its gridline kept */}
-                {lh0 === LH_PHONE && t.y >= PY1 - 2 ? null : (
+                {lh0 === LH_PHONE && t.y >= bot - 2 ? null : (
                   <text data-axis="" x={PX0 - 6} y={t.y} dy="0.35em" textAnchor="end" className="p2-tick">
                     {t.t}
                   </text>
@@ -769,7 +793,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
                 {/* the gap axis's first two years are a year apart, closer than
                     their labels are wide: they part from one another, each still
                     over its tick */}
-                <text data-axis="" x={apart ? (x === CHART_START ? 8 : -8) : 0} y={H - 8} textAnchor={apart ? (x === CHART_START ? 'end' : 'start') : k < 2 && x === OBR_LAST ? 'end' : (k < 2 || sc) && x === X_TICKS[1][0] ? 'start' : 'middle'} className="p2-tick">
+                <text data-axis="" x={apart ? (x === CHART_START ? 8 : -8) : 0} y={H + dh - 8} textAnchor={apart ? (x === CHART_START ? 'end' : 'start') : k < 2 && x === OBR_LAST ? 'end' : (k < 2 || sc) && x === X_TICKS[1][0] ? 'start' : 'middle'} className="p2-tick">
                   {x}
                 </text>
               </g>
@@ -848,7 +872,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
           {/* off-scale years (states 0-1): named, not valued */}
           <g className={`p2-mo-fade${k < 2 || sc ? ' is-on' : ''}`} data-scrub={sc ? 'out2' : undefined}>
             {(sc ? g1 : gOff).off.map((o) => {
-              const n = offNotePlace((sc ? g1 : gOff).act, o, sz.tick);
+              const n = offNotePlace((sc ? g1 : gOff).act, o, sz.tick, dh);
               return (
                 <text key={o.year} data-axis="" x={n.x} y={n.y} textAnchor={n.anchor} className="p2-mo-off">
                   {o.year} {o.up ? '↑' : '↓'}
@@ -858,12 +882,12 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
           </g>
           {/* direct labels */}
           <g className={`p2-mo-fade${s === 0 ? ' is-on' : ''}`}>
-            <text x={g0.act[g0.act.length - 1]?.[0] - 4} y={PY1 - 22} textAnchor="end" className="p2-mo-label">
+            <text x={g0.act[g0.act.length - 1]?.[0] - 4} y={bot - 22} textAnchor="end" className="p2-mo-label">
               ONS outturn
             </text>
           </g>
           <g className={`p2-mo-fade${s === 1 ? ' is-on' : ''}`} data-scrub={sc ? 'out2' : undefined}>
-            <text x={PX1} y={PY1 - 22} textAnchor="end" className="p2-mo-label">
+            <text x={PX1} y={bot - 22} textAnchor="end" className="p2-mo-label">
               OBR forecast
             </text>
           </g>
@@ -908,7 +932,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
           {/* the x axis title in the gap states only: in the growth states the
               last year sits on the plot's right edge, where it ran into it */}
           <g className={`p2-mo-fade${s >= 2 ? ' is-on' : ''}`} data-scrub={sc ? 'in' : undefined}>
-            <text x={W - 4} y={H - 8} textAnchor="end" className="p2-axis-x-svg" data-axis-title={s >= 2 ? 'x' : undefined}>
+            <text x={W - 4} y={H + dh - 8} textAnchor="end" className="p2-axis-x-svg" data-axis-title={s >= 2 ? 'x' : undefined}>
               Year
             </text>
           </g>
@@ -921,7 +945,7 @@ export function MorphChart({ state, sid, cl, pin = null, scrub = false }) {
           </text>
           <g data-decorative="" aria-hidden="true">
             {tipCols.map((c, i) => (
-              <rect key={`${c.yr}-${i}`} data-tip={i} className="ch-hit" x={c.x - colW / 2} y={PY0} width={colW} height={PY1 - PY0} />
+              <rect key={`${c.yr}-${i}`} data-tip={i} className="ch-hit" x={c.x - colW / 2} y={PY0} width={colW} height={bot - PY0} />
             ))}
           </g>
         </svg>
