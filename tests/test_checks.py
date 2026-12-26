@@ -197,10 +197,11 @@ def _run_out(tmp_path, res, capsys):
     return code, capsys.readouterr().out
 
 
-def test_2026_residual_is_flagged_not_hidden(tmp_path, res, capsys):
-    _zero_residuals(res)
-    res[ARM]["diagnostics"]["rc_first5"][0] = 0.005 * res[ARM]["Y"][0]    # 0.5%
-    code, out = _run_out(tmp_path, res, capsys)
+def test_2026_residual_is_flagged_not_hidden(tmp_path, fixed, capsys):
+    """A file solved before the #15 fix keeps the documented allowance."""
+    _zero_residuals(fixed)
+    fixed[ARM]["diagnostics"]["rc_first5"][0] = 0.005 * fixed[ARM]["Y"][0]    # 0.5%
+    code, out = _run_out(tmp_path, fixed, capsys)
     assert code == 0
     assert out.count("[KNOWN]") == 1 and "#15" in out
     assert "1 KNOWN" in out.splitlines()[-1]
@@ -223,10 +224,48 @@ def test_later_residual_inside_tolerance_is_a_warning(tmp_path, res, capsys,
     assert ("2028 resource-constraint error" in out) == warned
 
 
-def test_2026_residual_above_the_known_bound_fails(tmp_path, res):
-    rc = res[ARM]["diagnostics"]["rc_first5"]
-    rc[0] = 0.02 * res[ARM]["Y"][0]          # 2% of GDP
+def test_2026_residual_above_the_known_bound_fails(tmp_path, fixed):
+    rc = fixed[ARM]["diagnostics"]["rc_first5"]
+    rc[0] = 0.02 * fixed[ARM]["Y"][0]        # 2% of GDP
+    assert run_check(tmp_path, fixed) == 1
+
+
+CURRENT = ["scenarios.json", "scenarios_zk0.json", "scenarios_fixed_spending.json",
+           "scenarios_fixed_spending_zk0.json"]
+
+
+@pytest.mark.parametrize("name", CURRENT)
+@pytest.mark.parametrize("column", ["baseline", ARM])
+@pytest.mark.parametrize("share", [0.0011, 0.005, 0.0099])
+def test_2026_residual_over_tolerance_fails_in_a_current_file(tmp_path, capsys, name,
+                                                              column, share):
+    """Files with the #15 fix get no 2026 allowance: 0.11%, 0.5% and 0.99% of GDP
+    are all over the 0.1% tolerance and under the old 1.0% bound (#35)."""
+    r = copy.deepcopy(load_results(DATA / name))
+    r[column]["diagnostics"]["rc_first5"][0] = share * r[column]["Y"][0]
+    code, out = _run_out(tmp_path, r, capsys)
+    assert code == 1 and "[KNOWN]" not in out
+    fails = [l for l in out.splitlines() if "[FAIL]" in l]
+    assert len(fails) == 1 and f"{column}: 2026 {share * 100:.3f}" in fails[0], fails
+
+
+def test_one_column_recording_the_fix_is_enough_to_drop_the_allowance(tmp_path, res):
+    res["assumptions"].pop("pretp")
+    for a in SHOCKED_ARMS:
+        res[a].pop("demographics")
+    res[ARM]["diagnostics"]["rc_first5"][0] = 0.005 * res[ARM]["Y"][0]
     assert run_check(tmp_path, res) == 1
+
+
+def test_a_new_file_solved_without_the_fix_keeps_the_allowance(tmp_path, res, capsys):
+    """The plain `run` command does not apply the fix unless given --pretp, and
+    records ``pretp: False``."""
+    res["assumptions"]["pretp"] = False
+    for a in ["baseline", *SHOCKED_ARMS]:
+        res[a]["demographics"]["pretp"] = False
+    res[ARM]["diagnostics"]["rc_first5"][0] = 0.0095 * res[ARM]["Y"][0]
+    code, out = _run_out(tmp_path, res, capsys)
+    assert code == 0 and out.count("[KNOWN]") == 1
 
 
 def test_residual_in_a_later_year_fails(tmp_path, res):
