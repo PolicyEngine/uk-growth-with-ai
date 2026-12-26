@@ -81,6 +81,12 @@ def compare(results=None, oguk_dir=None) -> dict:
     }
 
 
+def _pp(gap: float) -> str:
+    """A gap to 1 dp, the OBR's published precision; zero prints as 0.0, unsigned."""
+    g = round(float(gap), 1)
+    return f"{g:+.1f}pp" if g else "0.0pp"
+
+
 def print_comparison(results=None, oguk_dir=None) -> dict:
     c = compare(results, oguk_dir)
     growth, g_n, g_y = c["growth"], c["g_n"], c["g_y"]
@@ -90,13 +96,13 @@ def print_comparison(results=None, oguk_dir=None) -> dict:
     for y, x in zip(c["years"], growth):
         print(f"{y:>6}{x:>8.2f}%")
     print(f"\n  OG-UK 2027-30 mean : {c['mean']:.2f}%")
-    print(f"  OBR  2027-30 mean  : {c['obr_mean']:.2f}%   (EFO para 1.9)")
-    print(f"  difference         : {c['difference']:+.2f}pp")
+    print(f"  OBR  2027-30 mean  : {c['obr_mean']:.1f}%    (EFO para 1.9)")
+    print(f"  difference         : {_pp(c['difference'])}   (1 dp, as the OBR publishes)")
 
     print("\nCOMPONENTS — where the agreement breaks down\n")
-    print(f"{'':<54}{'OBR':>8}{'OG-UK':>9}{'gap':>9}")
+    print(f"{'':<54}{'OBR':>8}{'OG-UK':>9}{'gap':>10}")
     for label, obr, oguk in c["components"]:
-        print(f"{label:<54}{obr:>7.1f}%{oguk:>8.2f}%{oguk - obr:>+8.2f}pp")
+        print(f"{label:<54}{obr:>7.1f}%{oguk:>8.2f}%{_pp(oguk - obr):>10}")
 
     if abs(g_y - 0.011) < 1e-12:
         print(
