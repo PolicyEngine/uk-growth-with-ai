@@ -1,7 +1,7 @@
 {
  "what": "Consumption-equivalent welfare change by birth year and lifetime-earnings group, UK central, 2027 surprise. Per cent of remaining-lifetime consumption and bequests, labour held at the no-shock path. no_bequest_*: warm glow dropped, per cent of consumption. sources_alive: change in remaining-lifetime after-tax income by source at unchanged behaviour, per cent of remaining-lifetime consumption (first order). charged: the government-consumption shortfall from 2036 charged to households per head (first order, debt-neutral only; [low, high] over two extensions past 2036).",
  "generated_by": "paper/cohort_welfare.py --json",
- "source": "uk-growth-with-ai@8495356",
+ "source": "uk-growth-with-ai@c25d24ee",
  "reference": "no-shock continuation of the same closure",
  "shock_year": 2027,
  "groups": [
@@ -20579,6 +20579,119 @@
      "20": [
       -0.143,
       -0.437
+     ]
+    }
+   }
+  }
+ },
+ "dnfull_zfixed": {
+  "ready": true,
+  "closure": "zk0.1",
+  "rule": "dn",
+  "arm": "zfixed",
+  "label": "uk_central_share_shift_ramp_zfixed_dnfull",
+  "reference": "continuation_dnfull",
+  "what": "Debt-neutral transfers kept on to the horizon (government consumption at its share of GDP throughout), adults alive in 2027, measured against a no-shock path solved under the same rule. Replaces the first-order charge-back (rules.dn.zfixed.charged). [low, high] over the two extensions past the last solved year.",
+  "range": {
+   "joint_avg": [
+    0.14505,
+    0.14824
+   ],
+   "joint_losing_pct": [
+    42.77193,
+    42.77193
+   ],
+   "no_bequest_avg": [
+    -0.2272,
+    -0.22572
+   ],
+   "no_bequest_losing_pct": [
+    60.86679,
+    60.86679
+   ]
+  },
+  "by_fill": {
+   "hold": {
+    "joint_avg": 0.14505,
+    "joint_losing_pct": 42.77193,
+    "no_bequest_avg": -0.2272,
+    "no_bequest_losing_pct": 60.86679,
+    "oldest_losing_on_average": 44,
+    "all_lose_up_to_age": 41,
+    "by_age": {
+     "90": [
+      0.435,
+      0.446
+     ],
+     "80": [
+      0.754,
+      0.649
+     ],
+     "70": [
+      0.798,
+      0.505
+     ],
+     "60": [
+      0.61,
+      0.186
+     ],
+     "50": [
+      0.166,
+      -0.331
+     ],
+     "40": [
+      -0.177,
+      -0.656
+     ],
+     "30": [
+      -0.476,
+      -0.873
+     ],
+     "20": [
+      -0.697,
+      -0.989
+     ]
+    }
+   },
+   "ss": {
+    "joint_avg": 0.14824,
+    "joint_losing_pct": 42.77193,
+    "no_bequest_avg": -0.22572,
+    "no_bequest_losing_pct": 60.86679,
+    "oldest_losing_on_average": 44,
+    "all_lose_up_to_age": 41,
+    "by_age": {
+     "90": [
+      0.435,
+      0.446
+     ],
+     "80": [
+      0.754,
+      0.649
+     ],
+     "70": [
+      0.798,
+      0.505
+     ],
+     "60": [
+      0.61,
+      0.186
+     ],
+     "50": [
+      0.166,
+      -0.331
+     ],
+     "40": [
+      -0.177,
+      -0.656
+     ],
+     "30": [
+      -0.468,
+      -0.869
+     ],
+     "20": [
+      -0.675,
+      -0.978
      ]
     }
    }

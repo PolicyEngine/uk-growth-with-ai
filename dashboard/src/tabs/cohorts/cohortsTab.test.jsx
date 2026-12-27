@@ -78,10 +78,16 @@ describe('Who gains tab', () => {
     const { container } = at();
     expect(container.querySelector('.stat-row').textContent).toContain('solved to the horizon');
     cleanup();
-    // another arm has no solve to the horizon, so the first-order rows show
-    const tz = at('tab=who&arm=tz');
-    expect(tz.container.querySelector('.stat-row').textContent).toContain('first order');
+    // technology unchanged: solved in the 2027 set, first order in the 2028 one
+    const tzTag = at('tab=who&arm=tz').container.querySelector('.stat-row').textContent;
+    expect(tzTag).toContain(D.dnfull_zfixed?.ready ? 'solved to the horizon' : 'first order');
+    expect(tzTag).not.toContain(D.dnfull_zfixed?.ready ? 'first order' : 'solved to the horizon');
     cleanup();
+    // with no foreign capital, and in the stress test, no solve: first order
+    for (const q of ['tab=who&arm=tz&closure=closed', 'tab=who&arm=ss']) {
+      expect(at(q).container.querySelector('.stat-row').textContent, q).toContain('first order');
+      cleanup();
+    }
     const common = at('tab=who&arm=tz&rule=common');
     expect(common.container.querySelector('.stat-row').textContent).not.toContain('later fiscal cost');
   });
@@ -129,7 +135,7 @@ describe('Who gains tab', () => {
     expect(tileRange(0, 0)).toBe('None');
   });
 
-  it('the solve to the horizon shows only from the data, for the main arm, debt-neutral, some foreign capital', () => {
+  it('the solve to the horizon shows only from the data, debt-neutral, some foreign capital: the main arm, and technology unchanged where solved', () => {
     const { container } = at();
     const rows = container.querySelectorAll('[data-dnfull]');
     if (D.dnfull?.ready) {
@@ -142,6 +148,20 @@ describe('Who gains tab', () => {
     }
     expect(dnfullFor('zk0', 'dn', 'tfp')).toBeNull();
     expect(dnfullFor('zk0.1', 'common', 'tfp')).toBeNull();
+    cleanup();
+    // technology unchanged: the 2027 set has the solve, the 2028 set does not
+    const z = D.dnfull_zfixed;
+    expect(Boolean(z?.ready)).toBe(D.shock_year === 2027);
+    const tz = at('tab=who&arm=tz').container.querySelectorAll('[data-dnfull]');
+    expect(tz).toHaveLength(z?.ready ? 3 : 0);
+    if (z?.ready) {
+      // the solved shares are printed, not the first-order ones
+      expect(dnfullFor('zk0.1', 'dn', 'zfixed')).toBe(z);
+      expect(tz[0].textContent).toContain(`${Math.round(z.range.joint_losing_pct[0])}%`);
+      expect(tz[1].textContent).toContain(`${Math.round(z.range.no_bequest_losing_pct[0])}%`);
+    } else expect(dnfullFor('zk0.1', 'dn', 'zfixed')).toBeNull();
+    for (const [cl, rule] of [['zk0', 'dn'], ['zk0.1', 'common'], ['zk0', 'common']]) expect(dnfullFor(cl, rule, 'zfixed')).toBeNull();
+    for (const cl of ['zk0.1', 'zk0']) expect(dnfullFor(cl, 'dn', 'stress')).toBeNull();
   });
 
   it('data covers both foreign-capital cases, both rules and three arms', () => {

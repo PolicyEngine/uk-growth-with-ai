@@ -244,17 +244,16 @@ export function cell(closure, rule, arm) {
   return D.closures[closure].rules[rule][arm];
 }
 
-// The main arm solved with debt-neutral transfers kept on to the horizon,
-// measured against a no-shock path solved under the same rule (the paper's
+// An arm solved with debt-neutral transfers kept on to the horizon (the main
+// one and, in the 2027 set, technology unchanged), measured against a no-shock path solved under the same rule (the paper's
 // "solved to the horizon" row, UK central, some foreign capital). Read from the
-// `dnfull` block of cohorts2028.json, which paper/cohort_welfare.py --json
-// writes once that block is committed: {ready, closure, rule, arm, range:
+// cohort file's `dnfull` block (technology unchanged: `dnfull_zfixed`), which
+// paper/cohort_welfare.py --json writes once the solve is committed: {ready, closure, rule, arm, range:
 // {joint_losing_pct, no_bequest_losing_pct, ...: [low, high] over the two
 // extensions past the last solved year]}}. Until the block is in the data,
 // or while it is not ready, this returns null and nothing renders.
 export function dnfullFor(cl, rule, arm) {
-  const x = D.dnfull;
-  return x?.ready && x.closure === cl && x.rule === rule && x.arm === arm ? x : null;
+  return [D.dnfull, D.dnfull_zfixed].find((x) => x?.ready && x.closure === cl && x.rule === rule && x.arm === arm) ?? null;
 }
 
 // The measures the tiles compare: as modelled, bequests not valued,

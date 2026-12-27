@@ -11,9 +11,9 @@ it passes only if a value that rounds to the file's figure also rounds to the pr
 and every such tie is listed.
 
 Not checked here, because the site's data does not hold them: the 2035 repriced debt gap
-(the site has 2036 only), the
-technology-unchanged solve to the horizon, the GNI gap by reading of the OBR overlap, the capital-supply elasticities, the tax-by-base split, income
-sources by earnings group, the upper case's cohort results and the solution diagnostics.
+(the site has 2036 only), the GNI gap by reading of the OBR overlap, the capital-supply
+elasticities, the tax-by-base split, income sources by earnings group, the upper case's
+cohort results and the solution diagnostics.
 Not checked although they could be derived from the site's data: figures read off single
 cohorts (lowest value, peak age, ages at which every group gains, rank flips), differences
 between fiscal rules, and the comparison with the 2028 set, which make_values.py computes
@@ -233,17 +233,17 @@ def cohorts() -> None:
         w = COH["closures"][cl]["wealth_concentration"]
         compare(f"CohWealthTopTenth{CLOS[cl]}", w["top_tenth_pct"], 3)
         compare(f"CohWealthBottomHalf{CLOS[cl]}", w["bottom_half_pct"], 3)
-    d = COH["dnfull"]
-    if d["ready"] is not True:
-        bad.append("cohorts2027.json: dnfull is not ready, but the paper quotes it")
-        return
-    pre = "CohMainDnfullCentral"
-    for key, name in (("joint_avg", "Avg"), ("joint_losing_pct", "LosingPct"),
-                      ("no_bequest_avg", "NoBeqAvg"), ("no_bequest_losing_pct", "NoBeqLosingPct")):
-        ends(f"{pre}{name}", d["range"][key])
-    ages = [f["oldest_losing_on_average"] for f in d["by_fill"].values()]
-    compare(f"{pre}OldestLosingAgeLo", min(ages))
-    compare(f"{pre}OldestLosingAgeHi", max(ages))
+    for block, pre in (("dnfull", "CohMainDnfullCentral"), ("dnfull_zfixed", "CohFlatDnfullCentral")):
+        d = COH.get(block, {})
+        if d.get("ready") is not True:
+            bad.append(f"cohorts2027.json: {block} is not ready, but the paper quotes it")
+            continue
+        for key, name in (("joint_avg", "Avg"), ("joint_losing_pct", "LosingPct"),
+                          ("no_bequest_avg", "NoBeqAvg"), ("no_bequest_losing_pct", "NoBeqLosingPct")):
+            ends(f"{pre}{name}", d["range"][key])
+        ages = [f["oldest_losing_on_average"] for f in d["by_fill"].values()]
+        compare(f"{pre}OldestLosingAgeLo", min(ages))
+        compare(f"{pre}OldestLosingAgeHi", max(ages))
 
 
 def overlap() -> None:

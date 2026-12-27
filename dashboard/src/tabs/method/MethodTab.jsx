@@ -193,7 +193,7 @@ const RULE_TEXT = {
     tag: 'Headline rule on Who gains',
     items: [
       { icon: 'rule', text: <>A modelling choice ({cite('fiscalRules')}).</> },
-      { icon: 'timing', text: 'The debt rule applies in every run but one: the Who gains run that keeps debt-neutral transfers on to the horizon.' },
+      { icon: 'timing', text: 'The debt rule applies in every run except those on Who gains that keep debt-neutral transfers on to the horizon.' },
     ],
   },
 };
