@@ -639,6 +639,10 @@ def test_dnfull_labels_and_plan(tmp_path):
     s = sp.next_step(out, "zk0.1", "arms_dnfull", rd, scenario="uk_central")
     assert s["label"] == "uk_central_share_shift_tfp_ramp_dnfull" and s["variant"] == "dnfull"
     _write(d, "uk_central_share_shift_tfp_ramp_dnfull", _arm(be, 1.0, 0.98))
+    z = sp.next_step(out, "zk0.1", "arms_dnfull", rd, scenario="uk_central")
+    assert z["label"] == "uk_central_share_shift_ramp_zfixed_dnfull"
+    assert z["variant"] == "dnfull" and z["gamma"] == s["gamma"] and z["Z"] < s["Z"]
+    _write(d, "uk_central_share_shift_ramp_zfixed_dnfull", _arm(be, 1.0, 0.98))
     assert sp.next_step(out, "zk0.1", "arms_dnfull", rd, scenario="uk_central") is None
 
 

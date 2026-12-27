@@ -859,13 +859,14 @@ def next_step(outdir, closure, stage, rerun_dir="analysis/rerun/output",
         return {"label": k["tfp"], "arm": f"{scenario}_share_shift_tfp",
                 "Z": cal["tfp"]["Z"], "gamma": cal["tfp"]["gamma"],
                 "why": f"fixed-input Z ({gain:+.2%} at baseline {ay} K, L)", **common}
-    if fs == "dnfull":
-        return None          # the referee's extra solve is the tfp arm only
     ss = cal["ss"]
     if k["zfixed"] not in done:
+        r4_note = "" if fs == "dnfull" else "; R4 secant point 0"
         return {"label": k["zfixed"], "arm": f"{scenario}_share_shift", "Z": ss["Z"],
-                "gamma": ss["gamma"], "why": f"fixed-input Z (zero wedge at {ay} K, L); "
-                "R4 secant point 0", **common}
+                "gamma": ss["gamma"],
+                "why": f"fixed-input Z (zero wedge at {ay} K, L){r4_note}", **common}
+    if fs == "dnfull":
+        return None          # tfp and zfixed only: no stress test (R4) to the horizon
     if accepted_r4(done, ref, fs, year, scenario) is not None:
         return None
     pts = r4_points(done, ref, fs, year, scenario)
