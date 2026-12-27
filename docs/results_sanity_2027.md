@@ -2,7 +2,7 @@
 
 Review of every finished solve on `rerun/surprise-2027` at `a07b55b` (19 Nov 2026, 06:15). The solve records and assembled files last changed at `92c8212`; `a07b55b` adds only `docs/surprise_2027.md`.
 
-**Reviewer: Opus 5.5, Fable unavailable** (Fable 5.2 is away until 25 Nov). Every review statement and ruling below is labelled that way and stands in for Fable's until Fable or the project owner confirms it.
+**Reviewer: Opus 5.5, Fable unavailable** (Fable 5.2 is away until 25 Nov). Every review statement and ruling below is labelled that way and stands in for Fable's until Fable or the project owner confirms it. **Fable 5.2 reviewed the six rulings on 27 December 2026: three confirmed, three qualified, none rejected.** Each ruling keeps its original label with the outcome added; the reasons and the checks are in "Confirmation review, 27 December 2026" after the rulings. The owner's decision asked for in ruling 2 is still open.
 
 The rule is the 2028 audit's: every result must make sense in size and direction, and if it does not, the cause is found and stated. The template and the reference set are `docs/results_sanity_2028.md` on `audit/sanity-2028-final` (the 2028-surprise solves, shock in 2028, headline year 2031).
 
@@ -51,7 +51,7 @@ Main-arm GDP is 0.0–0.5% smaller in relative terms. At ζK 0.1 and 0 that come
 
 **No anomaly is new in kind, and none is unexplained except one:** the larger worst-case resource-constraint error in the fixed-spending runs at ζK = 0.1 (7.3e-6 against 4.6e-6). It is still under the gate's 1e-5, and I have not identified its cause beyond solver tolerance (section 1).
 
-**Rulings (Opus 5.5, Fable unavailable):** six, collected under "Rulings" near the end. They carry the 2028 decisions over to 2027 and set the IMF bound for `imfGap.json` at **{lo: 2.9, hi: 3.2}**, the same values as now, with a new source string.
+**Rulings (Opus 5.5, Fable unavailable; Fable 5.2 review 27 Dec 2026: three confirmed, three qualified):** six, collected under "Rulings" near the end. They carry the 2028 decisions over to 2027 and set the IMF bound for `imfGap.json` at **{lo: 2.9, hi: 3.2}**, the same values as now, with a new source string.
 
 ## 1. Identities
 
@@ -387,12 +387,96 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 
 ## Rulings
 
-1. **Ruling (Opus 5.5, Fable unavailable): the 2027 set is accepted.** It passes every rule that the 2028 set passed, with identical verdicts in all 340 rows. No rule was changed for it.
-2. **Ruling (Opus 5.5, Fable unavailable): the four A6 cells are carried over as "keep and report".** These are tax/GDP rising at ζK = 0 in the main arm of Korinek (common rule, debt-neutral and fixed spending) and UK high (common rule). The project owner's 12 Nov decision covered the 2028 solves only, so it needs his confirmation for 2027. Until then, the ζK = 0 fiscal caveat (2028 fix 3) applies to the 2027 results and names both Korinek and UK high.
-3. **Ruling (Opus 5.5, Fable unavailable): the ζK = 0.5 `check` failures are accepted as known.** They are the Korinek external balance (main arm and stress test) and I/Y (main arm), and the UK high external balance (main arm). The bounds stay as they are. Do not quote ζK = 0.5 external-balance or I/Y paths during the 2027–29 ramp as forecasts.
-4. **Ruling (Opus 5.5, Fable unavailable): the 22 sanity-gate investment flags are not findings.** The gate compares the 2027 jump with the old 2026 anticipation year (+17.2%, ramp weight 0). The like-for-like year is the old 2027, which has the same ramp weight and the same Z: +21.34% against +21.41% (A7, 2028 fix 2).
-5. **Ruling (Opus 5.5, Fable unavailable): `imfGap.json` for the 2027 set carries `unchanged_return_gdp_pct` {lo: 2.9, hi: 3.2}**, with the source string in section 7. This is +2.91% and +3.22% rounded to 0.1.
-6. **Ruling (Opus 5.5, Fable unavailable): use 2035 when comparing the two sets at a fixed horizon.** When a 2027-set figure is set beside a 2028-set figure "at the end of the window", compare this set's 2035 with that set's 2036 (year 9 in both). 2036 here is year 10, and it is also the debt rule's first year, so its flows remain unusable (A9).
+1. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: confirmed): the 2027 set is accepted.** It passes every rule that the 2028 set passed, with identical verdicts in all 340 rows. No rule was changed for it.
+2. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: confirmed; the owner's decision is still open): the four A6 cells are carried over as "keep and report".** These are tax/GDP rising at ζK = 0 in the main arm of Korinek (common rule, debt-neutral and fixed spending) and UK high (common rule). The project owner's 12 Nov decision covered the 2028 solves only, so it needs his confirmation for 2027. Until then, the ζK = 0 fiscal caveat (2028 fix 3) applies to the 2027 results and names both Korinek and UK high.
+3. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: confirmed): the ζK = 0.5 `check` failures are accepted as known.** They are the Korinek external balance (main arm and stress test) and I/Y (main arm), and the UK high external balance (main arm). The bounds stay as they are. Do not quote ζK = 0.5 external-balance or I/Y paths during the 2027–29 ramp as forecasts.
+4. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: qualified): the 22 sanity-gate investment flags are not findings.** The gate compares the 2027 jump with the old 2026 anticipation year (+17.2%, ramp weight 0). The like-for-like year is the old 2027, which has the same ramp weight and the same Z: +21.34% against +21.41% (A7, 2028 fix 2).
+5. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: qualified): `imfGap.json` for the 2027 set carries `unchanged_return_gdp_pct` {lo: 2.9, hi: 3.2}**, with the source string in section 7. This is +2.91% and +3.22% rounded to 0.1.
+6. **Ruling (Opus 5.5, Fable unavailable; Fable 5.2, 27 Dec 2026: qualified): use 2035 when comparing the two sets at a fixed horizon.** When a 2027-set figure is set beside a 2028-set figure "at the end of the window", compare this set's 2035 with that set's 2036 (year 9 in both). 2036 here is year 10, and it is also the debt rule's first year, so its flows remain unusable (A9).
+
+## Confirmation review, 27 December 2026
+
+**Reviewer: Fable 5.2.** This section is the confirmation that the label at the top of this document asks for. It reviews the six rulings above. Nothing else in this document was changed: the rulings keep their original wording, and each label now carries this review's outcome.
+
+**How the review was done.** For each ruling an expected sign and size was written down from the model's economics, then compared with the ruling and with the committed records. The expectations were written after the ruling headlines had been read, so this was not a blind test. Every number in this section was recomputed from the committed records with separate code that does not import `audit_surprise.py`. No solve was run.
+
+**Outcome: three confirmed (1, 2, 3), three qualified (4, 5, 6), none rejected.** No verdict cell and no published figure changes. The qualifications narrow what a ruling may be quoted for.
+
+### Checks behind the review
+
+| check | result |
+|---|---|
+| `audit_surprise.py`, four modes (all sections, `--verdict`, `--mono`, `--dnfull`), `--year 2027` and `--year 2028` | 8 of 8 runs exit 0 with nothing on stderr |
+| The script's inputs | committed JSON only: the records under `analysis/surprise2027/output`, `analysis/surprise/output` and `analysis/rerun/output`, and `analysis/surprise/uk_targets.json` (every `open` call in the script was read) |
+| Appendix against a fresh `--year 2027 --verdict` | 340 of 340 table rows and 20 of 20 block headers identical |
+| 2027 verdicts against 2028 verdicts, year labels aligned | 340 of 340 rows carry the same three verdicts and anomaly codes; accepted run names identical in every block |
+| Verdict counts | 799 consistent, 217 surprising-but-explained, 4 wrong, of 1,020 cells; counts by anomaly code equal in the two sets |
+| 30 cells drawn at random from the appendix (seed 20261226, from the 1,020 model cells), recomputed from the records | 30 of 30 agree at the printed precision |
+| All 1,020 appendix cells, same code | 1,020 of 1,020 agree at the printed precision |
+| Summary's largest differences between the sets over the 36 accepted common-rule solves | 6 of 6 reproduced: GDP 0.033pp, capital 0.066pp, investment 0.096pp, return 0.39bp, debt/GDP 0.048pp, tax/GDP 0.002pp |
+| `tests/test_audit_surprise.py` | 15 passed |
+
+### The six rulings
+
+**Ruling 1 (the 2027 set is accepted): confirmed.**
+- *Expected:* the same shock one calendar year earlier should give nearly the same gaps at the same year after the shock. The differences should be small and come from the baseline (demographics, the debt path) and from the calendar-fixed 2036 rule.
+- *Found:* the largest headline-year difference in GDP is 0.033pp and the verdicts are identical in 340 of 340 rows. Every appendix cell matches the records.
+- *Scope:* "accepted" means the set passes the same rules as the 2028 set and its accounting closes. The rules were written after the 2028 results had been read, the four A6 cells remain wrong in direction, and N1 (the larger resource-constraint error in the fixed-spending runs) remains unexplained. Acceptance does not settle those.
+
+**Ruling 2 (the four A6 cells are kept and reported): confirmed. The owner's decision is still open.**
+- *Expected:* a shift of income from pay to profits should lower tax/GDP, because pay is taxed more heavily than capital income. A rise is the wrong direction.
+- *Found:* tax/GDP rises in the main arm at ζK = 0 by +0.207pp (Korinek, common rule), +0.203pp (debt-neutral), +0.156pp (fixed spending) and +0.079pp (UK high). The parts for Korinek under the common rule are payroll −0.585, income tax +0.413, business +0.709, consumption −0.304, bequest and wealth −0.026. The return rises 141.5bp, and household capital income (the portfolio return times household wealth) rises by 4.5pp of GDP, more than the 3.9pp that the labour share falls. The single income-tax schedule taxes that income like pay. The direction is a property of the closed-capital bound and the tax schedule, so "wrong" is the right label and "keep and report" is a reporting choice, not a correction.
+- *Open:* the ruling asks the project owner to extend his 12 November decision to the 2027 set. This review cannot stand in for that decision.
+
+**Ruling 3 (the ζK = 0.5 `check` failures are accepted as known): confirmed.**
+- *Expected:* when foreigners supply half of excess capital demand and capital has no adjustment cost, the build-up should show as a large external deficit during the ramp and reverse when the ramp ends. A deficit of this size is a model limit, not a forecast.
+- *Found:* X = Y − C − I − G recomputed from the records gives −13.87, −14.16 and −14.35% of GDP (Korinek main arm, 2027–29), −6.56, −6.73 and −6.68% (Korinek stress test) and −9.25, −9.31 and −9.22% (UK high main arm), with I/Y between 23.4 and 40.5% in the Korinek main arm. All four match the table. Each is within 0.25pp of the 2028 set's value at the same ramp year (largest difference 0.23pp). The deficit ends in 2030 (+2.0%, 0.0% and +1.4%).
+- The instruction not to quote these ramp-year paths as forecasts stands.
+
+**Ruling 4 (the 22 investment flags are not findings): qualified.**
+- *Expected:* with no adjustment cost, investment jumps in the announcement year, and by more when the shock has already started (ramp weight 0.25) than in a pure anticipation year (weight 0). A flag against the old 2026 jump is then expected, not informative.
+- *Found:* the conclusion holds, but the evidence quoted covers 1 of the 22 files. The 22 are 12 Korinek records at ζK = 0.1 and 10 records at ζK = 0.5 (Korinek 5, UK high 3, UK central 2).
+  - A 2026-start counterpart exists for 8 of the 22, all Korinek at ζK = 0.1. In those 8 the 2027 investment gap is 0.04 to 0.42pp above the old 2027 gap (main arm +21.41 against +21.34; technology unchanged +19.12 against +18.90; accepted stress test +18.27 against +17.95).
+  - For the other 14 (the 4 debt-neutral records at ζK = 0.1 and all 10 at ζK = 0.5) no 2026-start record exists, so no like-for-like comparison can be made. For these the ruling rests on the mechanism (A7) and on the investment identity in section 1, not on a comparison.
+  - The threshold itself (17%) is the old 2026 jump of the Korinek main arm at ζK = 0.1 (+17.21%). All 8 old Korinek arms at ζK = 0.1 are already above it in 2026 (+17.21 to +18.24%), so the flag fires for any Korinek record at that closure. It was never calibrated for ζK = 0.5 or for the UK scenarios.
+- *Use:* quote the flags as "expected under the gate's threshold", and the like-for-like match as shown for 8 of 22.
+
+**Ruling 5 (`imfGap.json` carries {lo: 2.9, hi: 3.2}): qualified.**
+- *Expected:* if capital is supplied at an unchanged return, γY/K stays at its no-shock value, so K/Y rises with γ (0.366/0.35) and GDP rises by about 3%.
+- *Found:* the two figures are reproduced: capital +7.94% and GDP +3.22% with labour unchanged, capital +7.61% and GDP +2.91% at the arm's own labour gap (2028 set: +3.23% and +2.91%). The values in the file are right.
+- *Qualifications:*
+  - Section 7 says the bound "brackets the IMF's +2.5% (year 4) and +3.3% (year 5)". On the figures in that section it is the other way round: the range 2.9–3.2% lies between the IMF's two figures, above its year-4 output (+2.52%) and below its year-5 output (+3.26%). The like-for-like comparison is year 4, where the range is above the IMF. The conclusion drawn from it (the capital closure is enough to account for the gap) is unaffected.
+  - "lo" is not a lower bound. It uses the labour gap from the ζK = 0.1 solve (−0.30%), which would differ if the return were unchanged. The two figures are two arithmetic cases, not the ends of an interval.
+
+**Ruling 6 (use 2035 against the 2028 set's 2036): qualified.**
+- *Expected:* year 9 after the ramp's zero year is 2035 here and 2036 in the 2028 set, so stocks should match. But 2036 is the debt rule's first year in both sets, so the 2028 set's year 9 carries the rule's step and this set's year 9 does not.
+- *Found (UK central main arm, ζK = 0.1; this set's 2035 against the 2028 set's 2036):*
+
+| | this set, 2035 | 2028 set, 2036 | 2028 set, 2035 (year 8) |
+|---|---|---|---|
+| debt/GDP, pp | +1.99 | +1.99 | +1.57 |
+| capital % | +2.35 | +2.35 | +2.31 |
+| GDP % | +0.93 | +0.93 | +0.94 |
+| government spending % | +0.93 | −4.90 | +0.94 |
+| investment % | +2.68 | +7.15 | +2.84 |
+| consumption % | −0.04 | −0.02 | −0.09 |
+
+- *Qualification:* the ruling holds for stocks (debt/GDP, capital) and, to 0.01pp, for GDP. It does not hold for flows: government spending, investment and, to a smaller degree, consumption in the 2028 set's 2036 include the debt rule's step (A9), which this set's 2035 does not. Flows can be compared between the sets only up to year 8 (2034 here, 2035 there).
+
+### Statements in this document that are now out of date
+
+These are outside the lines this review may edit, so they are listed, not changed.
+
+- The introduction names `docs/results_sanity_2028.md` on `audit/sanity-2028-final` as the template. That document is now in the repository at the same path, with its tables regenerated from the records.
+- "What this audit did not do" says this file is uncommitted. It is committed.
+- Sections 5 and "What this audit did not do" say the slower-repricing check (4–66%) was not recomputed for this set. Pull request 58 (`docs/debt_repricing.md`) recomputes it for this set and reports 9–66%. It was open and unmerged when this section was written, and this review did not check it.
+- Section 7's "brackets" sentence (ruling 5 above).
+
+### What this review did not do
+
+- It did not recheck the IMF and OBR figures against their sources.
+- It did not audit the cohort calculation, the assembled `scenarios_surprise2027_*.json` files, or pull request 58.
+- It did not rerun `check` on the assembled files; the external-balance figures in ruling 3 are recomputed from the solve records.
 
 ## What this audit did not do
 
