@@ -558,7 +558,8 @@ def scenario_grid(path=None) -> dict:
     """{id: {labour_share_fall_pp, tfp_gain, label, source}}; korinek always,
     the UK ids when uk_targets.json exists."""
     grid = {"korinek": dict(KORINEK)}
-    f = Path(path) if path else UK_TARGETS
+    # UGAI_TARGETS_JSON: another targets file, for a sensitivity set in its own outdir
+    f = Path(path or os.environ.get("UGAI_TARGETS_JSON") or UK_TARGETS)
     if f.exists():
         raw = json.loads(f.read_text())
         raw = raw.get("scenarios", raw)
@@ -1069,7 +1070,7 @@ def run_step(outdir, closure, stage, work, rerun_dir="analysis/rerun/output",
         raise RuntimeError(f"baseline pickles missing at {bdir}")
     state = load_baseline_state(str(bdir), k)
     adir = Path(work) / f"surprise{year}" / closure / spec["label"]
-    settings = {"tG1": TG1, "g_y_annual": G_Y_ANNUAL, "g_n_source": "vendored",
+    settings = {"tG1": TG1, **rerun.sensitivity_settings(), "g_n_source": "vendored",
                 "zeta_K": rerun.CLOSURES[closure], "pretp": True, "splice": True}
     client = Client(LocalCluster(processes=False, n_workers=1, threads_per_worker=4,
                                  dashboard_address=None))

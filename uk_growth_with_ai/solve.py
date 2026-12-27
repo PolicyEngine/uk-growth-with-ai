@@ -310,7 +310,7 @@ def run_arm(name, gamma_val, ramp, z_terminal, base_dir, client, handles,
             baseline_spending=False, g_n_source=G_N_DEFAULT, zeta_K=None,
             pretp=False, splice=False, alpha_G_shift=0.0, out_dir=None,
             surprise=None, nexp=None, stop_before_ss=False,
-            debt_neutral=None, ss_guess=None) -> dict:
+            debt_neutral=None, ss_guess=None, world_int_rate=None) -> dict:
     """Solve SS and TPI for one arm.
 
     ``alpha_G``: G/Y along the transition before tG1. None (the baseline) sets
@@ -323,8 +323,9 @@ def run_arm(name, gamma_val, ramp, z_terminal, base_dir, client, handles,
     untouched (``budget_balance`` is off, so the SS never reads alpha_G).
 
     ``zeta_K``: OG-Core's share of excess capital demand met from abroad
-    (R3, #16).  None leaves OG-UK's default (0.1).  zeta_D and the world rate
-    are never overridden; they are recorded.
+    (R3, #16).  None leaves OG-UK's default (0.1).  zeta_D is never overridden.
+    ``world_int_rate``: annual world interest rate, a sensitivity (#16).  None
+    leaves OG-UK's default (0.02).  All three are recorded.
 
     ``pretp`` / ``splice``: the two demographic corrections in ``demography``
     (R2, #15).  They are applied after the g_n guard and change neither omega
@@ -373,6 +374,8 @@ def run_arm(name, gamma_val, ramp, z_terminal, base_dir, client, handles,
                  "g_y_annual": g_y_annual}
     if zeta_K is not None:
         overrides["zeta_K"] = [zeta_K]
+    if world_int_rate is not None:
+        overrides["world_int_rate_annual"] = [world_int_rate]
     # baseline_dir=base_dir with baseline=False is what makes the shocked arms
     # inherit the baseline's initial assets and debt.
     p = api._build_specs(START, None, out_dir, base_dir, baseline=baseline,
@@ -380,6 +383,9 @@ def run_arm(name, gamma_val, ramp, z_terminal, base_dir, client, handles,
                          param_overrides=overrides)
     if zeta_K is not None and not np.allclose(np.asarray(p.zeta_K, dtype=float), zeta_K):
         raise RuntimeError(f"zeta_K override did not take: {p.zeta_K}")
+    if world_int_rate is not None and not np.allclose(
+            np.asarray(p.world_int_rate, dtype=float), world_int_rate):
+        raise RuntimeError(f"world rate override did not take: {p.world_int_rate}")
     if g_n_source == "vendored":
         # Guard, don't overwrite: the live reported window must match what the
         # committed run recorded.  The tail is not checked (never recorded):
