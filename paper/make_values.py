@@ -114,9 +114,11 @@ IMF_TFP_Y4_READ = (0.41, 0.44)   # the range of that reading
 IMF_TFP_Y5_PCT = 0.53                                      # SIP/2026/072, five years after adoption starts
 # OBR, October 2026 EFO, Table A.1 p.180 (comparison only; the baseline is calibrated to March)
 OBR_OCT_GDP_GROWTH = {2027: 1.0, 2028: 1.6, 2029: 1.8, 2030: 1.7}
+OBR_OCT_TREND_PROD_2027 = 0.7   # same row; para 2.42: slows in 2027 largely because of energy prices
 OBR_OCT_TREND_PROD = {2028: 1.0, 2029: 1.1, 2030: 1.1, 2031: 1.1}   # trend productivity per hour
 IMF_COST_SAVING_PCT = 27                                   # SIP/2026/072 para 44
-# OBR FRS 2026 Box 4.1 "reduced labour share": wage and salary share of GDP, linear
+# OBR FRS 2026 Box 4.1 "reduced labour share": wage and salary share of GDP. The box gives the
+# two endpoints; the straight line between them is assumed here (it fits the box's Chart E)
 OBR_WAGE_SHARE_PATH = ((2030, 40.0), (2075, 20.0))         # 2030-31 to 2075-76
 # pp a year by year five, for the two scenarios whose TFP input is the OBR's linear ramp (BP9, FRS)
 OBR_AI_BOOST_PP = {"uk_low": 0.1, "uk_high": 0.8}
@@ -125,7 +127,7 @@ OBR_CENTRAL_BOOST_PP = 0.2                                 # BP9 para B.14; EFO 
 # S-curves, read off the chart's vector data (docs/uk_calibration.md section 2; the full series is
 # in dashboard/src/lib/obrOverlap.js, which paper/check_site_values.py compares with these)
 OBR_B4_LEVEL = {"J": (0.03, 0.06, 0.11, 0.19, 0.30, 0.47), "S": (0.03, 0.08, 0.17, 0.33, 0.57, 0.88)}
-OBR_YEAR_ONE = 2026                                        # the calendar year of OBR year 1: assumed here
+OBR_YEAR_ONE = 2026                                        # the calendar year of OBR year 1: inferred here, not the OBR's
 OBR_CURVE_BOOST_PP = {"J": 0.1, "S": 0.25}                 # pp a year by year five, BP9 para B.12
 IMF_LONGRUN_SHARE_PP, IMF_LONGRUN_YEARS = 10, 17          # SIP/2026/072 para 44
 KORINEK_T5_WAGE_PCT = {"One": -1.6, "Three": 2.1, "Six": 3.7, "Inf": 5.6}
@@ -697,6 +699,7 @@ def emit(v: Values, R: dict) -> None:
     v.put("ObrOctGrowthMean", sum(OBR_OCT_GDP_GROWTH.values()) / len(OBR_OCT_GDP_GROWTH), "{:.1f}")
     lo, hi = min(OBR_OCT_TREND_PROD.values()), max(OBR_OCT_TREND_PROD.values())
     v.put("ObrOctProductivityRange", f"{lo:.1f}--{hi:.1f}" if lo != hi else f"{lo:.1f}")
+    v.put("ObrOctProductivityTwentySeven", OBR_OCT_TREND_PROD_2027, "{:.1f}")
     v.put("ObrOctProductivityFirstYear", min(OBR_OCT_TREND_PROD), "{:.0f}")
     v.put("ObrOctProductivityLastYear", max(OBR_OCT_TREND_PROD), "{:.0f}")
 
@@ -1352,6 +1355,13 @@ def check_claims(R: dict, v: Values) -> None:
         fail.append("'debt turns positive later in UK high and the upper case' fails")
     if v["UkLowMainDebtFirstPosCentral"] != v["UkCentralMainDebtFirstPosCentral"]:
         fail.append("'debt turns positive in the same year in UK low and UK central' fails")
+    # UK central by base: "lower, but by less than the payroll tax, and higher at the bound"
+    if not (v["UkCentralMainTaxIncomeCentralDir"] == "below" and v["UkCentralMainTaxIncomeBoundDir"] == "above"
+            and float(v["UkCentralMainTaxIncomeCentralAbs"]) < float(v["UkCentralMainTaxPayrollCentralAbs"])):
+        fail.append("'UK central's income-tax function: lower by less than payroll, higher at the bound' fails")
+    # the wedge on the net base has the other sign
+    if not float(v["EffCapitalNetPctCentral"]) > float(v["EffLabourPctCentral"]):
+        fail.append("'on the net base capital is taxed above labour' fails")
     # Korinek bound: the parts named in the text sum to the total
     parts = sum(float(v[k + "Abs"]) * (1 if v[k + "Dir"] == "above" else -1) for k in (
         "KorinekMainBoundTaxPayroll", "KorinekMainBoundTaxIncome", "KorinekMainBoundTaxBusiness",
