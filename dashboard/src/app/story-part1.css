@@ -602,7 +602,7 @@
 .hf-dot.is-us.is-on {
   fill: var(--pe-gray-700);
 }
-/* the chosen line's first point (2028): hollow, on the frame's surface */
+/* the chosen line's first point (the last year before the extra AI): hollow, on the frame's surface */
 .hf-dot-start {
   fill: var(--page-bg, #fff);
   stroke: var(--series-2);

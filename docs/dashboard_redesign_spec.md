@@ -76,7 +76,7 @@ In every one, the chosen option is marked by weight, colour, fill or border, nev
 
 ### 2.5 Charts
 
-Source of truth: `src/utils/chartTheme.js` (JS) mirrored by the `--c-*` tokens in `globals.css`; `docs/COLOURS.md` is the table.
+Source of truth: `src/utils/chartTheme.js` (JS) mirrored by the `--c-*` tokens in `globals.css`; AB's [`docs/COLOURS.md`](https://github.com/PolicyEngine/uk-autumn-budget-dashboard-2026/blob/87976abf/docs/COLOURS.md) is the table.
 
 - **Grid:** horizontal lines only, `#E5E7EB`, dashed `3 4`. Axis line `#D1D5DB`. Zero line `#374151`, solid.
 - **Ticks:** 12px, `#6B7280`. Axis title 12px 500 `#4B5563`. The unit sits as a text line above the plot, not rotated beside it, on line charts (`LsCharts.jsx`).

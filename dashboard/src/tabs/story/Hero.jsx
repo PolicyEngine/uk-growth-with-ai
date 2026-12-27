@@ -22,16 +22,16 @@ import { BOUND, CHART_START as START_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIO
 // shadow): a plain muted kicker line (scenario, year, what the figures are
 // gaps to, with the figure's one "Sources and notes" icon at its end), then
 // three stats of one anatomy (name, number, one short line): GDP, pay rates
-// and national income, the 2031 gaps against the OBR's central forecast
+// and national income, the headline-year gaps against the OBR's central forecast
 // path for the scenario and closure chosen in the header. Each number links
 // to its home, part 2's headline ledger (#story-headline); each name opens
 // its definition. Values are in neutral ink: the sign carries the
 // direction. Then a chart of the four scenarios' GDP paths (main arm). Each
-// line starts in 2028, the first year with the extra AI, the chosen one at
-// a hollow dot; before it the only mark is the zero line (the forecast
-// path, its own AI included). The first frame is the final one: the
+// line starts in the last year before the extra AI (START_YEAR), on the forecast
+// path, the chosen one at a hollow dot. The zero line is that path, its own
+// AI included. The first frame is the final one: the
 // figures are printed as they are (no count-up) and nothing fades or draws
-// in. Each line is labelled with its name and its 2031 value: at the line
+// in. Each line is labelled with its name and its headline-year value: at the line
 // end on desktop, as a legend row under the chart at 600px and below (two
 // drawings; CSS shows one, so the hidden one's text is not read).
 
@@ -64,7 +64,7 @@ export const heroSeries = (cl) =>
       : null;
   }).filter(Boolean);
 
-// A line from year index `from` on (form (b): no segment before 2028).
+// A line from year index `from` on (form (b): no segment before it).
 const pathD = (ys, X, Y, from = 0) =>
   ys
     .slice(from)
@@ -121,7 +121,7 @@ function Fan({ lines, sid, wide, cl }) {
   const byId = Object.fromEntries(lines.map((l) => [l.id, l]));
   const low = byId.uk_low;
   const high = byId.uk_high;
-  // the UK range from 2028 on: its left edge a vertical on the 2028 guide
+  // the UK range from START_YEAR on, where every line is on the path
   const band =
     low && high
       ? `${pathD(high.y, X, Y, I0)}L${low.y
@@ -208,7 +208,7 @@ function Fan({ lines, sid, wide, cl }) {
       {order.map((l) => (
         <path key={l.id} d={pathD(l.y, X, Y, I0)} className={`hf-line is-${LINE[l.id]}${on(l)}`} data-mark={l.id} data-tip={tipOrder.indexOf(l.id)} />
       ))}
-      {/* the chosen line's start: a hollow dot at its 2028 value */}
+      {/* the chosen line's start: a hollow dot at its START_YEAR value */}
       {sel ? <circle className={`hf-dot-start is-${LINE[sel.id]}`} cx={X(I0)} cy={Y(sel.y[I0])} r={4} data-mark={sel.id} /> : null}
       {order.map((l) => (
         <circle key={l.id} className={`hf-dot is-${LINE[l.id]}${on(l)}`} cx={XY(HEADLINE_YEAR)} cy={Y(l.at)} r={l.id === sid ? 4.5 : 3.5} data-mark={l.id} data-tip={tipOrder.indexOf(l.id)} />
@@ -235,7 +235,7 @@ function Fan({ lines, sid, wide, cl }) {
 // every year). National income leads as NNI, after the wear and tear on
 // capital, with GNI, before depreciation, beside it (Maria's point 2); its
 // line and tip are the ledger's (Landing.jsx incomeNotes), sign-aware.
-// The headline year as years into the shock (2028 is year 1): the figures
+// The headline year as years into the shock (the shock year is year 1): the figures
 // are level gaps that year, not growth rates.
 export const YEARS_ON = HEADLINE_YEAR - SURPRISE_YEAR + 1;
 export function heroStats(sid, cl) {

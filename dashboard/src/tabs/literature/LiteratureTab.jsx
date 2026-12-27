@@ -99,7 +99,9 @@ function ImfGap() {
             icon: 'arithmetic',
             text: (
               <>
-                If capital came in at an unchanged return, GDP would be about <span data-path="imfGap.unchanged_return_gdp_pct">{pct1(BOUND_GDP.lo)} to {pct1(BOUND_GDP.hi)}</span> (arithmetic, not a solve{boundNote()}).
+                If capital came in at an unchanged return, two separate calculations give GDP of about{' '}
+                <span data-path="imfGap.unchanged_return_gdp_pct.hi">{pct1(BOUND_GDP.hi)}</span> with labour unchanged, and about{' '}
+                <span data-path="imfGap.unchanged_return_gdp_pct.lo">{pct1(BOUND_GDP.lo)}</span> with UK central&rsquo;s own change in labour (arithmetic, not a solve{boundNote()}).
               </>
             ),
           },

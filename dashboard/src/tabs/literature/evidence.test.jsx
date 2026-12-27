@@ -236,6 +236,19 @@ describe('María re-review: Evidence', () => {
     if (want == null) expect(card).not.toContain('Solved with');
     else expect(card).toContain(`Solved with far more foreign capital: about +${want.toFixed(1)}%`);
   });
+  it('the two unchanged-return figures are named as separate calculations, not joined as a range', async () => {
+    const IMF = (await import('@/tabs/literature/imfGap.json')).default;
+    const { imfNote } = await import('@/tabs/literature/Near2030.jsx');
+    const { SURPRISE_YEAR } = await import('@/tabs/ai/surprise.js');
+    const { lo, hi, surprise_year: year } = IMF.unchanged_return_gdp_pct;
+    const { default: LiteratureTab } = await import('@/tabs/literature/LiteratureTab.jsx');
+    const { NavProvider } = await import('@/lib/nav.jsx');
+    const { container } = render(<NavProvider><LiteratureTab /></NavProvider>);
+    const card = container.querySelector('#imf-gap').textContent;
+    expect(card).toContain(`two separate calculations give GDP of about +${hi.toFixed(1)}% with labour unchanged, and about +${lo.toFixed(1)}% with UK central’s own change in labour`);
+    if (year === SURPRISE_YEAR) expect(imfNote()).toContain(`about +${hi.toFixed(1)}% with labour unchanged, and about +${lo.toFixed(1)}% with its own change in labour`);
+    for (const t of [card, imfNote()]) expect(t).not.toContain(`+${lo.toFixed(1)}% to +${hi.toFixed(1)}%`);
+  });
   it('M5: the OBR row leads with the assumed clock, both sizes from lib/obrOverlap.js', async () => {
     const { NEAR_ROWS } = await import('@/tabs/literature/Near2030.jsx');
     const { ADOPTION, CALENDAR, OBR_YEAR_ONE } = await import('@/lib/obrOverlap.js');

@@ -106,7 +106,7 @@ export const INPUTS = [
 
 // The table row's short line (at most 12 words) for each input; the full
 // derivation above (`how`, `note`) is the row's detail, word for word.
-// `scen`: the scenario file's own note for that input (surprise2028.json
+// `scen`: the scenario file's own note for that input (the active set's data file,
 // scenarios[].sources), which the detail also prints: its one home since the
 // scenario cards stopped repeating it.
 const SHORT = {

@@ -50,7 +50,7 @@ const PAPER_DRAFT = `${REPO}/blob/paper/first-draft/paper/main.tex`;
 const ONS_WEALTH = 'https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/april2018tomarch2020';
 
 // Who gains: consumption-equivalent welfare change by birth year and
-// lifetime-earnings group, UK central only, from cohorts2028.json (written
+// lifetime-earnings group, UK central only, from the active set's cohort file (written
 // by paper/cohort_welfare.py --json). With Closure = Both, the tiles and the
 // chart show each closure (two rows, two panels on one y-axis); the Why
 // cards stay with some foreign capital. The headline is the share of adults
@@ -247,7 +247,7 @@ export function cell(closure, rule, arm) {
 // The main arm solved with debt-neutral transfers kept on to the horizon,
 // measured against a no-shock path solved under the same rule (the paper's
 // "solved to the horizon" row, UK central, some foreign capital). Read from the
-// `dnfull` block of cohorts2028.json, which paper/cohort_welfare.py --json
+// `dnfull` block of the active set's cohort file, which paper/cohort_welfare.py --json
 // writes once that block is committed: {ready, closure, rule, arm, range:
 // {joint_losing_pct, no_bequest_losing_pct, ...: [low, high] over the two
 // extensions past the last solved year]}}. Until the block is in the data,
@@ -526,7 +526,7 @@ export function HeadlineBoth({ rule, arm, measure = 'M' }) {
 // (the surprise file of the cohort's own year, lib/dataKeys.js cohortGap;
 // UK central, headline year): the interest rate and the
 // pay rate for the arm, closure and rule in view, and aggregate consumption
-// in the shock year (cohorts2028.json). Every direction word and arrow on
+// in the shock year (the active set's cohort file). Every direction word and arrow on
 // the cards is computed from these signs.
 const SURPRISE_ARM = { tfp: 'tfp', zfixed: 'tz', stress: 'ss' };
 export function whySigns(cl, rule, arm) {

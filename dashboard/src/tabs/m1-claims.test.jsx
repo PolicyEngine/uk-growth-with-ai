@@ -167,6 +167,30 @@ for (const [name, D] of Object.entries(FILES)) {
         }
     });
 
+    it('the consumption tile says government spending rises only up to the year the debt rule cuts it', async () => {
+      await pickFile(D);
+      const { consumptionWords, spendingWords } = await import('@/tabs/ai/Landing.jsx');
+      let cuts = 0;
+      for (const sid of SIDS)
+        for (const cl of CLS) {
+          const w = consumptionWords(sid, cl);
+          if (!w?.why) continue;
+          const run = D.years.filter((y) => y >= D.surprise_year && y <= w.end);
+          const cut = run.find((y) => g(D, sid, 'tfp', cl, 'G_Y_pp', y) < -0.005);
+          const words = spendingWords(sid, cl, w.end);
+          expect(words, `${sid} ${cl}`).toBe(cut ? ` as households save more and, until ${cut}, government spending rises` : ' as households save more and government spending rises');
+          // up to then spending keeps its share of a GDP above the path, so it is above the path too
+          for (const y of run.filter((x) => !cut || x < cut)) {
+            expect(Math.abs(g(D, sid, 'tfp', cl, 'G_Y_pp', y))).toBeLessThan(0.005);
+            expect(g(D, sid, 'tfp', cl, 'Y', y)).toBeGreaterThan(0);
+          }
+          if (cut) cuts += 1;
+        }
+      // 2028 set: three runs reach the debt rule's first year; 2027 set: none
+      if (name === '2028') expect(cuts).toBe(3);
+      if (name === '2027') expect(cuts).toBe(0);
+    });
+
     it('R3-17: the pay line says "falls slightly in the shock year" only where pay falls in that year alone; consumption never "through" a year it is above', async () => {
       await pickFile(D);
       const { payWords } = await import('@/tabs/story/part2/caveats.js');

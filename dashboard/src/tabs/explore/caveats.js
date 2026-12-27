@@ -1,5 +1,5 @@
 // Caveats from the economics review of round 1 (16 Nov 2026), each computed
-// from surprise2028.json so it follows the pickers and a rerun that moves a
+// from the active set's data file so it follows the pickers and a rerun that moves a
 // sign changes the words. Explanations only: no model output is changed.
 // Each function returns plain values; the cards word them as short items.
 import { S, YEARS, HEADLINE_YEAR, SURPRISE_YEAR, LATE_YEAR, SCENARIOS, ARMS, CENTRAL, BOUND, resultAt } from '@/tabs/ai/surprise.js';
@@ -9,7 +9,7 @@ const SENS = 'zk0.5';
 const at = (r, v, y = HEADLINE_YEAR) => (r?.status === 'done' ? r.gaps[v]?.[YEARS.indexOf(y)] ?? null : null);
 const sensCell = (sid, arm) => S.sensitivity?.[SENS]?.results?.[sid]?.[arm] ?? null;
 
-// The project's 2028 investment flag: an investment gap above the old
+// The project's shock-year investment flag: an investment gap above the old
 // 2026-start design's +17% (analysis/surprise/expectations.json
 // i_jump_flag_pct; docs/surprise_2028.md, "The sanity gate"). Flagged and
 // reported, never failed. docs/redesign/real-world-plausibility.md rates a
@@ -99,8 +99,8 @@ export function belowThrough(sid, cl, v = 'C', rule = 'common') {
 }
 
 // Is the shock year's fall in debt/GDP the denominator alone? The debt stock
-// is set before the shock (docs/surprise_2028.md: B, D carry over from
-// 2027), so with debt unchanged the ratio falls by the path's ratio times
+// is set before the shock (docs/surprise_2028.md, the design both sets follow: B, D carry over
+// from the year before), so with debt unchanged the ratio falls by the path's ratio times
 // GDP's rise: ref × (1/(1+ΔY) − 1). True when the model's gap is a fall and
 // equals that within 0.02pp.
 export function debtDipIsDenominator(sid, cl, rule = 'common') {

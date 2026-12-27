@@ -1,8 +1,8 @@
-# UK calibration of the AI scenarios (2028-surprise rerun)
+# UK calibration of the AI scenarios
 
 Decision (Vahid, 12 Nov 2026): the headline scenarios are calibrated to UK sources. Korinek et al.'s US "substantial" case is kept as a labelled upper scenario. Machine-readable targets are in `analysis/surprise/uk_targets.json`. Source texts and locations are as in `docs/literature_comparison.md`. "(derived here)" marks arithmetic or inference done for this study, not a figure printed in the source.
 
-**Timing.** AI is an unanticipated shock from 2028. The γ and Z ramp weights are 0, 0.25, 0.5, 0.75 and 1 over 2027–2031, so 2028–2031 are adoption years 1–4. Every target is the level reached in **year 4 (2031)**.
+**Timing.** The dates in this note are those of the 2028 set, for which it was written and which is kept as a comparison. The main results are now the 2027 set: the same inputs, one year earlier, reached in its year 4, 2030 (`docs/surprise_2027.md`). In the 2028 set, AI is an unanticipated shock from 2028. The γ and Z ramp weights are 0, 0.25, 0.5, 0.75 and 1 over 2027–2031, so 2028–2031 are adoption years 1–4. Every target is the level reached in **year 4 (2031)**.
 
 **Mapping to the model.** At ε = 1 the labour share is 1 − γ, which is 0.65 at baseline. A fall of f points gives γ₁ = 0.35 + f/100. The TFP target is output at the baseline's inputs, with Z solved jointly with γ, as in `share_shift_tfp`.
 
@@ -68,8 +68,6 @@ UK sources give **one labour-share path each**, not a range:
 - High +1.6%: the OBR's 0.8pp alternative, inside the IMF risk-matrix range.
 
 **Sources for the OBR figures.** Chart B.4 was read off BP9's own vector data (18 Nov 2026; `notes` in `analysis/surprise/uk_targets.json`). The FRS 2026 Box 4.1 restates the central 0.2pp and the range from "less than 0.1" to "up to 0.8".
-
-**The 2027 set.** This note is written for the 2028 set, whose ramp ends in year 4 (2031). The 2027 set uses the same inputs and reaches them in its year 4, 2030 (`docs/surprise_2027.md`).
 
 ## 3. Upper scenario, kept separately
 

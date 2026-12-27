@@ -242,15 +242,15 @@ export function HeadlineTiles({ sid }) {
   // consumption: the run below the path from the shock (consumptionWords),
   // "as households save more" only where the interest rate and investment
   // are up (its `why`), with government spending rising with GDP under
-  // the common rule these tiles show (results review sign-off, follow-up
-  // 1); else its side of the path in the headline year
+  // the common rule these tiles show, until the debt rule cuts it
+  // (spendingWords; results review sign-off, follow-up 1); else its side of the path in the headline year
   const cGloss =
     cH == null
       ? null
       : cw
         ? cw.end >= HEADLINE_YEAR
-          ? `below the path to ${cw.end}${cw.why ? ' as households save more and government spending rises' : ''}`
-          : `below the path to ${cw.end}${cw.why ? ' as households save more and government spending rises' : ''}, then ${cH > 0.005 ? 'above' : 'about on it'}`
+          ? `below the path to ${cw.end}${cw.why ? spendingWords(sid, cl, cw.end) : ''}`
+          : `below the path to ${cw.end}${cw.why ? spendingWords(sid, cl, cw.end) : ''}, then ${cH > 0.005 ? 'above' : 'about on it'}`
         : Math.abs(cH) < 0.005
           ? `on the path in ${HEADLINE_YEAR}`
           : `${cH > 0 ? 'above' : 'below'} the path in ${HEADLINE_YEAR}`;
@@ -364,11 +364,20 @@ export function consumptionWords(sid, cl) {
   }
   return { head, why: why && end < HEADLINE_YEAR ? `At first, h${why.slice(1)}` : why, end, cH };
 }
+// Why consumption is below the path, for the tile: households save more, and
+// government spending rises with GDP. The debt rule cuts spending in its
+// first year, so where the run reaches a year in which spending is a smaller
+// share of GDP than on the path (G_Y_pp), the words say until when it rises.
+export function spendingWords(sid, cl, end) {
+  const cut = YEARS.find((y) => y >= SURPRISE_YEAR && y <= end && gap(sid, 'tfp', cl, 'G_Y_pp', y) < -0.005);
+  return cut ? ` as households save more and, until ${cut}, government spending rises` : ' as households save more and government spending rises';
+}
 // The late year beside the headline year (Fable round 7, S2): the headline
 // year is national income's best year and pay's worst in the main case,
 // and the hero's fan runs on to the late year, so one line gives the three
 // figures there too. Values only, so it is true in every cell; "still"
-// only where GDP's gap is within 0.05pp of its headline-year value. Each
+// only where GDP's gap is within 0.05pp of its headline-year value. The
+// late year is the debt rule's first, so the line says so. Each
 // part carries its value and data path (check_numbers). null while any of
 // the three is pending, or when the late year is the headline year.
 export const LATE_STILL_PP = 0.05;
@@ -384,7 +393,7 @@ export function lateWords(sid, cl) {
   const still = yH != null && Math.abs(y - yH) < LATE_STILL_PP && Math.abs(y) > 0.005 && fmt(y) === fmt(yH) ? 'still ' : '';
   const path = (v) => `results.${sid}.tfp.${cl}.gaps.${v}.${LATE_YEAR}`;
   const parts = [
-    { text: `By ${LATE_YEAR}, GDP is ${still}` },
+    { text: `By ${LATE_YEAR}, when the model’s debt rule starts, GDP is ${still}` },
     { text: fmt(y), path: path('Y') },
     { text: '; national income is ' },
     { text: fmt(n), path: path('NNI') },
