@@ -11,7 +11,8 @@
 // f = { y, dy, V, jumped, up, rail() }: the page's scroll position, the move
 // since the last frame, the viewport height, `jumped` (the first run of a
 // subscriber, a move of more than half a screen in one frame, a nav link in
-// the last 1.5s, or a fast scroll: more than half a screen within 150ms),
+// the last 1.5s, a fast scroll: more than half a screen within 150ms, or a
+// page restored or already scrolled as it loads: `restoring` below),
 // `up` (scrolled up by hand, not a jump) and rail() (the story rail's
 // bottom, read once per frame).
 //
@@ -80,16 +81,21 @@ function railReader() {
 // first paint, and in steps as the page grows, so no single step is a jump):
 // any move in the first RESTORE ms after the loop starts, before the reader
 // has touched the wheel, a key, a pointer or the screen, is a landing.
+// A page already scrolled when the loop starts (the scroll came before
+// React mounted) makes no move at all after it (dy 0): the phone layout
+// mounts under the reader and brings a scene into view. So on such a page
+// every frame of that window is a landing, moved or not.
 const RESTORE = 2500;
 let startedAt = 0;
+let startY = 0;
 let touched = false;
-export const restoring = () => !touched && now() - startedAt < RESTORE;
+const restoring = (dy) => (dy !== 0 || startY > 0) && !touched && now() - startedAt < RESTORE;
 
 function frameInfo(first) {
   const y = window.scrollY;
   const V = window.innerHeight;
   const dy = y - lastY;
-  const jumped = first || Math.abs(dy) > 0.5 * V || navRecent() || fastRecent(V) || (dy !== 0 && restoring());
+  const jumped = first || Math.abs(dy) > 0.5 * V || navRecent() || fastRecent(V) || restoring(dy);
   return { y, dy, V, jumped, up: dy < 0 && !jumped, rail: railReader() };
 }
 
@@ -141,6 +147,7 @@ function start() {
   if (started || typeof window === 'undefined') return;
   started = true;
   lastY = window.scrollY;
+  startY = lastY;
   startedAt = now();
   const touch = () => {
     touched = true;
