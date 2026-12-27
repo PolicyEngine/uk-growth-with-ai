@@ -14,7 +14,7 @@ import { primaryClosure } from '@/tabs/ai/lines.js';
 import { iconFor } from '@/lib/concepts.js';
 import { useSvgScale } from '@/lib/svgScale.js';
 import { payCaveat, payWhy, payWords } from '@/tabs/story/part2/caveats.js';
-import { LateLine, incomeNotes, signCaveat } from '@/tabs/ai/Landing.jsx';
+import { LateLine, incomeNotes, overlapWords, signCaveat } from '@/tabs/ai/Landing.jsx';
 import { BOUND, CHART_START as START_YEAR, HEADLINE_YEAR, LATE_YEAR, S, SCENARIOS, SCENARIO_COUNT_WORD, SCEN_NAME, SURPRISE_YEAR, YEARS, fmt, gap } from '@/tabs/ai/surprise.js';
 
 // The first screen: the story's first question, then one result unit on
@@ -310,6 +310,7 @@ export default function Hero() {
   const lines = heroSeries(cl);
   const sel = lines.find((l) => l.id === sid);
   const stats = sel ? heroStats(sid, cl) : null;
+  const overlap = overlapWords(sid, cl);
   const closure = cl === BOUND ? 'no foreign capital' : 'some foreign capital';
   return (
     <section id="story-hero" className="story-hero hf" aria-labelledby="story-q">
@@ -411,6 +412,17 @@ export default function Hero() {
                 </div>
               ))}
             </dl>
+          ) : null}
+          {/* national income's sign turns on how much of the gain the
+              forecast path already has: the solved figure if it is all there */}
+          {stats && overlap ? (
+            <p className="hf-overlap">
+              {overlap.lead}
+              <span className="hf-num" data-path={overlap.path}>
+                {fmt(overlap.x)}
+              </span>
+              {overlap.rest}
+            </p>
           ) : null}
           {/* the same three figures in the late year, where the fan ends
               (Fable round 7, S2: the headline year is national income's
