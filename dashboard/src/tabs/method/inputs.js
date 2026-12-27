@@ -97,7 +97,7 @@ export const INPUTS = [
   { id: 'in-common-rule-debt-rule-from-2036', group: 'Fiscal rules and solver', part: 'macro', input: `Common rule; debt rule from ${LATE_YEAR}`, value: 'tG1 = 10', kind: 'choice', how: 'The macro model’s default is 4. Not an OBR rule.', src: ['tg1', 'rerunNote'] },
   { id: 'in-fixed-spending', group: 'Fiscal rules and solver', part: 'macro', input: 'Fixed spending', value: '—', kind: 'choice', how: 'A choice on Explore; no OBR source is cited for it.', src: ['fiscalRules'] },
   { id: 'in-debt-neutral-transfers', group: 'Fiscal rules and solver', part: 'macro', input: 'Debt-neutral transfers', value: `Debt on path ${SURPRISE_YEAR + 1}–${LATE_YEAR}`, kind: 'choice', how: 'Households receive or pay the fiscal effect through transfers.', src: ['fiscalRules'] },
-  { id: 'in-debt-repricing-speed-sensitivity', group: 'Fiscal rules and solver', part: 'macro', input: 'Debt repricing speed (sensitivity)', value: '—', kind: 'external', how: 'The OBR’s October 2026 debt interest ready reckoner: 26% in year one, 50% by year six.', src: ['efoOct', 'debtNote'] },
+  { id: 'in-debt-repricing-speed-sensitivity', group: 'Fiscal rules and solver', part: 'macro', input: 'Debt repricing speed (sensitivity)', value: '—', kind: 'external', how: 'The OBR’s October 2026 debt interest ready reckoner: 25% in year one, 49% by year six.', src: ['efoOct', 'debtNote'] },
   { id: 'in-solver-and-gate-tolerances', group: 'Fiscal rules and solver', part: 'macro', input: 'Solver and gate tolerances', value: '10⁻⁴; 10⁻³', kind: 'choice', how: 'Gate: 10⁻⁴ for GDP, capital and debt/GDP, 10⁻³ for the rest.', src: ['contGate', 'fiscalRules'] },
   // household study
   { id: 'in-employees-displaced-survivors-wage-rise', group: 'Household study', part: 'households', input: 'Employees displaced; survivors’ wage rise', value: 'Study inputs', kind: 'external', how: 'Doorley et al. (2026), who take them from a Goldman Sachs scenario exercise.', src: ['doorley'] },
@@ -128,7 +128,7 @@ const SHORT = {
   [`Common rule; debt rule from ${LATE_YEAR}`]: ['The macro model’s default is 4; not an OBR rule', null],
   'Fixed spending': ['A choice on Explore; no OBR source is cited', null],
   'Debt-neutral transfers': ['Households receive or pay the fiscal effect as transfers', null],
-  'Debt repricing speed (sensitivity)': ['OBR ready reckoner: 26% in year one, 50% by year six', null],
+  'Debt repricing speed (sensitivity)': ['OBR ready reckoner: 25% in year one, 49% by year six', null],
   'Solver and gate tolerances': ['10⁻⁴ for GDP, capital and debt/GDP; 10⁻³ for the rest', null],
   'Employees displaced; survivors’ wage rise': ['Doorley et al. (2026), from a Goldman Sachs scenario exercise', null],
 };
