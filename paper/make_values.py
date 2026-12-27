@@ -1118,8 +1118,10 @@ def check_claims(R: dict, v: Values) -> None:
                 fail.append(f"'the main arm's wage level rises over the window' fails: {sc} {cl}")
             if cl == "zk0" and (abs(pay["tfp"][0]) < 0.05) != (sc in ("uk_high", "korinek")):
                 fail.append(f"'at 0 the wage level is flat in {SHOCK} in UK high and the upper case' fails: {sc}")
-            if sc == "korinek" and not (sum(pay["zfixed"]) < 0 and sum(pay["stress"]) < 0):
-                fail.append(f"'without an output gain the upper case's wage level falls' fails: {cl}")
+            for a in ("zfixed", "stress"):
+                lower = math.prod(1 + x / 100 for x in pay[a]) < 1
+                if lower != (sc == "korinek" or (sc == "uk_high" and (a, cl) != ("zfixed", "zk0.1"))):
+                    fail.append(f"'which no-gain arms have a lower wage level in {HEAD}' fails: {sc} {a} {cl}")
             if not m["tfp"]["Gni"] > max(m["zfixed"]["Gni"], m["stress"]["Gni"]):
                 fail.append(f"'the two other arms bound the main arm's GNI from below' fails: {sc} {cl}")
             if not m["tfp"]["Gdp"] > m["zfixed"]["Gdp"]:
@@ -1282,12 +1284,14 @@ def check_claims(R: dict, v: Values) -> None:
     # debt, main arm at 0.1: negative in the headline year and positive by 2036 in every scenario
     for sc in SCEN:
         r_ = R["zk0.1"]["arms"][(sc, "")]["tfp"]
-        if r_ is not None and not (debt_pp(r_, R["zk0.1"]["ref"], HEAD) < 0 < debt_pp(r_, R["zk0.1"]["ref"], DEBT_RULE)):
-            fail.append(f"'main-arm debt gap negative in {HEAD}, positive by {DEBT_RULE}' fails: {sc}")
+        if r_ is not None and not (debt_pp(r_, R["zk0.1"]["ref"], HEAD) < 0 < debt_pp(r_, R["zk0.1"]["ref"], LAST_FLOW)):
+            fail.append(f"'main-arm debt gap negative in {HEAD}, positive by {LAST_FLOW}' fails: {sc}")
     # UK central first; the others later
     if not all(int(v[f"{SCEN[sc]}MainDebtFirstPosCentral"]) >= int(v["UkCentralMainDebtFirstPosCentral"])
                for sc in ("uk_high", "korinek")):
         fail.append("'debt turns positive later in UK high and the upper case' fails")
+    if v["UkLowMainDebtFirstPosCentral"] != v["UkCentralMainDebtFirstPosCentral"]:
+        fail.append("'debt turns positive in the same year in UK low and UK central' fails")
     # Korinek bound: the parts named in the text sum to the total
     parts = sum(float(v[k + "Abs"]) * (1 if v[k + "Dir"] == "above" else -1) for k in (
         "KorinekMainBoundTaxPayroll", "KorinekMainBoundTaxIncome", "KorinekMainBoundTaxBusiness",
