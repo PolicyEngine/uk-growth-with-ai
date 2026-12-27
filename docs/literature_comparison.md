@@ -167,7 +167,7 @@ Published figures as read in November (Section 1 gives the dates).
 |---|---|---|
 | PwC for GO-Science (A13) | +2.98% of GDP by 2035, quoted as an increase | the same figure, read from Table 5.2 as growth from the 2023 level, not a gap against a path without AI |
 | Acemoglu (B3) | average wage about +0.8% and +1.0%, Table 1 at p.41 | +0.77% to +1.01%, Table 1 at p.39. NBER refused automated access on 26 December, so the page is not settled |
-| OBR productivity upside (A4) | borrowing £50bn lower in 2030-31 with productivity growth of 1.5% (March 2026 EFO ¶1.21) | nominal GDP +2.6% and receipts +£44bn in 2030-31 with productivity growth 0.4pp a year higher (November 2025 EFO ¶7.27, ¶7.29). These are figures from two documents; whether they are one scenario was not checked |
+| OBR productivity upside (A4) | borrowing £50bn lower in 2030-31 with productivity growth of 1.5% (March 2026 EFO ¶1.21) | nominal GDP +2.6% and receipts +£44bn in 2030-31 with productivity growth 0.4pp a year higher (November 2025 EFO ¶7.27, ¶7.29). These are figures from two documents; whether they are one scenario was not checked. The November version of Section 3.6 put the upside at +0.5pp a year with no page; it now gives the 1.5% that A4 quotes |
 | NIESR (A24) | Box A at pp.15–17 | Box A at pp.15–20, with the UK result at p.17 |
 | DSIT | only the January 2026 labour-market assessment (A17), which gives no government estimate | also the AI Skills Boost explainer: +£55bn to +£140bn of GVA in 2030 |
 
@@ -267,7 +267,7 @@ No UK source publishes an investment response to AI. The BoE reports that AI-rel
 | OBR FRS 2026 Box 4.1 (A2) | wages and salaries −20pp of GDP, GDP unchanged | 45 years | tax "nearly 4 percentage points" of GDP lower | −0.19pp of GDP per point of share fall |
 | OBR November 2025 EFO rates (A4) | — | — | effective rates about 40% on labour income, 17% on profits | −0.23pp per point |
 | OBR March 2026 displacement (A1) | share about −0.7pp (ours), GDP unchanged | to 2030-31 | receipts −£6bn a year (0.16% of 2030-31 GDP in the October 2026 EFO); debt +1.3% of GDP | debt +1.86pp per point of share fall |
-| OBR productivity upside (A4) | productivity growth +0.5pp a year | 2030-31 | borrowing £50bn lower | — |
+| OBR productivity upside (A4) | productivity growth of 1.5% | 2030-31 | borrowing £50bn lower | — |
 | OBR FRS 2026, higher-productivity variant with primary spending a constant share of GDP (¶5.17 and ¶5.20, p.114–115) | productivity growth +0.4pp a year; interest rates assumed unchanged | to 2075-76 | "only a small difference in the debt trajectory compared to the baseline" | sign: debt slightly lower |
 | Penn Wharton (B2) | TFP +1.5% by 2035 | 2026–2035 | deficits $400bn lower | sign: debt lower |
 | Brollo et al. (B26), advanced economies | — | 2018 | average tax burden on labour "almost 10 percentage points" above that on capital | −0.10pp per point (ours) |
