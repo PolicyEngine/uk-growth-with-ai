@@ -8,7 +8,7 @@ import S from '@/lib/activeData.js';
 import { COHORTS as CO } from '@/lib/dataKeys.js';
 import { NavProvider } from '@/lib/nav.jsx';
 import ClosureSlope, { slopeNote, slopeRows, SLOPE_MEASURES } from '@/tabs/explore/ClosureSlope.jsx';
-import ResultsTab, { shownInvestFlags, I_RECORD_PCT } from '@/tabs/ai/ResultsTab.jsx';
+import ResultsTab, { investmentFinding, shownInvestFlags, I_RECORD_PCT } from '@/tabs/ai/ResultsTab.jsx';
 import { I_FLAG_PCT } from '@/tabs/explore/caveats.js';
 import { ARM_COLOR } from '@/tabs/ai/surprise.js';
 import { versionName } from '@/lib/versionColors.js';
@@ -230,6 +230,32 @@ describe('the investment caveat names the cell on screen', () => {
     expect(x).toBeGreaterThanOrEqual(I_RECORD_PCT);
     expect(x).toBeLessThanOrEqual(I_FLAG_PCT);
     expect(Math.round(x)).toBe(15);
+  });
+});
+
+// Issue 16: the reason for the first-year jump is on the chart itself,
+// only where investment is above the path that year in every line shown,
+// and the lead stays within 25 words.
+describe('the investment chart says why investment jumps', () => {
+  const i = S.years.indexOf(S.surprise_year);
+  const why = `It jumps in ${S.surprise_year}: the model omits adjustment costs.`;
+  const arms = S.arms.map((a) => a.id);
+  for (const s of S.scenarios)
+    it(`${s.id}: gated on the data, every closure and rule`, () => {
+      for (const closure of ['central', 'closed', 'both'])
+        for (const rule of ['common', 'fixed', 'dn']) {
+          const cls = closure === 'both' ? ['zk0', 'zk0.1'] : closure === 'closed' ? ['zk0'] : ['zk0.1'];
+          const res = (rule === 'common' ? S.results : S.rules[RULE_KEY[rule]].results)[s.id];
+          const xs = cls.flatMap((cl) => arms.map((a) => res?.[a]?.[cl])).filter((r) => r?.status === 'done').map((r) => r.gaps.I[i]);
+          const lead = investmentFinding(s.id, arms, closure, rule) ?? '';
+          expect(lead.includes(why), `${closure} ${rule}`).toBe(xs.length > 0 && xs.every((x) => x > 0));
+          expect(lead.split(/\s+/).length, lead).toBeLessThanOrEqual(25);
+        }
+    });
+  it('is drawn above the chart, outside More info', () => {
+    const { container } = wrap(<ResultsTab sub="economy" />, 'tab=explore');
+    fireEvent.click(container.querySelector('[data-measure="I"]'));
+    expect(container.querySelector('#economy-chart .card-finding').textContent).toContain(why);
   });
 });
 

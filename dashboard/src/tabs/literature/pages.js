@@ -9,7 +9,7 @@ export const PDF_PAGE = {
   'obr-bp9': 50,
   'obr-efo-mar26-unemployment': 35,
   'obr-efo-mar26-wage': 35,
-  'obr-efo-mar26-debt': 105,
+  'obr-efo-mar26-debt': 106,
   'obr-frs26': 91,
   'boe-mpr-nov26-expected': 59,
   'boe-mpr-nov26-sofar': 59,
