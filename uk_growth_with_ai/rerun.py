@@ -50,6 +50,19 @@ ZETA_D = 0.4
 WORLD_INT_RATE_ANNUAL = 0.02
 
 
+def sensitivity_settings(env=None) -> dict:
+    """run_arm settings a sensitivity set changes, from the environment:
+    UGAI_G_Y_ANNUAL (the path's productivity growth) and UGAI_WORLD_RATE (annual
+    world interest rate).  Unset, the committed values.  A sensitivity set needs its
+    own baseline, output and work directories (docs/sensitivity_2027.md)."""
+    env = os.environ if env is None else env
+    g, w = env.get("UGAI_G_Y_ANNUAL"), env.get("UGAI_WORLD_RATE")
+    out = {"g_y_annual": float(g) if g else G_Y_ANNUAL}
+    if w:
+        out["world_int_rate"] = float(w)
+    return out
+
+
 def closure_record(rec, closure_label=None) -> dict:
     """The capital-account closure of one solve record, as a dict.
 
@@ -289,7 +302,7 @@ def run_step(outdir, closure, stage, work, prior_dir=None) -> dict | None:
     TPI, SS, api, Client, LocalCluster = handles
     work = Path(work) / closure
     zk = CLOSURES[closure]
-    settings = {"tG1": TG1, "g_y_annual": G_Y_ANNUAL, "g_n_source": "vendored",
+    settings = {"tG1": TG1, **sensitivity_settings(), "g_n_source": "vendored",
                 "zeta_K": zk, "pretp": True, "splice": True}
     client = Client(LocalCluster(processes=False, n_workers=1, threads_per_worker=4,
                                  dashboard_address=None))
