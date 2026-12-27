@@ -286,7 +286,7 @@ def payroll_pp(rec, ref, y, tau):
 
 def pay_growth(rec) -> list:
     """The real wage's growth on the year before, %, re-trended with e^{g_y} as in the paper's
-    production function.  The dashboard's own pay_growth uses 1 + g_y, 0.005pp a year less."""
+    production function."""
     w, g = rec["series"]["w"], math.exp(rec["g_y_annual_used"])
     return [None] + [(w[i] / w[i - 1] * g - 1) * 100 for i in range(1, len(w))]
 
@@ -374,6 +374,54 @@ def emit_grid(v: Values, R: dict) -> None:
                 v.signed(f"{pre}TaxPerPp{cw}",
                          m["TaxGdpPp"] / sp.scenario_grid()[sc]["labour_share_fall_pp"],
                          fmt_signed="{:+.3f}", fmt_abs="{:.2f}")
+
+
+def emit_net_input(v: Values, R: dict, fails: list) -> None:
+    """UK central's headline-year GNI gap at the productivity input left after each reading of
+    the OBR's curves: linear in ln Z between the committed arms (same gamma, different Z), and
+    along the technology-unchanged-to-main line below the lowest arm.  No solve."""
+    tfp = sp.scenario_grid()["uk_central"]["tfp_gain"] * 100
+    gni, lowest = {}, {}
+    for cl, (cw, _) in CLOSURES.items():
+        a, ref = R[cl]["arms"][("uk_central", "")], R[cl]["ref"]
+        y = {k: pct(a[k], ref, "GNI", HEAD) for k in ARMS}
+        x = {k: math.log(a[k]["Z_terminal"] / a["zfixed"]["Z_terminal"]) for k in ARMS}
+        if not math.isclose(x["tfp"], math.log(1 + tfp / 100), rel_tol=1e-6):
+            fails.append(f"{cl}: Z of the main arm is not the input above technology unchanged")
+        slope = (y["tfp"] - y["zfixed"]) / x["tfp"]
+        lowest[cl] = (math.exp(min(x.values())) - 1) * 100
+
+        def at(net, x=x, y=y, slope=slope):
+            z = math.log(1 + net / 100)
+            if x["stress"] < 0 and x["stress"] <= z < 0:     # inside the stress-test segment
+                return y["zfixed"] + (y["stress"] - y["zfixed"]) * z / x["stress"]
+            return y["zfixed"] + slope * z
+        # how linear: the stress test predicted from the other two arms, in points of GNI
+        miss = abs(y["zfixed"] + slope * x["stress"] - y["stress"])
+        v.put(f"NetInputMissPp{cw}", miss, "{:.3f}" if cl == "zk0.1" else "{:.4f}")
+        v.put(f"NetInputStressInputPct{cw}", abs(math.exp(x["stress"]) - 1) * 100, "{:.2f}")
+        if not miss < 0.005:
+            fails.append(f"{cl}: 'the stress test lies on the line within 0.005 points' fails ({miss:.4f})")
+        for w, y1 in (("Later", OBR_YEAR_ONE + 1), ("", OBR_YEAR_ONE), ("Earlier", OBR_YEAR_ONE - 1)):
+            for c in ("J", "S"):
+                lvl = lambda n: OBR_B4_LEVEL[c][n - 1] if n > 0 else 0.0
+                net = tfp - (lvl(HEAD - y1 + 1) - lvl(SHOCK - y1))
+                gni[cl, w, c] = at(net)
+                v.signed(f"NetInput{w}{c}Gni{cw}", gni[cl, w, c])
+                if cl == "zk0.1":
+                    v.put(f"NetInput{w}{c}Pct", f"{net:.2f}".replace("-", "$-$"))
+                    if net < lowest[cl]:
+                        fails.append("'every reading lies between two committed arms at 0.1' fails")
+                elif (net < lowest[cl]) != ((w, c) in (("", "S"), ("Earlier", "J"), ("Earlier", "S"))):
+                    fails.append("'at the bound three readings lie outside the arms' fails")
+    c, b = ({k[1:]: x for k, x in gni.items() if k[0] == cl} for cl in ("zk0.1", "zk0"))
+    if min(c, key=c.get) != ("Earlier", "S") or max(c, key=c.get) != ("Later", "J"):
+        fails.append("'the net-input range runs from 2025-S to 2027-J' fails")
+    if not (abs(c["", "S"]) < 0.005 and c["Earlier", "S"] < 0
+            and all(x > 0.05 for k, x in c.items() if k not in (("", "S"), ("Earlier", "S")))):
+        fails.append("'at 0.1 above the path on four readings, zero on 2026-S, below on 2025-S' fails")
+    if {k for k, x in b.items() if x > 0} != {("Later", "J"), ("", "J")}:
+        fails.append("'at the bound above the path only on the J-curve from 2026 or 2027' fails")
 
 
 def emit(v: Values, R: dict) -> None:
@@ -674,6 +722,9 @@ def emit(v: Values, R: dict) -> None:
     v.put("ElasticBoundGdpPct", gdp_e, "{:.1f}")
     v.put("ElasticBoundKPct", k_e, "{:.1f}")
     v.put("ElasticBoundGdpOwnLPct", gdp_el, "{:.1f}")
+    emit_net_input(v, R, fails)
+    if fails:
+        raise ResultsError("overlap claims fail: " + "; ".join(fails))
     # capital-supply elasticity, headline year / 2036 / steady state (sanity diagnostics)
     for cl, (cw, _) in CLOSURES.items():
         d = json.loads((OUTDIR / cl / "uk_central_share_shift_tfp_ramp.sanity.json").read_text())
@@ -711,7 +762,7 @@ def emit(v: Values, R: dict) -> None:
     for cl, (cw, _) in CLOSURES.items():
         recs = [R[cl]["cont"]] + [r for x in R[cl]["arms"].values() for r in x.values() if r]
         done_ = cwf.records(cl)[0]   # plus the solves to the horizon (Section 6), where run
-        recs += [done_[k] for k in (cwf.DNFULL_LABEL, cwf.DNFULL_REF_LABEL) if k in done_]
+        recs += [done_[k] for k in (*cwf.DNFULL_LABELS.values(), cwf.DNFULL_REF_LABEL) if k in done_]
         v.put(f"NSolves{cw}", len(recs), "{:.0f}")
         rc = max(r["diagnostics"]["rc_rel_Y_max_abs_interior"] for r in recs)
         eu = max(max(r["diagnostics"]["euler_savings_max"], r["diagnostics"]["euler_labour_max"])
@@ -836,10 +887,12 @@ def check_half(R: dict, H: dict, v: Values) -> None:
         if (d35 < 0) != (sc == "korinek") or not D36(sc, "tfp") > 0:
             fail.append(f"zk0.5: {sc} main-arm {LAST_FLOW} or {DEBT_RULE} debt sign differs from the text")
         rp = [repriced_debt_pp(H["arms"][(sc, "")]["tfp"], ref, y) for y in (LAST_FLOW, DEBT_RULE)]
-        if (max(rp) < 0) != (sc == "korinek") or (min(rp) > 0) != (sc != "korinek"):
+        if sc == "uk_high":      # "too close to zero in 2035 to give a sign", above the path in 2036
+            if not abs(rp[0]) < 0.05 < rp[1]:
+                fail.append(f"zk0.5: UK high's repriced {LAST_FLOW} debt gap is not close to zero, "
+                            f"or its {DEBT_RULE} gap not above the path ({rp})")
+        elif (max(rp) < 0) != (sc == "korinek") or (min(rp) > 0) != (sc != "korinek"):
             fail.append(f"zk0.5: {sc} main-arm repriced debt sign differs from the text ({rp})")
-        if sc == "uk_high" and not 0 < rp[0] < 0.05:
-            fail.append(f"zk0.5: UK high's repriced {LAST_FLOW} debt gap is not close to zero")
         for a in ("zfixed", "stress"):
             if not (M(sc, a)["Wage"] < 0 and D36(sc, a) > 0
                     and debt_pp(H["arms"][(sc, "")][a], ref, LAST_FLOW) > 0):
@@ -906,19 +959,27 @@ TEX = [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("
 
 
 def emit_dnfull(v: Values) -> None:
-    """The debt-neutral-to-the-horizon solve against the matched no-shock reference
-    (UK central, main arm, zeta_K = 0.1), both fills as a range."""
-    pre = "CohMainDnfullCentral"
+    """The debt-neutral-to-the-horizon solves against the matched no-shock reference (UK
+    central), both fills as a range: Coh{Main,Flat}Dnfull{Central,Bound}*.  The text quotes
+    zeta_K = 0.1, where both arms are required; at the bound, macros appear once solved."""
+    for cl, (cw, _) in CLOSURES.items():
+        for a in cwf.DNFULL_LABELS:
+            if cl == "zk0.1" or (cwf.dnfull_available(cl, a) and cwf.dnfull_ready(cl, a)):
+                _emit_dnfull(v, cl, a, f"Coh{ARMS[a]}Dnfull{cw}")
+
+
+def _emit_dnfull(v: Values, cl: str, arm: str, pre: str) -> None:
     cols = (("joint_avg", "Avg", None), ("no_bequest_avg", "NoBeqAvg", None),
             ("joint_losing_pct", "LosingPct", SHARE),
             ("no_bequest_losing_pct", "NoBeqLosingPct", SHARE),
-            ("oldest_losing_on_average", "OldestLosingAge", "{:.0f}"))
-    if not cwf.dnfull_ready("zk0.1"):
-        raise ResultsError("the solve to the horizon or its matched reference is missing")
-    m = cwf.dnfull_measures("zk0.1", "matched")
+            ("oldest_losing_on_average", "OldestLosingAge", "{:.0f}"),
+            ("all_lose_up_to_age", "AllLoseUpToAge", "{:.0f}"))
+    if not cwf.dnfull_ready(cl, arm):
+        raise ResultsError(f"{cl} {arm}: the solve to the horizon or its matched reference is missing")
+    m = cwf.dnfull_measures(cl, "matched", arm)
     for k, kw, fmt in cols:
         xs = [m[f][k] for f in cwf.FILL_PATHS]
-        if k == "oldest_losing_on_average" and all(x is None for x in xs):
+        if k in ("oldest_losing_on_average", "all_lose_up_to_age") and all(x is None for x in xs):
             for lh in ("Lo", "Hi", "Range"):
                 v.put(f"{pre}{kw}{lh}", "none")      # no age loses on average
             continue
@@ -1166,6 +1227,8 @@ def check_claims(R: dict, v: Values) -> None:
                     if (rp < 0) != lower:
                         fail.append(f"'at the OBR's speed debt/GDP is below the path only in the main arm "
                                     f"of UK high and the upper case' fails: {sc} {a} {cl} {y} ({rp:+.2f})")
+                    if (cl, sc, a, y) == ("zk0", "uk_low", "tfp", LAST_FLOW) and not abs(rp) < 0.05:
+                        fail.append(f"'UK low's repriced gap at the bound is close to zero' fails ({rp:+.3f})")
                     if not lower and not 0 < rp / d < 1:
                         fail.append(f"'the rise is smaller but still a rise at the OBR's speed' "
                                     f"fails: {sc} {a} {cl} {y} ({rp / d:.2f})")
@@ -1597,8 +1660,21 @@ def check_cohort_claims(R: dict, CR: dict, v: Values) -> None:
         fail.append("'the usual path moves its own consolidation onto G from 2036' fails: the text "
                     "gives that as the reason for the matched reference")
     if any(m[f]["oldest_losing_on_average"] is None or m[f]["joint_losing_pct"] >= m[f]["no_bequest_losing_pct"]
-           for m in [cwf.dnfull_measures("zk0.1", "matched")] for f in cwf.FILL_PATHS):
+           for m in [cwf.dnfull_measures("zk0.1", "matched", a) for a in cwf.DNFULL_LABELS]
+           for f in cwf.FILL_PATHS):
         fail.append("'in the solve to the horizon more adults lose if bequests are not valued' fails")
+    # technology unchanged to the horizon: an average gain with bequests valued and an average
+    # loss without; more adults lose than in the main arm; the first-order shares are higher
+    zf, mn = (cwf.dnfull_measures("zk0.1", "matched", a) for a in ("zfixed", "tfp"))
+    ch = X["rob"][("dn", "zfixed")]["charged"]
+    for f_ in cwf.FILL_PATHS:
+        z_ = zf[f_]
+        if not z_["no_bequest_avg"] < 0 < z_["joint_avg"]:
+            fail.append("'technology unchanged to the horizon: gain with bequests valued, loss without' fails")
+        if not all(z_[k] > mn[f_][k] for k in ("joint_losing_pct", "no_bequest_losing_pct")):
+            fail.append("'more adults lose with technology unchanged than in the main arm' fails")
+        if not all(min(ch[k]) > z_[k] for k in ("joint_losing_pct", "no_bequest_losing_pct")):
+            fail.append("'the first-order shares were somewhat higher than the solve' fails")
     # 'in the stress test it changes the sign of the average' (central closure)
     Xs = CR["zk0.1"]
     a_c = cwf.averages(Xs["par"], Xs["R"][("", "stress")])["alive_all"]
