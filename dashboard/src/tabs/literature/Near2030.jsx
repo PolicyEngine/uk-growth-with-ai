@@ -96,7 +96,7 @@ function capitalLine() {
   const z = sensGdp();
   const near = nearImf(z) ? ', about the IMF’s' : '';
   const solved = z != null ? ` In a solved sensitivity with far more foreign capital, UK central’s output is ${pct1(z)} above the path${near}.` : '';
-  return `Capital stopping short could explain the gap: at an unchanged return, UK central’s inputs would give about ${pct1(u.hi)} with labour unchanged, and about ${pct1(u.lo)} with its own change in labour (two separate calculations, not model runs).${solved} ${tail}`;
+  return `Capital stopping short could explain the gap: separate arithmetic calculations at an unchanged return give ${pct1(u.hi)} with labour unchanged, ${pct1(u.lo)} with UK central’s labour change.${solved} ${tail}`;
 }
 
 // The overlap note: how much of UK low's and UK central's inputs the OBR's

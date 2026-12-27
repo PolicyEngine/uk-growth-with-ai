@@ -245,8 +245,8 @@ describe('María re-review: Evidence', () => {
     const { NavProvider } = await import('@/lib/nav.jsx');
     const { container } = render(<NavProvider><LiteratureTab /></NavProvider>);
     const card = container.querySelector('#imf-gap').textContent;
-    expect(card).toContain(`two separate calculations give GDP of about +${hi.toFixed(1)}% with labour unchanged, and about +${lo.toFixed(1)}% with UK central’s own change in labour`);
-    if (year === SURPRISE_YEAR) expect(imfNote()).toContain(`about +${hi.toFixed(1)}% with labour unchanged, and about +${lo.toFixed(1)}% with its own change in labour`);
+    expect(card).toContain(`separate arithmetic calculations give GDP +${hi.toFixed(1)}% with labour unchanged, +${lo.toFixed(1)}% with UK central’s labour change`);
+    if (year === SURPRISE_YEAR) expect(imfNote()).toContain(`separate arithmetic calculations at an unchanged return give +${hi.toFixed(1)}% with labour unchanged, +${lo.toFixed(1)}% with UK central’s labour change`);
     for (const t of [card, imfNote()]) expect(t).not.toContain(`+${lo.toFixed(1)}% to +${hi.toFixed(1)}%`);
   });
   it('M5: the OBR row leads with the assumed clock, both sizes from lib/obrOverlap.js', async () => {
