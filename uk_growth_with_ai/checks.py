@@ -456,9 +456,9 @@ def shocked_checks(res, arms, r, ctx=None):
 #    Y - C - I_d - I_g - G - net capital flows + remittances + foreign aid),
 #    as a share of that year's Y. solve.py saves absolute values, so the sign
 #    is lost. Tolerance RC_TOL = 0.1% of GDP in every reported year; any year
-#    from 2027 over it fails, and any over RC_WARN = 0.01% is a WARN (2028
+#    over it fails, and any over RC_WARN = 0.01% is a WARN (2028
 #    sat at ~0.09% in every arm of the files solved before R1-R4).
-#    2026 has the same tolerance. The one exception is a 2026-start file
+#    2026 has the same two limits. The one exception is a 2026-start file
 #    solved without the pre-TP demographics fix (R2, #15; ``_pretp_recorded``),
 #    such as the two in data/legacy: its 2026 error is ~0.95% of GDP in every
 #    arm, so there it is reported as KNOWN and counted in the summary up to
@@ -476,7 +476,7 @@ def shocked_checks(res, arms, r, ctx=None):
 #    inside SHARE_BANDS (wide: they catch sign flips and unit errors, not
 #    calibration choices).
 RC_TOL = 0.1                 # % of GDP, every reported year
-RC_WARN = 0.01               # % of GDP, 2027+: inside tolerance but worth a look
+RC_WARN = 0.01               # % of GDP: inside tolerance but worth a look
 RC_2026_KNOWN_MAX = 1.0      # % of GDP: the #15 residual is ~0.95%; files without R2 only
 X_SHARE_MAX = 6.0            # % of GDP
 X_STEP_WARN = 2.0            # pp of GDP, year on year

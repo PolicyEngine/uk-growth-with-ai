@@ -207,11 +207,12 @@ def test_2026_residual_is_flagged_not_hidden(tmp_path, fixed, capsys):
     assert "1 KNOWN" in out.splitlines()[-1]
 
 
-def test_2026_residual_within_tolerance_is_not_flagged(tmp_path, res, capsys):
+def test_2026_residual_within_tolerance_is_a_warning_not_known(tmp_path, res, capsys):
     _zero_residuals(res)
     res[ARM]["diagnostics"]["rc_first5"][0] = 0.0005 * res[ARM]["Y"][0]   # 0.05%
     code, out = _run_out(tmp_path, res, capsys)
     assert code == 0 and "[KNOWN]" not in out
+    assert f"[WARN] {ARM}: 2026 resource-constraint error 0.050%" in out   # as in later years
 
 
 @pytest.mark.parametrize("share,warned", [(0.0005, True), (0.00005, False)])
