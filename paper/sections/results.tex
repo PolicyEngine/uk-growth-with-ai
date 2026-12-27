@@ -15,6 +15,7 @@ GNI moves less with the closure than GDP does, because at the central closure \g
 \caption{UK central in \genHeadYear{}: three arms at the central closure and the closed-capital bound}
 \label{tab:headline}
 \small
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrrrr}
 \toprule
  & \multicolumn{2}{c}{\Main{}} & \multicolumn{2}{c}{Technology unchanged} & \multicolumn{2}{c}{Stress test} \\
@@ -48,7 +49,7 @@ Debt/GDP, pp, \genDebtRuleYear{} & \genUkCentralMainDebtPpRuleCentral{} & \genUk
 
 \paragraph{Where the extra capital comes from.} The shock raises the marginal product of capital, and capital rises in response in every arm at the central closure and the bound. The closure decides who supplies it. At the central closure about three-quarters of the extra capital in \genHeadYear{} is foreign-owned, the capital response is larger and the rise in the return smaller. At the bound, household saving supplies all of it: capital rises \genUkCentralMainCapitalBoundAbs{} per cent against \genUkCentralMainCapitalCentralAbs{} per cent, and the return rises \genUkCentralMainInterestBpBoundAbs{} basis points against \genUkCentralMainInterestBpCentralAbs{}. The capital-supply elasticity (the change in log capital over the change in the log rental rate) is \genUkCentralElasticityCentral{} at the central closure in \genHeadYear{} and \genUkCentralElasticityBound{} at the bound, rising to \genUkCentralElasticitySsCentral{} and \genUkCentralElasticitySsBound{} in the steady state. Capital is a stock built from saving, and for \genHeadYear{} household saving has had \genYearsShockToHead{} years (\genShockYear--\genYearTwoAfterShock{}) to respond, while the return moved at once. In every scenario's main arm the \genHeadYear{} elasticity is \genElasticityMinCentral--\genElasticityMaxCentral{} at the central closure and \genElasticityMinBound--\genElasticityMaxBound{} at the bound, below the lowest value in \citet[Table~5]{korinek2026}, which is 1 (Section~\ref{sec:limitations}).
 
-\paragraph{The announcement year and the profile.} In \genShockYear{} investment, hours and saving all rise in every arm at the central closure and the bound, and consumption is below the path: in UK central's main arm at the central closure investment is \genUkCentralMainInvestmentShockCentral{} per cent, labour input \genUkCentralMainLabourShockCentral{} per cent and consumption \genUkCentralMainConsumptionShockCentral{} per cent against the path. Households learn that wages will be lower and returns higher, so they work and save more at once. Labour input then turns down as the wage moves further below the path and wealth builds. Table~\ref{tab:paths} gives the year-by-year path. Investment stays high while $\gamma$ and $Z$ are still rising and drops in \genHeadYear{}, when they stop; with no adjustment cost, that profile is a property of the model, not a forecast.
+\paragraph{The announcement year and the profile.} In \genShockYear{} investment, hours and saving all rise in every arm at the central closure and the bound, and consumption is below the path: in UK central's main arm at the central closure investment is \genUkCentralMainInvestmentShockCentral{} per cent, labour input \genUkCentralMainLabourShockCentral{} per cent and consumption \genUkCentralMainConsumptionShockCentral{} per cent against the path. Households learn that wages will be below the path and returns above it, so they work and save more at once. Labour input then turns down as the wage moves further below the path and wealth builds. Table~\ref{tab:paths} gives the year-by-year path. Investment stays high while $\gamma$ and $Z$ are still rising and drops in \genHeadYear{}, when they stop; with no adjustment cost, that profile is a property of the model, not a forecast.
 
 \begin{table}[htbp]
 \centering
@@ -68,6 +69,7 @@ Consumption, \%  & \genPathUkCentralConsumptionRampZero{} & \genPathUkCentralCon
 Investment, \%   & \genPathUkCentralInvestmentRampZero{} & \genPathUkCentralInvestmentShock{} & \genPathUkCentralInvestmentShockPlusOne{} & \genPathUkCentralInvestmentShockPlusTwo{} & \genPathUkCentralInvestmentHead{} & \genPathUkCentralInvestmentLate{} & \\
 Return, bp       & \genPathUkCentralInterestBpRampZero{} & \genPathUkCentralInterestBpShock{} & \genPathUkCentralInterestBpShockPlusOne{} & \genPathUkCentralInterestBpShockPlusTwo{} & \genPathUkCentralInterestBpHead{} & \genPathUkCentralInterestBpLate{} & \\
 Debt/GDP, pp     & \genPathUkCentralDebtPpRampZero{} & \genPathUkCentralDebtPpShock{} & \genPathUkCentralDebtPpShockPlusOne{} & \genPathUkCentralDebtPpShockPlusTwo{} & \genPathUkCentralDebtPpHead{} & \genPathUkCentralDebtPpLate{} & \genPathUkCentralDebtPpRule{} \\
+\quad repriced, OBR speed & & & & & & \genUkCentralMainDebtRepricedLateCentral{} & \genUkCentralMainDebtRepricedRuleCentral{} \\
 \bottomrule
 \end{tabular}
 \par\medskip
