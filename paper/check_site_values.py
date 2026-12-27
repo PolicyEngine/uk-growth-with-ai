@@ -10,6 +10,9 @@ is rounded (to 3 or 4 decimals), so a printed 2-decimal figure can sit on a roun
 it passes only if a value that rounds to the file's figure also rounds to the printed one,
 and every such tie is listed.
 
+The site re-trends the wage level at 1 + g_y and the paper at e^{g_y}; the site's growth rates are
+converted to the paper's definition before the wage-level figures are compared.
+
 Not checked here, because the site's data does not hold them: the 2035 repriced debt gap
 (the site has 2036 only), the capital-supply elasticities, the tax-by-base split, income
 sources by earnings group, the upper case's cohort results and the solution diagnostics.
@@ -23,6 +26,7 @@ from the site's own two files.  make_values.py takes the rest from the solve rec
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
@@ -152,11 +156,14 @@ def results() -> None:
             fall = -SITE["results"][sc]["ss"][cl]["gaps"]["labour_share_pp"][YEAR[HEAD]]
             if f"{sn}StressTaxPerPp{CLOS[cl]}" in PAPER:
                 compare(f"{sn}StressTaxPerPp{CLOS[cl]}Abs", abs(drop / fall))
+        # the site re-trends the wage at 1 + g_y, the paper at e^{g_y} (its equation 1)
+        g_y = float(PAPER["GyAnnualPct"]) / 100
+        retrend = math.exp(g_y) / (1 + g_y)
         growth = []
         for sc in SCEN:
             level = 1.0
             for x in SITE["results"][sc]["tfp"][cl]["pay_growth_pct"][1:YEAR[HEAD] + 1]:
-                level *= 1 + x / 100
+                level *= (1 + x / 100) * retrend
             growth.append(100 * (level - 1))
         compare(f"UkCentralMainWageLevel{CLOS[cl]}", growth[1])
         compare(f"MainWageLevelMin{CLOS[cl]}", min(growth))

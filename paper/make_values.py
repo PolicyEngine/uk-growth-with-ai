@@ -126,6 +126,7 @@ OBR_CENTRAL_BOOST_PP = 0.2                                 # BP9 para B.14; EFO 
 # in dashboard/src/lib/obrOverlap.js, which paper/check_site_values.py compares with these)
 OBR_B4_LEVEL = {"J": (0.03, 0.06, 0.11, 0.19, 0.30, 0.47), "S": (0.03, 0.08, 0.17, 0.33, 0.57, 0.88)}
 OBR_YEAR_ONE = 2026                                        # the calendar year of OBR year 1: assumed here
+OBR_CURVE_BOOST_PP = {"J": 0.1, "S": 0.25}                 # pp a year by year five, BP9 para B.12
 IMF_LONGRUN_SHARE_PP, IMF_LONGRUN_YEARS = 10, 17          # SIP/2026/072 para 44
 KORINEK_T5_WAGE_PCT = {"One": -1.6, "Three": 2.1, "Six": 3.7, "Inf": 5.6}
 SHARE = "share"                      # Values.put format for a % of adults losing
@@ -279,6 +280,13 @@ def tax_pp(rec, ref, y, base="total_tax_revenue"):
 def payroll_pp(rec, ref, y, tau):
     """Employer NICs (tau_payroll on wL), booked inside iit_revenue (frac_tax_payroll = 0)."""
     return tau * (labour_share(rec, y) - labour_share(ref, y)) * 100
+
+
+def pay_growth(rec) -> list:
+    """The real wage's growth on the year before, %, re-trended with e^{g_y} as in the paper's
+    production function.  The dashboard's own pay_growth uses 1 + g_y, 0.005pp a year less."""
+    w, g = rec["series"]["w"], math.exp(rec["g_y_annual_used"])
+    return [None] + [(w[i] / w[i - 1] * g - 1) * 100 for i in range(1, len(w))]
 
 
 def measures(rec, ref, y) -> dict:
@@ -485,7 +493,7 @@ def emit(v: Values, R: dict) -> None:
             v.put(f"{sw}MainDebtFirstPos{cw}", f"{min(pos)}" if pos else "never")
 
     # the wage level: growth over the window on the path and in UK central's main arm
-    grow = lambda r: (math.prod(1 + x / 100 for x in bdd.pay_growth(r)[1:ix(HEAD) + 1]) - 1) * 100
+    grow = lambda r: (math.prod(1 + x / 100 for x in pay_growth(r)[1:ix(HEAD) + 1]) - 1) * 100
     for cl, (cw, _) in CLOSURES.items():
         v.put(f"WageLevelPath{cw}", grow(R[cl]["cont"]), "{:.1f}")
         gs = [grow(R[cl]["arms"][(sc, "")]["tfp"]) for sc in SCEN]
@@ -519,8 +527,9 @@ def emit(v: Values, R: dict) -> None:
     for cl, (cw, _) in CLOSURES.items():
         eff = json.loads((OUTDIR / cl / "uk_central_share_shift_tfp_ramp.sanity.json")
                          .read_text())["diagnostics"][f"effective_rates_{HEAD}"]["reference"]
-        v.put(f"EffLabourPct{cw}", eff["labour"], "{:.1f}")
-        v.put(f"EffCapitalPct{cw}", eff["capital_gross"], "{:.1f}")
+        v.put(f"EffLabourPct{cw}", eff["labour"], "{:.2f}")
+        v.put(f"EffCapitalPct{cw}", eff["capital_gross"], "{:.2f}")
+        v.put(f"EffCapitalNetPct{cw}", eff["capital_net_of_depreciation"], "{:.1f}")
         v.put(f"EffWedgePp{cw}", eff["labour"] - eff["capital_gross"], "{:.1f}")
         v.put(f"EffIncomeFnPct{cw}", eff["labour_excl_payroll"], "{:.1f}")
         v.put(f"PayrollPctGdp{cw}", eff["payroll_pct_gdp"], "{:.1f}")
@@ -569,6 +578,17 @@ def emit(v: Values, R: dict) -> None:
     cal = {c: lvl(c, HEAD - OBR_YEAR_ONE + 1) - lvl(c, SHOCK - OBR_YEAR_ONE) for c in ("J", "S")}
     v.put("ObrCalendarJPct", cal["J"], "{:.2f}")
     v.put("ObrCalendarSPct", cal["S"], "{:.2f}")
+    # the same sum on other first years: a year later (with the shock) and a year earlier
+    alt = {}
+    for w, y1 in (("Later", OBR_YEAR_ONE + 1), ("Earlier", OBR_YEAR_ONE - 1)):
+        v.put(f"ObrYearOne{w}", y1, "{:.0f}")
+        for c in ("J", "S"):
+            alt[w, c] = lvl(c, HEAD - y1 + 1) - lvl(c, SHOCK - y1)
+            v.put(f"ObrCalendar{w}{c}Pct", alt[w, c], "{:.2f}")
+    # the OBR's two curve shapes scaled in proportion to UK high's rate (arithmetic made here)
+    high = {c: lvl(c, n4) * OBR_AI_BOOST_PP["uk_high"] / OBR_CURVE_BOOST_PP[c] for c in ("J", "S")}
+    v.put("UkHighObrScaledJPct", high["J"], "{:.1f}")
+    v.put("UkHighObrScaledSPct", high["S"], "{:.1f}")
     v.put("ImfShareReadLoPp", share(IMF_TFP_Y4_READ[0]), "{:.1f}")
     v.put("ImfShareReadHiPp", share(IMF_TFP_Y4_READ[1]), "{:.1f}")
     v.put("UkCentralShareInputConsistentPp", share(tfp_in), "{:.1f}")
@@ -601,6 +621,10 @@ def emit(v: Values, R: dict) -> None:
             and cal["S"] < 0.5 * grid["uk_high"]["tfp_gain"] * 100):
         fails.append("'over the calendar years the OBR path holds all of UK low's input, most or all of "
                      "UK central's and under half of UK high's' fails")
+    if not (0.45 <= min(alt.values()) / tfp_in <= 0.55 and max(alt.values()) > tfp_in):
+        fails.append("'the other first years give from about half to more than all of UK central's input' fails")
+    if not max(high.values()) < grid["uk_high"]["tfp_gain"] * 100:
+        fails.append("'UK high's ramp lies above both OBR curve shapes scaled to its rate' fails")
     for sc, g in OBR_AI_BOOST_PP.items():   # each scenario's TFP input is its OBR ramp
         if not math.isclose(ramp4(g), grid[sc]["tfp_gain"] * 100, abs_tol=1e-9):
             fails.append(f"{sc} TFP input is not the OBR linear ramp to {g}pp a year by year five")
@@ -1116,7 +1140,7 @@ def check_claims(R: dict, v: Values) -> None:
             # the wage level (the stationary wage re-trended at the run's own growth rate):
             # UK central, every arm: rises every year; main arm: rises every year at 0.1, and
             # over the window at 0, where UK high and the upper case are flat in the shock year
-            pay = {a: bdd.pay_growth(arms[a])[1:ix(HEAD) + 1] for a in ARMS}
+            pay = {a: pay_growth(arms[a])[1:ix(HEAD) + 1] for a in ARMS}
             if sc == "uk_central" and not all(x > 0 for a in ARMS for x in pay[a]):
                 fail.append(f"'UK central's wage level rises every year in every arm' fails: {cl}")
             if cl == "zk0.1" and not min(pay["tfp"]) > 0:
