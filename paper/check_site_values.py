@@ -10,9 +10,13 @@ is rounded (to 3 or 4 decimals), so a printed 2-decimal figure can sit on a roun
 it passes only if a value that rounds to the file's figure also rounds to the printed one,
 and every such tie is listed.
 
-Not in the site's data, so not checked here: the 2035 repriced debt gap (the site has 2036
-only), the capital-supply elasticities, the tax-by-base split, the upper case's cohort
-results and the solution diagnostics.  make_values.py takes those from the solve records.
+Not checked here, because the site's data does not hold them: the 2035 repriced debt gap
+(the site has 2036 only), the capital-supply elasticities, the tax-by-base split, income
+sources by earnings group, the upper case's cohort results and the solution diagnostics.
+Not checked although they could be derived from the site's data: figures read off single
+cohorts (lowest value, peak age, ages at which every group gains, rank flips), differences
+between fiscal rules, and the comparison with the 2028 set, which make_values.py computes
+from the site's own two files.  make_values.py takes the rest from the solve records.
 
     python paper/check_site_values.py        # exit 1 on any mismatch
 """
@@ -79,7 +83,7 @@ def signed(name: str, site: float, file_dp: int | None = None) -> None:
         bad.append(f"{name}Dir: paper {PAPER[name + 'Dir']}, site {site}")
 
 
-def cell(pre: str, c: dict, cw: str, repriced: bool) -> None:
+def cell(pre: str, c: dict, cw: str) -> None:
     g = c["gaps"]
     for name, var in VARS.items():
         if name == "LabourSharePp" and cw == "Half":
@@ -91,8 +95,7 @@ def cell(pre: str, c: dict, cw: str, repriced: bool) -> None:
     signed(f"{pre}InterestBp{cw}", g["r_bp"][YEAR[HEAD]])
     for tag, y in (("", HEAD), ("Late", LATE), ("Rule", RULE)):
         signed(f"{pre}DebtPp{tag}{cw}", g["debt_gdp_pp"][YEAR[y]])
-    if repriced:
-        signed(f"{pre}DebtRepricedRule{cw}", c["debt_gdp_pp_obr_repricing_late"])
+    signed(f"{pre}DebtRepricedRule{cw}", c["debt_gdp_pp_obr_repricing_late"])
 
 
 def results() -> None:
@@ -104,8 +107,8 @@ def results() -> None:
     for sc, sn in SCEN.items():
         for a, an in ARM.items():
             for cl in ("zk0.1", "zk0"):
-                cell(sn + an, SITE["results"][sc][a][cl], CLOS[cl], True)
-            cell(sn + an, SITE["sensitivity"]["zk0.5"]["results"][sc][a], "Half", False)
+                cell(sn + an, SITE["results"][sc][a][cl], CLOS[cl])
+            cell(sn + an, SITE["sensitivity"]["zk0.5"]["results"][sc][a], "Half")
     for rule, suffix in (("debt_neutral", "Dn"), ("fixed_spending", "Fs")):
         for sc, arms in SITE["rules"][rule]["results"].items():
             for a, cls in arms.items():
@@ -123,6 +126,13 @@ def results() -> None:
                           ("InterestBp", "r_bp"), ("DebtPp", "debt_gdp_pp")):
             compare(f"PathUkCentral{name}{role}", c[var][YEAR[y]])
     compare("PathUkCentralDebtPpRule", c["debt_gdp_pp"][YEAR[RULE]])
+    half = SITE["sensitivity"]["zk0.5"]["results"]["uk_central"]["tfp"]["gaps"]
+    for g, cw in ((c, "Central"), (half, "Half")):
+        signed(f"UkCentralMainInvestmentShockPlusOne{cw}", g["I"][YEAR[2028]])
+        signed(f"UkCentralMainInvestmentShockPlusTwo{cw}", g["I"][YEAR[2029]])
+    wage = SITE["results"]["korinek"]["tfp"]["zk0.1"]["gaps"]["w"]
+    compare("KorinekMainWageFirstPosCentral",
+            next(y for y in range(SHOCK, LATE + 1) if wage[YEAR[y]] > 0))
     for cl in ("zk0.1", "zk0"):
         compare(f"UkCentralForeignShareExtraK{CLOS[cl]}",
                 SITE["results"]["uk_central"]["tfp"][cl]["foreign_share_dK_2030"])
@@ -137,6 +147,11 @@ def results() -> None:
                 checked.add(key)
                 if PAPER.get(key) != (str(up[0]) if up else "never"):
                     bad.append(f"{key}: paper {PAPER.get(key)}, site {up[:1]}")
+        for sc, sn in SCEN.items():
+            drop = -SITE["results"][sc]["ss"][cl]["gaps"]["tax_gdp_pp"][YEAR[HEAD]]
+            fall = -SITE["results"][sc]["ss"][cl]["gaps"]["labour_share_pp"][YEAR[HEAD]]
+            if f"{sn}StressTaxPerPp{CLOS[cl]}" in PAPER:
+                compare(f"{sn}StressTaxPerPp{CLOS[cl]}Abs", abs(drop / fall))
         growth = []
         for sc in SCEN:
             level = 1.0

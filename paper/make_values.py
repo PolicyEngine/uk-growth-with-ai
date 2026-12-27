@@ -744,6 +744,8 @@ def emit_half(v: Values, R: dict, H: dict) -> None:
                          fmt_abs="{:.0f}" if k == "InterestBp" else "{:.2f}")
             v.signed(f"{pre}DebtPpRule{cw}", debt_pp(rec, ref, DEBT_RULE))
             v.signed(f"{pre}DebtPpLate{cw}", debt_pp(rec, ref, LAST_FLOW))
+            for tag, y in (("Late", LAST_FLOW), ("Rule", DEBT_RULE)):
+                v.signed(f"{pre}DebtRepriced{tag}{cw}", repriced_debt_pp(rec, ref, y))
             m28 = measures(rec, ref, SHOCK)
             for k in ("Labour", "Consumption", "Investment"):
                 v.signed(f"{pre}{k}Shock{cw}", m28[k])
@@ -784,6 +786,11 @@ def check_half(R: dict, H: dict, v: Values) -> None:
         d35 = debt_pp(H["arms"][(sc, "")]["tfp"], ref, LAST_FLOW)
         if (d35 < 0) != (sc == "korinek") or not D36(sc, "tfp") > 0:
             fail.append(f"zk0.5: {sc} main-arm {LAST_FLOW} or {DEBT_RULE} debt sign differs from the text")
+        rp = [repriced_debt_pp(H["arms"][(sc, "")]["tfp"], ref, y) for y in (LAST_FLOW, DEBT_RULE)]
+        if (max(rp) < 0) != (sc == "korinek") or (min(rp) > 0) != (sc != "korinek"):
+            fail.append(f"zk0.5: {sc} main-arm repriced debt sign differs from the text ({rp})")
+        if sc == "uk_high" and not 0 < rp[0] < 0.05:
+            fail.append(f"zk0.5: UK high's repriced {LAST_FLOW} debt gap is not close to zero")
         for a in ("zfixed", "stress"):
             if not (M(sc, a)["Wage"] < 0 and D36(sc, a) > 0
                     and debt_pp(H["arms"][(sc, "")][a], ref, LAST_FLOW) > 0):
