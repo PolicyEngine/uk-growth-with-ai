@@ -2,15 +2,17 @@
 
 Independent review of every finished solve on `rerun/surprise-2028` at `a657e6d` (12 Nov 2026, 18:04).
 
-> **The live results are the 2027 set.** The dashboard and the paper now use the solves with the shock in 2027; their audit is `docs/results_sanity_2027.md`. This document audits the 2028 set (shock in 2028, headline year 2031), which is kept for comparison and is the template the 2027 audit follows.
+> **The live results are the 2027 set.** The dashboard now uses the solves with the shock in 2027; their audit is `docs/results_sanity_2027.md`. This document audits the 2028 set (shock in 2028, headline year 2031), which is kept for comparison and is the template the 2027 audit follows.
 >
 > **Brought to the main branch on 27 December 2026** from `audit/sanity-2028-final`, with its tables checked against the records now on main and stale text corrected:
 > - **Script output:** `analysis/surprise/audit_surprise.py --year 2028` on main prints the same bytes as `audit_2028.py` did on the audit branch, in all four modes (3,024, 498, 298 and 39 lines). The 2028 solve records are unchanged; only log files and stored file paths differ.
 > - **Appendix:** regenerated from `--year 2028 --verdict` on main. 340 of 340 table rows and 20 of 20 block headers are identical to the earlier text. Counts: 799 consistent, 217 surprising-but-explained, 4 wrong.
 > - **Cells against the records:** 30 appendix cells drawn at random (seed 20261226, from 1,020 model cells) were recomputed from the records with code separate from the audit script: 30 of 30 agree at the printed precision. The same code over all 1,020 cells: 1,020 of 1,020 agree.
-> - **Tables in the body:** 2,870 numbers in table rows were screened against the script's output on main. 2,869 match a printed value at the table's precision. The other one (the 14.8pp tax wedge in section 7) is not printed by the script; it was checked against the sanity gate's diagnostics (14.80pp). The screen shows that each number is one the script prints, not that it sits in the right cell.
+> - **Tables in the body:** 2,870 numbers in table rows were screened against the script's output on main. 2,869 match a printed value at the table's precision. The other one (the 14.8pp tax wedge in section 7) is not printed by the script; it was checked against the sanity gate's diagnostics (14.80pp). The screen shows that each number is one the script prints, not that it sits in the right cell. It is a weak test: against the 2027 set's output, which is close to this set's, 197 of the 2,806 numbers not in exponent form are unmatched.
+> - **Other modes:** `--mono` reports no ordering or inequality break and 12 of 12 A17 pairs with opposite signs. `--dnfull` passes the 10 checks that have a pass rule and reports 3 without one.
 > - **Earlier passes are kept as written.** Sections 1–8 and the Summary describe the first pass over 21 records; the addendum, the final pass and the two refreshes describe later states. They are a record of each pass, not the current count. The current counts are in "Final refresh" and the appendix.
-> - **Text corrected in this pass** is marked "(27 Dec 2026)": the script's name, documents that are not on main, the debt-repricing range, and one sentence in A11.
+> - **Text corrected in this pass** is marked "(27 Dec 2026)": the script's name, documents that are not on main, the debt-repricing range, and one sentence in A11. Three mentions of the project owner by name now read "the project owner"; these are not marked.
+> - **Proposed fix 2 has not been applied on main.** `analysis/surprise/sanity.py` still compares the announcement-year investment jump with the old 2026 jump, so the gate still raises the 22 flags described in A7.
 
 > **Consistency pass 16 Nov 2026:** the `_dnfull` solve behind the paper's cohort figure is covered by 13 aggregate checks, in a new section outside the verdict design: the 10 with a pass rule all pass, and 3 (6, 11, 13) are report-only. Its cohort calculation is not audited. The repricing range is corrected to 4–66% over the 20 of 24 cells where debt still rises. No verdict changed.
 >

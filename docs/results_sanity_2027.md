@@ -414,6 +414,9 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 | 30 cells drawn at random from the appendix (seed 20261226, from the 1,020 model cells), recomputed from the records | 30 of 30 agree at the printed precision |
 | All 1,020 appendix cells, same code | 1,020 of 1,020 agree at the printed precision |
 | Summary's largest differences between the sets over the 36 accepted common-rule solves | 6 of 6 reproduced: GDP 0.033pp, capital 0.066pp, investment 0.096pp, return 0.39bp, debt/GDP 0.048pp, tax/GDP 0.002pp |
+| `--year 2027 --mono` against section 9 | 6 of 6 statements match: no ordering or inequality break; the same 6 documented exceptions in both sets; A17 12 of 12 pairs, +40.2 and +18.4 (2028: +40.1 and +18.3); A16 shares 48–50% and 33–34%; no-shock return 5.70, 5.33 and 3.75%; K/Y 2.55, 2.64 and 3.08 |
+| `--dnfull` for both sets against the `_dnfull` table | 16 of 16 entries match (8 rows, two sets); in each set the 10 checks with a pass rule pass, 3 are report-only, and the script prints "failures: none" |
+| Numbers in the body tables (sections 1–9 and the two tables after them), screened against the script's output for the two sets | 515 of 524 match a printed value at the table's precision. The other 9 are the `check` log's external-balance figures, which the script does not print; all 9 were recomputed from the records (ruling 3). The screen shows that a number is one the script prints, not that it sits in the right cell |
 | `tests/test_audit_surprise.py` | 15 passed |
 
 ### The six rulings
@@ -436,9 +439,10 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 **Ruling 4 (the 22 investment flags are not findings): qualified.**
 - *Expected:* with no adjustment cost, investment jumps in the announcement year, and by more when the shock has already started (ramp weight 0.25) than in a pure anticipation year (weight 0). A flag against the old 2026 jump is then expected, not informative.
 - *Found:* the conclusion holds, but the evidence quoted covers 1 of the 22 files. The 22 are 12 Korinek records at ζK = 0.1 and 10 records at ζK = 0.5 (Korinek 5, UK high 3, UK central 2).
-  - A 2026-start counterpart exists for 8 of the 22, all Korinek at ζK = 0.1. In those 8 the 2027 investment gap is 0.04 to 0.42pp above the old 2027 gap (main arm +21.41 against +21.34; technology unchanged +19.12 against +18.90; accepted stress test +18.27 against +17.95).
+  - A 2026-start counterpart exists for 8 of the 22, all Korinek at ζK = 0.1. In those 8 the 2027 investment gap is 0.04 to 0.42pp above the old 2027 gap (main arm +21.41 against +21.34; technology unchanged +19.12 against +18.90; accepted stress test +18.27 against +17.95). Only 4 of the 8 have the same Z in both runs (the main arm and "technology unchanged", under the common rule and fixed spending; differences 0.04 to 0.22pp). The 4 stress-test records were each iterated to their own Z, so they match in design but not in input.
   - For the other 14 (the 4 debt-neutral records at ζK = 0.1 and all 10 at ζK = 0.5) no 2026-start record exists, so no like-for-like comparison can be made. For these the ruling rests on the mechanism (A7) and on the investment identity in section 1, not on a comparison.
   - The threshold itself (17%) is the old 2026 jump of the Korinek main arm at ζK = 0.1 (+17.21%). All 8 old Korinek arms at ζK = 0.1 are already above it in 2026 (+17.21 to +18.24%), so the flag fires for any Korinek record at that closure. It was never calibrated for ζK = 0.5 or for the UK scenarios.
+  - The 2028 audit proposed changing the gate's reference year (its fix 2). `analysis/surprise/sanity.py` on main still compares with the old 2026 jump, which is why the same 22 flags recur.
 - *Use:* quote the flags as "expected under the gate's threshold", and the like-for-like match as shown for 8 of 22.
 
 **Ruling 5 (`imfGap.json` carries {lo: 2.9, hi: 3.2}): qualified.**
@@ -461,7 +465,7 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 | investment % | +2.68 | +7.15 | +2.84 |
 | consumption % | −0.04 | −0.02 | −0.09 |
 
-- *Qualification:* the ruling holds for stocks (debt/GDP, capital) and, to 0.01pp, for GDP. It does not hold for flows: government spending, investment and, to a smaller degree, consumption in the 2028 set's 2036 include the debt rule's step (A9), which this set's 2035 does not. Flows can be compared between the sets only up to year 8 (2034 here, 2035 there).
+- *Qualification:* the ruling holds for stocks (debt/GDP, capital) and, to 0.01pp, for GDP. It does not hold for government spending and investment: in the 2028 set's 2036 they include the debt rule's step (A9), which this set's 2035 does not. Those two can be compared between the sets only up to year 8 (2034 here, 2035 there). Consumption shows no step: the sets differ by about 0.01pp in every year from year 4 to year 9.
 
 ### Statements in this document that are now out of date
 
@@ -471,6 +475,7 @@ These are outside the lines this review may edit, so they are listed, not change
 - "What this audit did not do" says this file is uncommitted. It is committed.
 - Sections 5 and "What this audit did not do" say the slower-repricing check (4–66%) was not recomputed for this set. Pull request 58 (`docs/debt_repricing.md`) recomputes it for this set and reports 9–66%. It was open and unmerged when this section was written, and this review did not check it.
 - Section 7's "brackets" sentence (ruling 5 above).
+- Section 8 gives the Korinek bequest-and-wealth part as −0.027pp. Recomputed from the record it is −0.026pp (−0.0262). The other four parts and the total match.
 
 ### What this review did not do
 
