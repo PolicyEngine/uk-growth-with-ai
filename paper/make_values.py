@@ -381,7 +381,7 @@ def emit_net_input(v: Values, R: dict, fails: list) -> None:
     the OBR's curves: linear in ln Z between the committed arms (same gamma, different Z), and
     along the technology-unchanged-to-main line below the lowest arm.  No solve."""
     tfp = sp.scenario_grid()["uk_central"]["tfp_gain"] * 100
-    gni, lowest = {}, {}
+    gni, lowest, held, outside = {}, {}, {}, set()
     for cl, (cw, _) in CLOSURES.items():
         a, ref = R[cl]["arms"][("uk_central", "")], R[cl]["ref"]
         y = {k: pct(a[k], ref, "GNI", HEAD) for k in ARMS}
@@ -402,26 +402,56 @@ def emit_net_input(v: Values, R: dict, fails: list) -> None:
         v.put(f"NetInputStressInputPct{cw}", abs(math.exp(x["stress"]) - 1) * 100, "{:.2f}")
         if not miss < 0.005:
             fails.append(f"{cl}: 'the stress test lies on the line within 0.005 points' fails ({miss:.4f})")
+        # two bases: the curves as output at given inputs, and times the path's labour share
+        # (a labour-augmenting gain of x raises output at given inputs by (1 - gamma) x)
         for w, y1 in (("Later", OBR_YEAR_ONE + 1), ("", OBR_YEAR_ONE), ("Earlier", OBR_YEAR_ONE - 1)):
             for c in ("J", "S"):
                 lvl = lambda n: OBR_B4_LEVEL[c][n - 1] if n > 0 else 0.0
-                net = tfp - (lvl(HEAD - y1 + 1) - lvl(SHOCK - y1))
-                gni[cl, w, c] = at(net)
-                v.signed(f"NetInput{w}{c}Gni{cw}", gni[cl, w, c])
-                if cl == "zk0.1":
-                    v.put(f"NetInput{w}{c}Pct", f"{net:.2f}".replace("-", "$-$"))
+                for basis, f in (("", 1.0), ("Conv", 1 - G0)):
+                    held[basis, w, c] = f * (lvl(HEAD - y1 + 1) - lvl(SHOCK - y1))
+                    net = tfp - held[basis, w, c]
+                    gni[cl, basis, w, c] = at(net)
+                    v.signed(f"NetInput{basis}{w}{c}Gni{cw}", at(net))
                     if net < lowest[cl]:
-                        fails.append("'every reading lies between two committed arms at 0.1' fails")
-                elif (net < lowest[cl]) != ((w, c) in (("", "S"), ("Earlier", "J"), ("Earlier", "S"))):
-                    fails.append("'at the bound three readings lie outside the arms' fails")
-    c, b = ({k[1:]: x for k, x in gni.items() if k[0] == cl} for cl in ("zk0.1", "zk0"))
-    if min(c, key=c.get) != ("Earlier", "S") or max(c, key=c.get) != ("Later", "J"):
-        fails.append("'the net-input range runs from 2025-S to 2027-J' fails")
-    if not (abs(c["", "S"]) < 0.005 and c["Earlier", "S"] < 0
+                        outside.add((cl, basis, w, c))
+                    if cl == "zk0.1":
+                        v.put(f"NetInput{basis}{w}{c}Pct", f"{net:.2f}".replace("-", "$-$"))
+                        if basis:
+                            v.put(f"ObrCalendarConv{w}{c}Pct", held[basis, w, c], "{:.2f}")
+    v.put("ObrConvFactor", 1 - G0, "{:.2f}")
+    sh = {k: x / tfp for k, x in held.items()}
+    for c in ("J", "S"):
+        v.put(f"ObrConvShare{c}Pct", 100 * sh["Conv", "", c], "{:.0f}")
+    if outside != {("zk0", "", "", "S"), ("zk0", "", "Earlier", "J"), ("zk0", "", "Earlier", "S"),
+                   ("zk0", "Conv", "Earlier", "S")}:
+        fails.append(f"the readings starred as beyond the solved arms are not {sorted(outside)}")
+    if not (0.5 < sh["", "", "J"] < 1 < sh["", "", "S"]):
+        fails.append("'most of UK central's input (J) or more than all of it (S)' fails")
+    conv = [x for k, x in sh.items() if k[0] == "Conv"]
+    if not (0.4 < sh["Conv", "", "J"] < 0.5 < 0.75 < sh["Conv", "", "S"] < 1):
+        fails.append("'scaled by the labour share, about half to most of it' fails")
+    if not (0.28 < min(conv) < 0.37 and max(conv) > 1):
+        fails.append("'scaled, from about a third to more than all across the dates' fails")
+    if not 0.3 < G0 < 0.37:
+        fails.append("'scaled, each reading holds about a third less' fails")
+    pick = lambda cl, basis: {k[2:]: x for k, x in gni.items() if k[:2] == (cl, basis)}
+    c, b, cc, bc = pick("zk0.1", ""), pick("zk0", ""), pick("zk0.1", "Conv"), pick("zk0", "Conv")
+    for d in (c, cc):
+        if min(d, key=d.get) != ("Earlier", "S") or max(d, key=d.get) != ("Later", "J"):
+            fails.append("'the net-input range runs from 2025-S to 2027-J' fails")
+        if not max(d.values()) < pct(R["zk0.1"]["arms"][("uk_central", "")]["tfp"], R["zk0.1"]["ref"], "GNI", HEAD):
+            fails.append("'no reading reaches the main arm' fails")
+        if not d["", "S"] < d["", "J"]:
+            fails.append("'the 2026 dating runs from S to J' fails")
+    if not (abs(c["", "S"]) < 0.005 and c["Earlier", "S"] < -0.05
             and all(x > 0.05 for k, x in c.items() if k not in (("", "S"), ("Earlier", "S")))):
         fails.append("'at 0.1 above the path on four readings, zero on 2026-S, below on 2025-S' fails")
     if {k for k, x in b.items() if x > 0} != {("Later", "J"), ("", "J")}:
         fails.append("'at the bound above the path only on the J-curve from 2026 or 2027' fails")
+    if not (0 < cc["Earlier", "S"] < 0.05 and all(x > 0.05 for k, x in cc.items() if k != ("Earlier", "S"))):
+        fails.append("'scaled, no reading below the path at 0.1, 2025-S close to it' fails")
+    if {k for k, x in bc.items() if x < 0} != {("", "S"), ("Earlier", "S")}:
+        fails.append("'scaled, at the bound only 2026-S and 2025-S are below the path' fails")
 
 
 def emit(v: Values, R: dict) -> None:
@@ -682,8 +712,8 @@ def emit(v: Values, R: dict) -> None:
         fails.append("'the OBR's year-four range is below UK central's input' fails")
     if not (cal["J"] > grid["uk_low"]["tfp_gain"] * 100 and cal["J"] > 0.5 * tfp_in and cal["S"] > tfp_in
             and cal["S"] < 0.5 * grid["uk_high"]["tfp_gain"] * 100):
-        fails.append("'over the calendar years the OBR path holds all of UK low's input, most or all of "
-                     "UK central's and under half of UK high's' fails")
+        fails.append("'over the calendar years the OBR path holds all of UK low's input, most or more than "
+                     "all of UK central's and under half of UK high's' fails")
     if not (0.45 <= min(alt.values()) / tfp_in <= 0.55 and max(alt.values()) > tfp_in):
         fails.append("'the other first years give from about half to more than all of UK central's input' fails")
     if not max(high.values()) < grid["uk_high"]["tfp_gain"] * 100:
@@ -888,7 +918,7 @@ def check_half(R: dict, H: dict, v: Values) -> None:
         if (d35 < 0) != (sc == "korinek") or not D36(sc, "tfp") > 0:
             fail.append(f"zk0.5: {sc} main-arm {LAST_FLOW} or {DEBT_RULE} debt sign differs from the text")
         rp = [repriced_debt_pp(H["arms"][(sc, "")]["tfp"], ref, y) for y in (LAST_FLOW, DEBT_RULE)]
-        if sc == "uk_high":      # "too close to zero in 2035 to give a sign", above the path in 2036
+        if sc == "uk_high":      # "level with the path in 2035", above it in 2036
             if not abs(rp[0]) < 0.05 < rp[1]:
                 fail.append(f"zk0.5: UK high's repriced {LAST_FLOW} debt gap is not close to zero, "
                             f"or its {DEBT_RULE} gap not above the path ({rp})")
