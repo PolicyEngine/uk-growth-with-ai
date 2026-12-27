@@ -13,7 +13,7 @@ For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2
 **What changed from the 2028 set.** Every cell of the grid is solved in both sets, and **every one of the 288 verdicts is the same**. The largest move in headline-year GDP is 0.03pp (the Korinek main arm at ζK = 0.5, +9.92% against +9.96%). Four statements in the November note no longer hold as written:
 - UK central at ζK = 0.5 gives 6.15 of GDP per 1% of TFP, not 6.18, which is level with the IMF's unrounded year-5 figure and not above it.
 - Counted to 2036, the Korinek main arm at ζK = 0.5 now ends with debt/GDP above the no-shock path (+0.42pp). At year 9 it is still below (−0.76pp).
-- At the OBR's repricing speed, the 2036 rise in debt/GDP is 9–66% as large as the model's. The 4–66% quoted before was the 2028 set, a year closer to the shock.
+- At the OBR's repricing speed, the 2036 rise in debt/GDP is 8–66% as large as the model's. The 4–66% quoted before was the 2028 set, a year closer to the shock, with net debt in £ billion 1.5–2.9% too low; that set now gives 3–65%.
 - The OBR's central AI assumption is no longer read as +0.4% at year 4. The OBR's own chart gives 0.19–0.33%, and that effect is already in our baseline (Section 3.1).
 
 ## Summary
@@ -57,7 +57,7 @@ For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2
    - The more open sensitivity, ζK = 0.5, is solved for every arm of all four scenarios (Section 4.10).
 2. **At ζK = 0.1 and 0, the model's debt/GDP ends higher in every arm, including "automation + productivity". The OBR and Penn Wharton have higher productivity lowering debt.**
    - For UK central at ζK = 0.1 the whole +1.99pp at year 9 is the higher interest rate applied to the entire debt stock at once (+2.30pp). Without that, debt/GDP would be about 0.3pp lower than on the no-shock path.
-   - The model reprices all government debt at once. At the speed the OBR assumes for UK debt, the 2036 rise is 9–66% as large in the 20 of 24 cells where it stays a rise. In the main arm of UK high and Korinek, at both closures, debt/GDP then ends below the no-shock path (Section 4.8).
+   - The model reprices all government debt at once. At the speed the OBR assumes for UK debt, the 2036 rise is 8–66% as large in the 20 of 24 cells where it stays a rise. In the main arm of UK high and Korinek, at both closures, debt/GDP then ends below the no-shock path (Section 4.8).
    - Fix: no rerun. Report the split beside every debt number.
 3. **Tax/GDP rises in the Korinek and UK high main arms at ζK = 0** while the labour share falls 3.9pp and 2.9pp. At ζK = 0.1 the fall per point of share is 42–77% of the OBR's midpoint, and at ζK = 0 it is 1% to 14% in the other ten cells. This is known (audit A6). The decision of 12 November to keep and report it covered the 2028 solves; the audit carries it over to 2027 pending the project owner's confirmation.
 
@@ -673,46 +673,46 @@ The shock itself is judged once per scenario, not once per cell (Section 4.3). S
 <!-- lit_grid: debt_end -->
 | closure | scenario | arm | model, 2035, pp | model, 2036, pp | at the OBR's repricing speed, 2036, pp |
 |---|---|---|---|---|---|
-| ζK 0.1 | UK low | automation + productivity | +0.84 | +1.02 | +0.32 |
-| ζK 0.1 | UK low | technology unchanged | +1.17 | +1.38 | +0.74 |
-| ζK 0.1 | UK low | stress test (GDP flat) | +1.47 | +1.69 | +1.10 |
-| ζK 0.1 | UK central | automation + productivity | +1.99 | +2.41 | +0.84 |
-| ζK 0.1 | UK central | technology unchanged | +2.66 | +3.14 | +1.67 |
-| ζK 0.1 | UK central | stress test (GDP flat) | +3.38 | +3.91 | +2.56 |
-| ζK 0.1 | UK high | automation + productivity | +2.06 | +2.73 | −0.35 |
-| ζK 0.1 | UK high | technology unchanged | +4.77 | +5.65 | +2.98 |
-| ζK 0.1 | UK high | stress test (GDP flat) | +6.21 | +7.19 | +4.74 |
-| ζK 0.1 | Korinek | automation + productivity | +1.12 | +1.91 | −2.43 |
-| ζK 0.1 | Korinek | technology unchanged | +6.36 | +7.55 | +3.96 |
-| ζK 0.1 | Korinek | stress test (GDP flat) | +8.42 | +9.77 | +6.48 |
-| ζK 0 | UK low | automation + productivity | +0.83 | +0.97 | +0.09 |
-| ζK 0 | UK low | technology unchanged | +1.17 | +1.34 | +0.52 |
-| ζK 0 | UK low | stress test (GDP flat) | +1.14 | +1.31 | +0.49 |
-| ζK 0 | UK central | automation + productivity | +1.97 | +2.30 | +0.28 |
-| ζK 0 | UK central | technology unchanged | +2.66 | +3.05 | +1.17 |
-| ζK 0 | UK central | stress test (GDP flat) | +2.60 | +2.99 | +1.09 |
-| ζK 0 | UK high | automation + productivity | +2.01 | +2.48 | −1.51 |
-| ζK 0 | UK high | technology unchanged | +4.79 | +5.50 | +2.04 |
-| ζK 0 | UK high | stress test (GDP flat) | +4.70 | +5.41 | +1.93 |
-| ζK 0 | Korinek | automation + productivity | +1.02 | +1.49 | −4.19 |
-| ζK 0 | Korinek | technology unchanged | +6.40 | +7.36 | +2.66 |
-| ζK 0 | Korinek | stress test (GDP flat) | +6.31 | +7.25 | +2.54 |
+| ζK 0.1 | UK low | automation + productivity | +0.84 | +1.02 | +0.31 |
+| ζK 0.1 | UK low | technology unchanged | +1.17 | +1.38 | +0.73 |
+| ζK 0.1 | UK low | stress test (GDP flat) | +1.47 | +1.69 | +1.09 |
+| ζK 0.1 | UK central | automation + productivity | +1.99 | +2.41 | +0.81 |
+| ζK 0.1 | UK central | technology unchanged | +2.66 | +3.14 | +1.65 |
+| ζK 0.1 | UK central | stress test (GDP flat) | +3.38 | +3.91 | +2.54 |
+| ζK 0.1 | UK high | automation + productivity | +2.06 | +2.73 | −0.39 |
+| ζK 0.1 | UK high | technology unchanged | +4.77 | +5.65 | +2.94 |
+| ζK 0.1 | UK high | stress test (GDP flat) | +6.21 | +7.19 | +4.71 |
+| ζK 0.1 | Korinek | automation + productivity | +1.12 | +1.91 | −2.49 |
+| ζK 0.1 | Korinek | technology unchanged | +6.36 | +7.55 | +3.91 |
+| ζK 0.1 | Korinek | stress test (GDP flat) | +8.42 | +9.77 | +6.44 |
+| ζK 0 | UK low | automation + productivity | +0.83 | +0.97 | +0.07 |
+| ζK 0 | UK low | technology unchanged | +1.17 | +1.34 | +0.51 |
+| ζK 0 | UK low | stress test (GDP flat) | +1.14 | +1.31 | +0.48 |
+| ζK 0 | UK central | automation + productivity | +1.97 | +2.30 | +0.26 |
+| ζK 0 | UK central | technology unchanged | +2.66 | +3.05 | +1.14 |
+| ζK 0 | UK central | stress test (GDP flat) | +2.60 | +2.99 | +1.07 |
+| ζK 0 | UK high | automation + productivity | +2.01 | +2.48 | −1.56 |
+| ζK 0 | UK high | technology unchanged | +4.79 | +5.50 | +1.99 |
+| ζK 0 | UK high | stress test (GDP flat) | +4.70 | +5.41 | +1.88 |
+| ζK 0 | Korinek | automation + productivity | +1.02 | +1.49 | −4.27 |
+| ζK 0 | Korinek | technology unchanged | +6.40 | +7.36 | +2.60 |
+| ζK 0 | Korinek | stress test (GDP flat) | +6.31 | +7.25 | +2.47 |
 | ζK 0.5 | UK low | automation + productivity | +0.55 | +0.78 | +0.59 |
 | ζK 0.5 | UK low | technology unchanged | +0.88 | +1.13 | +0.96 |
-| ζK 0.5 | UK low | stress test (GDP flat) | +1.85 | +2.14 | +2.02 |
-| ζK 0.5 | UK central | automation + productivity | +1.28 | +1.83 | +1.41 |
+| ζK 0.5 | UK low | stress test (GDP flat) | +1.85 | +2.14 | +2.01 |
+| ζK 0.5 | UK central | automation + productivity | +1.28 | +1.83 | +1.40 |
 | ζK 0.5 | UK central | technology unchanged | +1.96 | +2.53 | +2.14 |
 | ζK 0.5 | UK central | stress test (GDP flat) | +4.24 | +4.91 | +4.63 |
-| ζK 0.5 | UK high | automation + productivity | +0.70 | +1.63 | +0.85 |
-| ζK 0.5 | UK high | technology unchanged | +3.39 | +4.43 | +3.76 |
-| ζK 0.5 | UK high | stress test (GDP flat) | +7.69 | +8.91 | +8.44 |
-| ζK 0.5 | Korinek | automation + productivity | −0.76 | +0.42 | −0.64 |
-| ζK 0.5 | Korinek | technology unchanged | +4.39 | +5.79 | +4.93 |
-| ζK 0.5 | Korinek | stress test (GDP flat) | +10.34 | +11.98 | +11.38 |
+| ζK 0.5 | UK high | automation + productivity | +0.70 | +1.63 | +0.84 |
+| ζK 0.5 | UK high | technology unchanged | +3.39 | +4.43 | +3.75 |
+| ζK 0.5 | UK high | stress test (GDP flat) | +7.69 | +8.91 | +8.43 |
+| ζK 0.5 | Korinek | automation + productivity | −0.76 | +0.42 | −0.65 |
+| ζK 0.5 | Korinek | technology unchanged | +4.39 | +5.79 | +4.92 |
+| ζK 0.5 | Korinek | stress test (GDP flat) | +10.34 | +11.98 | +11.37 |
 <!-- /lit_grid -->
 
-- At ζK = 0.1 and 0, debt/GDP still ends higher at the OBR's speed in 20 of 24 cells, by 9–66% of the model's rise. The smallest ratio is UK low's main arm at ζK = 0 (9%); the largest are the stress tests at ζK = 0.1 (65–66%).
-- The other four are the main arms of UK high and Korinek at both closures. They end **below** the no-shock path, by 0.35pp to 4.19pp. So for the two larger shocks the model's sign depends on repricing all debt at once.
+- At ζK = 0.1 and 0, debt/GDP still ends higher at the OBR's speed in 20 of 24 cells, by 8–66% of the model's rise. The smallest ratio is UK low's main arm at ζK = 0 (8%); the largest are the stress tests at ζK = 0.1 (64–66%).
+- The other four are the main arms of UK high and Korinek at both closures. They end **below** the no-shock path, by 0.39pp to 4.27pp. So for the two larger shocks the model's sign depends on repricing all debt at once.
 - At ζK = 0.5 the Korinek main arm changes sign twice: below the path at year 9, above it at year 10, and below it at year 10 at the OBR's speed. Its sign at the end of the window should not be quoted.
 - The 2030 borrowing flow, the change in debt over the year as a share of GDP, is also higher in the main arm (+0.44pp for UK central at ζK = 0.1), where the OBR's productivity upside has borrowing £50bn lower (A4). The cause is the same.
 - Verdict: **the year-4 sign is inside the range at ζK = 0.1; the later sign is not, and the cause is a modelling simplification.** Red flag 2.
