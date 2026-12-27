@@ -398,7 +398,7 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 
 **Reviewer: Fable 5.2.** This section is the confirmation that the label at the top of this document asks for. It reviews the six rulings above. Nothing else in this document was changed: the rulings keep their original wording, and each label now carries this review's outcome.
 
-**How the review was done.** For each ruling an expected sign and size was written down from the model's economics, then compared with the ruling and with the committed records. The expectations were written after the ruling headlines had been read, so this was not a blind test. Every number in this section was recomputed from the committed records with separate code that does not import `audit_surprise.py`. No solve was run.
+**How the review was done.** For each ruling an expected sign and size was written down from the model's economics, then compared with the ruling and with the committed records. The expectations were written after the ruling headlines had been read, so this was not a blind test. The figures under each ruling, and the cell checks in the table below, were recomputed from the committed records with separate code that does not import `audit_surprise.py`. The rows for `--mono`, `--dnfull` and the body tables compare the script's own output with this document. The 9–66% quoted from pull request 58 was not recomputed. No solve was run.
 
 **Outcome: three confirmed (1, 2, 3), three qualified (4, 5, 6), none rejected.** No verdict cell and no published figure changes. The qualifications narrow what a ruling may be quoted for.
 
@@ -417,6 +417,7 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 | `--year 2027 --mono` against section 9 | 6 of 6 statements match: no ordering or inequality break; the same 6 documented exceptions in both sets; A17 12 of 12 pairs, +40.2 and +18.4 (2028: +40.1 and +18.3); A16 shares 48–50% and 33–34%; no-shock return 5.70, 5.33 and 3.75%; K/Y 2.55, 2.64 and 3.08 |
 | `--dnfull` for both sets against the `_dnfull` table | 16 of 16 entries match (8 rows, two sets); in each set the 10 checks with a pass rule pass, 3 are report-only, and the script prints "failures: none" |
 | Numbers in the body tables (sections 1–9 and the two tables after them), screened against the script's output for the two sets | 515 of 524 match a printed value at the table's precision. The other 9 are the `check` log's external-balance figures, which the script does not print; all 9 were recomputed from the records (ruling 3). The screen shows that a number is one the script prints, not that it sits in the right cell |
+| Every gap series in the dashboard's `surprise2027.json` (common rule, the two fiscal variants and the ζK = 0.5 sensitivity) against the records | 9,240 of 9,240 values agree; largest difference 1.4e-14 |
 | `tests/test_audit_surprise.py` | 15 passed |
 
 ### The six rulings
@@ -465,7 +466,7 @@ None is new in kind. A1–A17 all recur with the same mechanism and, where dated
 | investment % | +2.68 | +7.15 | +2.84 |
 | consumption % | −0.04 | −0.02 | −0.09 |
 
-- *Qualification:* the ruling holds for stocks (debt/GDP, capital) and, to 0.01pp, for GDP. It does not hold for government spending and investment: in the 2028 set's 2036 they include the debt rule's step (A9), which this set's 2035 does not. Those two can be compared between the sets only up to year 8 (2034 here, 2035 there). Consumption shows no step: the sets differ by about 0.01pp in every year from year 4 to year 9.
+- *Qualification:* the ruling holds for stocks (debt/GDP, capital) and, to 0.01pp, for GDP. It does not hold for government spending and investment: in the 2028 set's 2036 they include the debt rule's step (A9), which this set's 2035 does not. Those two can be compared between the sets only up to year 8 (2034 here, 2035 there). Consumption shows no step: the difference between the sets widens smoothly from 0.007pp at year 4 to 0.013pp at year 9.
 
 ### Statements in this document that are now out of date
 
@@ -475,7 +476,7 @@ These are outside the lines this review may edit, so they are listed, not change
 - "What this audit did not do" says this file is uncommitted. It is committed.
 - Sections 5 and "What this audit did not do" say the slower-repricing check (4–66%) was not recomputed for this set. Pull request 58 (`docs/debt_repricing.md`) recomputes it for this set and reports 9–66%. It was open and unmerged when this section was written, and this review did not check it.
 - Section 7's "brackets" sentence (ruling 5 above).
-- Section 8 gives the Korinek bequest-and-wealth part as −0.027pp. Recomputed from the record it is −0.026pp (−0.0262). The other four parts and the total match.
+- Section 8 gives the Korinek bequest-and-wealth part as −0.027pp. That is the sum of the two parts as the script prints them (−0.005 and −0.022). Unrounded they sum to −0.026pp, a rounding difference of 0.001pp, not an error. The other four parts and the total match.
 
 ### What this review did not do
 
