@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -145,11 +146,12 @@ def levels(s):
 
 def pay_growth(rec):
     """Pay per unit of labour, % change on the year before, re-trended at the
-    run's own growth rate (the model's series are detrended): None for the
-    first year. The story says "slower growth, not a cut" only when every
-    year of the window is positive here."""
-    w, g = rec["series"]["w"], rec["g_y_annual_used"]
-    return [None] + [(w[i] / w[i - 1] * (1 + g) - 1) * 100 for i in range(1, len(w))]
+    run's own growth rate: None for the first year. OG-Core detrends with
+    exp(g_y t), so a year's growth factor is exp(g_y), not 1 + g_y. The story
+    says "slower growth, not a cut" only when every year of the window is
+    positive here."""
+    w, g = rec["series"]["w"], math.exp(rec["g_y_annual_used"])
+    return [None] + [(w[i] / w[i - 1] * g - 1) * 100 for i in range(1, len(w))]
 
 
 def foreign_share(s, b, year=HEADLINE):
@@ -169,23 +171,22 @@ def foreign_share(s, b, year=HEADLINE):
 # reckoner, holding GDP, the primary balance and the market rate at the
 # solve's values (first order, no feedback). Source: OBR, October 2026
 # Economic and fiscal outlook, detailed forecast tables, ready reckoner table
-# 5.1 (GBP bn for +1pp on gilt and on short rates, 2026-27 to 2031-32) and
-# aggregates tables 6.13 and 6.17 (2025-26 to 2031-32).
+# 5.1 (GBP bn for +1pp on gilt and on short rates, 2026-27 to 2031-32), and the
+# same Outlook's Table A.9, p.188, for public sector net debt in GBP bn (end of
+# 2025-26 to 2031-32). The GBP bn is the published figure, not rebuilt from gross
+# debt and the two shares of GDP: net debt is a share of GDP centred on end-March
+# (Table A.3, p.182, note 3), which is larger than the financial-year GDP that the
+# gross debt share implies.
 OBR_RR_GILT = (1.1313, 3.7303, 6.4512, 8.6640, 10.5657, 12.6125)
 OBR_RR_SHORT = (6.5150, 7.1503, 6.6096, 6.1767, 5.5172, 5.2053)
-OBR_CG_GROSS_DEBT_BN = (2996.06, 3172.4991, 3336.7799, 3489.3976, 3619.2944, 3735.8203,
-                        3857.1338)
-OBR_CG_GROSS_DEBT_PCT = (98.4223, 101.0028, 101.9149, 102.4897, 101.8414, 101.6155, 101.3471)
-OBR_PSND_PCT = (93.1017, 95.5055, 96.6997, 97.2848, 96.6742, 95.8675, 95.6107)
+OBR_PSND_BN = (2918, 3082, 3239, 3384, 3487, 3583, 3695)
 
 
 def obr_passthrough(n):
     """Share of a sustained rate rise that has reached the debt stock in its k-th
     year, k = 1..n (the OBR gives six years; later years add the mean annual step
     of years three to six)."""
-    psnd = [b * p / c for b, p, c in
-            zip(OBR_CG_GROSS_DEBT_BN, OBR_PSND_PCT, OBR_CG_GROSS_DEBT_PCT)]
-    phi = [(g + s) / (0.01 * 0.5 * (psnd[k] + psnd[k + 1]))
+    phi = [(g + s) / (0.01 * 0.5 * (OBR_PSND_BN[k] + OBR_PSND_BN[k + 1]))
            for k, (g, s) in enumerate(zip(OBR_RR_GILT, OBR_RR_SHORT))]
     step = (phi[5] - phi[2]) / 3
     while len(phi) < n:
