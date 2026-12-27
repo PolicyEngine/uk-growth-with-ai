@@ -521,6 +521,19 @@ def emit(v: Values, R: dict) -> None:
     v.signed("KorinekMainBoundTaxOther", tax_pp(rk, ref0, HEAD) - sum(
         tax_pp(rk, ref0, HEAD, b) for b in ("iit_revenue", "business_tax_revenue", "cons_tax_revenue")))
     hk = lambda x: s_(x, "r_p", HEAD) * s_(x, "B", HEAD) / s_(x, "Y", HEAD)
+    # the same split for UK central's main arm at both closures
+    for cl, (cw, _) in CLOSURES.items():
+        ref_, rc = R[cl]["ref"], R[cl]["arms"][("uk_central", "")]["tfp"]
+        pay_ = payroll_pp(rc, ref_, HEAD, rc["tau_payroll"])
+        parts = {"Payroll": pay_, "Income": tax_pp(rc, ref_, HEAD, "iit_revenue") - pay_,
+                 "Business": tax_pp(rc, ref_, HEAD, "business_tax_revenue"),
+                 "Consumption": tax_pp(rc, ref_, HEAD, "cons_tax_revenue"),
+                 "Other": tax_pp(rc, ref_, HEAD, "bequest_tax_revenue")
+                 + tax_pp(rc, ref_, HEAD, "wealth_tax_revenue")}
+        if abs(sum(parts.values()) - tax_pp(rc, ref_, HEAD)) > 1e-3:
+            raise ResultsError(f"UK central's tax parts do not sum to the total at {cl}")
+        for k, x in parts.items():
+            v.signed(f"UkCentralMainTax{k}{cw}", x)
     v.signed("KorinekMainBoundHhCapIncPp", (hk(rk) - hk(ref0)) * 100)
 
     # effective rates on the continuation, headline year (the sanity gate's own calculation)
@@ -778,6 +791,15 @@ def emit_half(v: Values, R: dict, H: dict) -> None:
         rec = RR["arms"][("uk_central", "")]["tfp"]
         for y in (SHOCK + 1, SHOCK + 2):
             v.signed(f"UkCentralMainInvestment{ROLE[y]}{w}", pct(rec, RR["ref"], "I", y))
+    # the capital-supply elasticity at 0.5, main arm, and the gilt-rate gap at both closures
+    es = {sc: json.loads((OUTDIR / cl / f"{sc}_share_shift_tfp_ramp.sanity.json").read_text())
+          ["diagnostics"]["capital_supply_elasticity"][str(HEAD)]["elasticity"] for sc in SCEN}
+    v.put(f"ElasticityMin{cw}", min(es.values()), "{:.1f}")
+    v.put(f"ElasticityMax{cw}", max(es.values()), "{:.1f}")
+    v.put(f"UkCentralElasticity{cw}", es["uk_central"], "{:.1f}")
+    for RR, w in ((R["zk0.1"], "Central"), (H, cw)):
+        rec = RR["arms"][("uk_central", "")]["tfp"]
+        v.put(f"UkCentralMainGiltBp{w}", (s_(rec, "r_gov", HEAD) - s_(RR["ref"], "r_gov", HEAD)) * 1e4, "{:.0f}")
     recs = [H["cont"]] + [r for x in H["arms"].values() for r in x.values()]
     v.put(f"NSolves{cw}", len(recs), "{:.0f}")
     v.put(f"RcMax{cw}", sci(max(r["diagnostics"]["rc_rel_Y_max_abs_interior"] for r in recs)))
@@ -828,6 +850,13 @@ def check_half(R: dict, H: dict, v: Values) -> None:
     hc = R["zk0.1"]["arms"][("uk_central", "")]["tfp"]
     if not pct(H["arms"][("uk_central", "")]["tfp"], ref, "I", SHOCK) > 2 * pct(hc, R["zk0.1"]["ref"], "I", HEAD - 1):
         fail.append("zk0.5: investment surge not more than twice the central closure's")
+    if not float(v["ElasticityMinHalf"]) > 3 > float(v["ElasticityMaxCentral"]):
+        fail.append("'an elasticity of 3 lies between zk0.5 and the central closure' fails")
+    for sc in SCEN:
+        rec = H["arms"][(sc, "")]["tfp"]
+        gap = lambda k: s_(rec, k, HEAD) - s_(ref, k, HEAD)
+        if not 0.995 <= gap("K_f") / gap("K") <= 1.015:
+            fail.append(f"zk0.5: 'foreigners supply all of the extra capital' fails: {sc}")
     m = M("uk_central", "tfp")
     if not 0 < m["Gni"] < m["Gdp"]:
         fail.append("zk0.5: UK central GNI gap not between zero and the GDP gap")
