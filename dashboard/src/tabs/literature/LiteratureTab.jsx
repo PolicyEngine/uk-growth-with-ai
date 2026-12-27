@@ -27,7 +27,7 @@ import { SRC } from '@/tabs/method/sources.js';
 import RefList from '@/components/ui/RefList.jsx';
 import { REF_GROUPS } from '@/data/references.js';
 import { CENTRAL, HEADLINE_YEAR, SURPRISE_YEAR, gap } from '@/tabs/ai/surprise.js';
-import { SET } from '@/lib/dataKeys.js';
+import { NOTES_REF, SET } from '@/lib/dataKeys.js';
 import { MACRO_ABOUT, MACRO_FOLLOWS } from '@/lib/labels.js';
 
 // Why UK central's GDP gap is below the IMF's for the same productivity gain
@@ -381,7 +381,7 @@ export default function StudiesTab() {
         </SectionHeading>
         <EvidenceMap />
         <SectionHeading id="sources" icon={iconFor('source')} title="Sources">
-            <IconText icon="link">Behind the coverage matrix and the growth check; figures in the evidence map. Earlier checks: {ext(`${REPO}/pull/41`, 'the literature comparison (PR #41)')}.</IconText>
+            <IconText icon="link">Behind the coverage matrix and the growth check; figures in the evidence map. Earlier checks: {ext(`${REPO}/blob/${NOTES_REF}/docs/literature_comparison.md`, 'the literature comparison')}.</IconText>
         </SectionHeading>
         {REF_GROUPS.map((g) => (
           <SourceList key={g.id} group={g.id} title={g.title} icon={iconFor(g.icon)} />

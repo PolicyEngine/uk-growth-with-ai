@@ -264,7 +264,7 @@ The sticky panels' equations (KaTeX) and coverage grids move inside the topic th
 
 ### 3.7 Tab 5: Literature
 
-Source: `docs/literature_comparison.md`, which today is only on `origin/docs/literature-comparison` (draft PR #37), not on this branch.
+Source: [`docs/literature_comparison.md`](literature_comparison.md). It now covers the 2027 set and replaces the draft in PR #37, which was the source when this spec was written.
 
 1. Section "Published estimates" (icon `scale`): one card with AB's chart/table toggle. Table view: the study tables (A: UK official and UK-specific; B: model-based), columns Study, Year, Country, Model type, Headline number, each study name a link. At 768 and below each study is a stacked row (name, then a two-column fact grid), not a wide table.
 2. Section "Our inputs against the published range": the doc's section 3.1 as a row chart, one row per source, our input marked.

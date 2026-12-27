@@ -35,7 +35,7 @@ import { debtTitle, taxTitle as taxSectionTitle, debtMoreInfo, taxMoreInfo } fro
 
 // Results > Public finances: debt/GDP to the debt rule's first year,
 // tax/GDP, why both are likely understated, and how the result changes with
-// the fiscal rule. Every number from surprise2028.json through surprise.js;
+// the fiscal rule. Every number from the active set's data file through surprise.js;
 // this is the one home of the tax/GDP and debt/GDP figures.
 
 const LONG_YEARS = YEARS.filter((y) => y >= CHART_START && y <= LATE_YEAR);
@@ -43,7 +43,7 @@ const SHORT_YEARS = YEARS.filter((y) => y >= CHART_START && y <= HEADLINE_YEAR);
 // Debt/GDP in the debt rule's first year with debt repriced at the speed the
 // OBR assumes for UK debt (common fiscal rule): debt_gdp_pp_obr_repricing_late,
 // built by analysis/surprise/build_dashboard_data.py with the method and
-// constants of PR #43 (docs/debt_repricing.md) and paper/make_values.py.
+// constants of docs/debt_repricing.md and paper/make_values.py.
 // Over every solved scenario, arm and closure (24 cells): the cells
 // (scenario|closure) whose main arm ends below the path at that speed while
 // the model's own figure is above it, and, where both are above, the
@@ -187,10 +187,10 @@ function Cause({ icon, title, axis, ours, theirs, effect, up, tagIcon }) {
 // the paper's EffWedgePp): labour incl. employer NICs less gross capital.
 const ETR = S.closures[CENTRAL].reference_effective_tax_rates;
 const TAX_GAP = ETR.labour - ETR.capital_gross;
-// Employer NICs on one basis, % of earnings (analysis/nics/nics_2028.json,
-// copied to tabs/explore/nics2028.json): OG-UK's flat tau_payroll (its
+// Employer NICs on one basis, % of earnings (the active set's NICS file,
+// lib/dataKeys.js: a copy of analysis/nics/nics_<shock year>.json): OG-UK's flat tau_payroll (its
 // default, the 15% main rate HMRC sets above the secondary threshold) and
-// PolicyEngine UK's 2028 microsimulation average.
+// PolicyEngine UK's microsimulation average for the shock year.
 const NIC_OGUK = NICS.oguk_tau_payroll * 100;
 const NIC_PE = NICS.avg_employer_rate_on_employment_income * 100;
 const EFO_NOV25 = 'https://obr.uk/efo/economic-and-fiscal-outlook-november-2025/';
