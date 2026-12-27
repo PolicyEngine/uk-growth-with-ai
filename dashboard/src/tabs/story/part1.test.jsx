@@ -776,6 +776,9 @@ describe('hero', () => {
         continue;
       }
       expect(line.textContent).toBe(lateWords(s, cl).text);
+      // the debt rule links to Method, where it is explained
+      expect(line.querySelector('a').textContent).toBe('debt rule');
+      expect(line.querySelector('a').getAttribute('href')).toContain('m-rules');
       expect(line.querySelectorAll('svg')).toHaveLength(1);
       expect(line.querySelector(`[data-path="results.${s}.tfp.${cl}.gaps.NNI.${S.late_year}"]`).textContent).toBe(sign(S.results[s].tfp[cl].gaps.NNI[j]));
       cleanup();

@@ -377,7 +377,8 @@ export function spendingWords(sid, cl, end) {
 // and the hero's fan runs on to the late year, so one line gives the three
 // figures there too. Values only, so it is true in every cell; "still"
 // only where GDP's gap is within 0.05pp of its headline-year value. The
-// late year is the debt rule's first, so the line says so. Each
+// late year is the debt rule's first, so the line says so and links to
+// Method, where the rule is explained. Each
 // part carries its value and data path (check_numbers). null while any of
 // the three is pending, or when the late year is the headline year.
 export const LATE_STILL_PP = 0.05;
@@ -393,7 +394,9 @@ export function lateWords(sid, cl) {
   const still = yH != null && Math.abs(y - yH) < LATE_STILL_PP && Math.abs(y) > 0.005 && fmt(y) === fmt(yH) ? 'still ' : '';
   const path = (v) => `results.${sid}.tfp.${cl}.gaps.${v}.${LATE_YEAR}`;
   const parts = [
-    { text: `By ${LATE_YEAR}, when the model’s debt rule starts, GDP is ${still}` },
+    { text: `By ${LATE_YEAR}, when the model’s ` },
+    { text: 'debt rule', anchor: METHOD.rules.id },
+    { text: ` starts, GDP is ${still}` },
     { text: fmt(y), path: path('Y') },
     { text: '; national income is ' },
     { text: fmt(n), path: path('NNI') },
@@ -413,6 +416,10 @@ export function LateLine({ sid, cl, className }) {
           <span key={i} className="hf-num" data-path={p.path}>
             {p.text}
           </span>
+        ) : p.anchor ? (
+          <NavLink key={i} tab="method" anchor={p.anchor}>
+            {p.text}
+          </NavLink>
         ) : (
           p.text
         ),
