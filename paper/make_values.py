@@ -762,7 +762,8 @@ def emit(v: Values, R: dict) -> None:
     for cl, (cw, _) in CLOSURES.items():
         recs = [R[cl]["cont"]] + [r for x in R[cl]["arms"].values() for r in x.values() if r]
         done_ = cwf.records(cl)[0]   # plus the solves to the horizon (Section 6), where run
-        recs += [done_[k] for k in (*cwf.DNFULL_LABELS.values(), cwf.DNFULL_REF_LABEL) if k in done_]
+        full = [cwf.dnfull_label(a, sc) for sc, a in cwf.dnfull_solved(cl)]
+        recs += [done_[k] for k in full + ([cwf.DNFULL_REF_LABEL] if full else [])]
         v.put(f"NSolves{cw}", len(recs), "{:.0f}")
         rc = max(r["diagnostics"]["rc_rel_Y_max_abs_interior"] for r in recs)
         eu = max(max(r["diagnostics"]["euler_savings_max"], r["diagnostics"]["euler_labour_max"])
@@ -959,32 +960,36 @@ TEX = [ROOT / "paper" / "main.tex", *sorted((ROOT / "paper" / "sections").glob("
 
 
 def emit_dnfull(v: Values) -> None:
-    """The debt-neutral-to-the-horizon solves against the matched no-shock reference (UK
-    central), both fills as a range: Coh{Main,Flat}Dnfull{Central,Bound}*.  The text quotes
-    zeta_K = 0.1, where both arms are required; at the bound, macros appear once solved."""
+    """The debt-neutral-to-the-horizon solves against the matched no-shock reference, both
+    fills as a range: Coh{Main,Flat}Dnfull{Central,Bound}* for UK central and
+    Coh{UkLow,UkHigh}{Main,Flat}Dnfull{Central,Bound}*.  The text quotes UK central at
+    zeta_K = 0.1, where both arms are required; the rest appear once their paths are in."""
     for cl, (cw, _) in CLOSURES.items():
-        for a in cwf.DNFULL_LABELS:
-            if cl == "zk0.1" or (cwf.dnfull_available(cl, a) and cwf.dnfull_ready(cl, a)):
-                _emit_dnfull(v, cl, a, f"Coh{ARMS[a]}Dnfull{cw}")
+        need = [(cwf.SCENARIO, a) for a in cwf.DNFULL_LABELS] if cl == "zk0.1" else []
+        for sc, a in need + [x for x in cwf.dnfull_solved(cl) if x not in need]:
+            _emit_dnfull(v, cl, a, f"Coh{'' if sc == cwf.SCENARIO else SCEN[sc]}{ARMS[a]}Dnfull{cw}", sc)
 
 
-def _emit_dnfull(v: Values, cl: str, arm: str, pre: str) -> None:
+def _emit_dnfull(v: Values, cl: str, arm: str, pre: str, sc: str = cwf.SCENARIO) -> None:
     cols = (("joint_avg", "Avg", None), ("no_bequest_avg", "NoBeqAvg", None),
             ("joint_losing_pct", "LosingPct", SHARE),
             ("no_bequest_losing_pct", "NoBeqLosingPct", SHARE),
             ("oldest_losing_on_average", "OldestLosingAge", "{:.0f}"),
             ("all_lose_up_to_age", "AllLoseUpToAge", "{:.0f}"))
-    if not cwf.dnfull_ready(cl, arm):
-        raise ResultsError(f"{cl} {arm}: the solve to the horizon or its matched reference is missing")
-    m = cwf.dnfull_measures(cl, "matched", arm)
+    if not cwf.dnfull_ready(cl, arm, sc):
+        raise ResultsError(f"{cl} {sc} {arm}: the solve to the horizon or its matched reference is missing")
+    m = cwf.dnfull_measures(cl, "matched", arm, sc)
     for k, kw, fmt in cols:
         xs = [m[f][k] for f in cwf.FILL_PATHS]
         if k in ("oldest_losing_on_average", "all_lose_up_to_age") and all(x is None for x in xs):
             for lh in ("Lo", "Hi", "Range"):
                 v.put(f"{pre}{kw}{lh}", "none")      # no age loses on average
             continue
-        if any(x is None for x in xs):
-            raise ResultsError(f"dnfull vs matched reference: no {k} in some fill")
+        if any(x is None for x in xs):               # an age in one fill only
+            hi = f"{max(x for x in xs if x is not None):.0f}"
+            for lh, x in (("Lo", "none"), ("Hi", hi), ("Range", f"none or {hi}")):
+                v.put(f"{pre}{kw}{lh}", x)
+            continue
         lo, hi = min(xs), max(xs)
         for x, lh in ((lo, "Lo"), (hi, "Hi")):
             if fmt is None:
