@@ -154,6 +154,7 @@ At the same distance from the shock (2035 here, 2036 there) the two sets differ 
 
 - First order. Lower debt interest would also change household saving, the interest rate and tax receipts. None of that is fed back.
 - The ready reckoner is for a rise in nominal rates on today's debt stock. The model's rate is real, and its debt stock in 2027–36 is not the OBR's.
+- The reckoner is central government debt interest net of the Asset Purchase Facility, and the OBR's own effective interest rate divides that by central government gross debt (Outlook, footnote 29, p. 127). Dividing by gross debt instead of net debt gives 24.8% in year one and 46.9% in year six, and moves the 2036 gaps by up to 0.16pp. No sign or count in 2035 or 2036 changes. The gross debt figures are those the earlier code held from the OBR's table 6.17, which was not re-read.
 - Pass-through beyond year six is extended, not published.
 - The debt rule starts in 2036. Debt at the start of that year is already set, so the rule changes debt from 2037, but it can move 2036 GDP, the denominator. The 2035 column is free of the rule's first year.
 - Only the common fiscal rule is repriced, not the fixed-spending and debt-neutral variants.

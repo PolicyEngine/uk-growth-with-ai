@@ -214,7 +214,17 @@ def repriced_debt_pp(S, Rf, y=LATE, full=False):
 
 def git_sha():
     """The last commit that changed the solve outputs read here (OUT_DIR), not the
-    checkout's HEAD: a rebuild on a dashboard branch still names the results commit."""
+    checkout's HEAD: a rebuild on a dashboard branch still names the results commit.
+    The commit already in DEST is kept while no .json record has changed since it, so
+    a squash merge or a change to the logs alone does not rename the results."""
+    try:
+        old = json.loads(DEST.read_text())["source_commit"]
+        if old and subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", old, "--",
+                                   f"{OUT_DIR.relative_to(ROOT)}/*.json"],
+                                  stderr=subprocess.DEVNULL).returncode == 0:
+            return old
+    except (OSError, ValueError, KeyError):
+        pass                            # no earlier file: name the last commit
     try:
         return subprocess.check_output(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--",
                                         str(OUT_DIR.relative_to(ROOT))], text=True).strip() or None
