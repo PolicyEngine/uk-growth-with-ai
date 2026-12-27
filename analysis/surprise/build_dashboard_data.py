@@ -175,8 +175,8 @@ def foreign_share(s, b, year=HEADLINE):
 # same Outlook's Table A.9, p.188, for public sector net debt in GBP bn (end of
 # 2025-26 to 2031-32). The GBP bn is the published figure, not rebuilt from gross
 # debt and the two shares of GDP: net debt is a share of GDP centred on end-March
-# (Table A.3, p.182, note 3), which is larger than the financial-year GDP that the
-# gross debt share implies.
+# (Table A.3, p.182, note 3), which is larger than the GDP that the gross debt
+# figures imply.
 OBR_RR_GILT = (1.1313, 3.7303, 6.4512, 8.6640, 10.5657, 12.6125)
 OBR_RR_SHORT = (6.5150, 7.1503, 6.6096, 6.1767, 5.5172, 5.2053)
 OBR_PSND_BN = (2918, 3082, 3239, 3384, 3487, 3583, 3695)
