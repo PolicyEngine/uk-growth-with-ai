@@ -1,8 +1,8 @@
 # Published AI macro estimates against OG-UK's 2027-surprise results
 
-For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2028 set; rewritten 27 December 2026 for the 2027 set, which the dashboard now uses. **No OG solve was run.**
+For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2028 set; rewritten 26 December 2026 for the 2027 set, which the dashboard now uses. **No OG solve was run.**
 
-- **Published figures are carried over from the November note and were not re-read for this version**, with one exception: the figures quoted from Boxes C and D of the Bank of England's November 2026 *Monetary Policy Report* (A8) were read again on 27 December and stand. Section 1 says when each source was read. Readings of the OBR's Chart B.4 come from `docs/uk_calibration.md` (18 November).
+- **Published figures are carried over from the November note and were not re-read for this version**, with one exception: the figures quoted from Boxes C and D of the Bank of England's November 2026 *Monetary Policy Report* (A8) were read again on 26 December and stand. Section 1 says when each source was read. Readings of the OBR's Chart B.4 come from `docs/uk_calibration.md` (18 November).
 - **Our numbers** are the per-solve records in `analysis/surprise2027/output/{zk0.1,zk0,zk0.5}/`. `analysis/surprise/lit_grid.py --year 2027` reads the committed JSON and prints every table of model results here and the verdict counts. `tests/test_lit_grid.py` checks them, and the main figures in the text, against the script.
 - **Design:** AI arrives as an unanticipated shock in 2027 and reaches full size in 2030, the headline year (`docs/surprise_2027.md`, `docs/uk_calibration.md`).
 - **Audit:** `docs/results_sanity_2027.md` checks the same solves. This note uses its anomaly numbers A1–A17 and does not repeat its accounting.
@@ -68,7 +68,7 @@ For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2
 
 ## 1. How this was checked
 
-- **For this version (27 December 2026):** our numbers, tables, counts and verdict text were redone from the 2027 records. No published figure was re-read except A8's, from the Bank's PDF. One other re-read was tried: NBER refused automated access to Acemoglu's working paper (B3).
+- **For this version (26 December 2026):** our numbers, tables, counts and verdict text were redone from the 2027 records. No published figure was re-read except A8's, from the Bank's PDF. One other re-read was tried: NBER refused automated access to Acemoglu's working paper (B3).
 - **When the sources were read.** Every number in Sections 2 and 3 was read in November from the primary text, by downloading the PDF or HTML page, extracting its text (PyMuPDF) and searching for the figure. "p." is the printed page unless it says PDF page; "¶" is a numbered paragraph.
   - **12 November:** rows A1–A4, A6–A8, A10–A14, A16, B2, B4, B5, B8–B16.
   - **13 November:** A5, A9, A17–A21, B1, B3, B6, B7 and B18–B29. Every figure that sets a bound in Section 4.2 was searched for again that day in the downloaded text (OBR March 2026 ¶6.18 and Box 2.2, FRS Box 4.1, November 2025 ¶2.64; IMF Table 1; the IMF SDN; Korinek et al. Tables 3 and 5; Penn Wharton; the BoE survey figure).
@@ -86,7 +86,7 @@ For #27 (tracker) and #24 (paper). First written 12–15 November 2026 for the 2
   - a Bank of England estimate of AI's effect on the neutral rate or on investment. Earlier Monetary Policy Reports were not read; the November 2026 one is the latest read;
   - a new aggregate estimate from Acemoglu and Restrepo or Brynjolfsson beyond B3 and B5;
   - any application of OG-Core, OG-USA or OG-UK to AI or automation.
-- **The dashboard holds a later list.** `dashboard/src/data/site-evidence-map.json` was compiled on 15–16 November and has figures that are not here, among them DSIT's AI Skills Boost estimate (+£55bn to +£140bn of GVA in 2030) and HM Treasury's use of the OECD range. No verdict here uses them.
+- **The dashboard holds a later list** (differences are listed at the end of Section 2). `dashboard/src/data/site-evidence-map.json` was compiled on 15–16 November and has figures that are not here, among them DSIT's AI Skills Boost estimate (+£55bn to +£140bn of GVA in 2030) and HM Treasury's use of the OECD range. No verdict here uses them.
 
 Section 2 lists the studies. Section 3 is the benchmark table by outcome. Section 4 compares our results. Section 5 lists the red flags. Section 6 lists citation problems in the paper. Section 7 says what to change next.
 
@@ -158,6 +158,18 @@ Published figures as read in November (Section 1 gives the dates).
 | B28 | Fornaro and Wolf, ["Macroeconomic policies for AI"](https://econ-papers.upf.edu/papers/1943.pdf), UPF Economics WP 1943 | 2026 | Generic | New Keynesian model with automation | Wider scope for automation | Short and long run | Qualitative (abstract): automation "reduces workers' share of income. Since workers have a high propensity to consume, advances in AI may depress aggregate demand and lead to a slump". A demand channel that OG-UK does not have. |
 | B29 | Luduvice and Pinheiro, ["AI-augmented capital-skill complementarity"](https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2026/wp2622.pdf), Cleveland Fed WP 26-22 | 2026 | US | Estimated dynamic GE with AI capital in a nested CES | AI usage share; AI price | — | Qualitative (abstract): "A rise in the AI usage share is contractionary as it increases reliance on a scarce complementary input. A fall in AI prices is expansionary". "A tax on AI capital income raises limited revenue while the AI capital stock remains small". No comparable number. |
 | — | OG-Core / OG-USA / OG-UK applied to AI or automation | — | — | — | — | — | **None found** (searches on 12 and 13 Nov 2026). The OBR's own UK OLG (WP 22) is used in the FRS 2026 for ageing and debt, not AI. |
+
+### C. Where the dashboard reads a source differently
+
+`dashboard/src/data/site-evidence-map.json` holds the published figures the site shows. Its rows for the studies above were compared with this section on 26 December. Every figure that both print is the same. These readings differ, and none feeds a verdict in Section 4:
+
+| Study | Here | On the dashboard |
+|---|---|---|
+| PwC for GO-Science (A13) | +2.98% of GDP by 2035, quoted as an increase | the same figure, read from Table 5.2 as growth from the 2023 level, not a gap against a path without AI |
+| Acemoglu (B3) | average wage about +0.8% and +1.0%, Table 1 at p.41 | +0.77% to +1.01%, Table 1 at p.39. NBER refused automated access on 26 December, so the page is not settled |
+| OBR productivity upside (A4) | borrowing £50bn lower in 2030-31 with productivity growth of 1.5% (March 2026 EFO ¶1.21) | nominal GDP +2.6% and receipts +£44bn in 2030-31 with productivity growth 0.4pp a year higher (November 2025 EFO ¶7.27, ¶7.29). These are figures from two documents; whether they are one scenario was not checked |
+| NIESR (A24) | Box A at pp.15–17 | Box A at pp.15–20, with the UK result at p.17 |
+| DSIT | only the January 2026 labour-market assessment (A17), which gives no government estimate | also the AI Skills Boost explainer: +£55bn to +£140bn of GVA in 2030 |
 
 ## 3. Benchmark table by outcome
 
@@ -744,7 +756,7 @@ The shock itself is judged once per scenario, not once per cell (Section 4.3). S
 
 - **UK central reaches the IMF's output and its implied wage.** Its 6.15 of GDP per 1% of TFP is level with the IMF's own year-5 ratio, which sets the ceiling, so here "inside" does not mean inside a wide range.
 - **The Korinek arm passes Korinek et al.'s default case and lands beside their two most elastic cases, ε = 6 and ε = ∞.** Capital is +18.5% against their +15.7% and +18.2%. The wage is +3.59% against their +3.7% and +5.6%. GDP is +9.92% against their +9.1% and +10.0%.
-  - One difference in design remains: their labour share is endogenous and falls 3.5pp at ε = 6, where ours falls 3.9pp. The years now line up: both compare 2030.
+  - One difference in design remains: their labour share is endogenous and falls 3.5pp at ε = 6, where ours falls 3.9pp.
 - **The published headline lies between the two closures for the Korinek arm, and at the upper one for UK central.** That is the use of this closure: the central closure sits below both studies, and the sensitivity sits level with one and above the other.
 - **The what-if arithmetic of Section 4.4 comes close to these solves.** From the ζK = 0.1 solve at ε = 6 it gives GDP +2.33% for UK central and +9.44% for the Korinek arm. The solves give +2.46% and +9.92% at elasticities of 5.3 and 5.7. For UK low and UK high it gives +1.03% and +5.73%, against +1.07% and +6.02% solved at 5.0 and 5.5.
 - **The fixes since the first 2026-start run change little.** That run, made before the R1–R4 fixes (`docs/closure_sensitivity.md`), had GDP +9.9%, capital +18.4%, GNI +7.7% and an elasticity of 5.4 for the Korinek shock in 2030. The 2027-surprise solve has +9.92%, +18.55%, +7.71% and 5.65 in the same year.
@@ -859,7 +871,6 @@ In order of importance for an NIER referee:
 | Bibliography `acemoglu2025` | *Economic Policy* 40(121), 13–58 | Confirmed (RePEc metadata; the FRS 2026 cites the same volume and issue). The referee pass removed a different item, `acemoglu2026`. | Keep. Add the "no more than 0.66%" TFP figure beside our 3.1%. |
 | Methodology | Labour share falls "from 60.0 to 56.1 cents" | Korinek et al.: "Labor share, pct. of income" (Table 5) | "per cent of income" (also referee minor 6). |
 | `docs/OG_UK_OBR_COMPARISON.md` (repo, not paper) | Quotes "We expect GDP growth to pick up to average 1.6 per cent a year from 2027 to 2030" as ¶1.10 | The sentence is in **¶1.9** (p.7). ¶1.10 is about potential output. The October 2026 EFO supersedes it: GDP growth of 1.0, 1.6, 1.8 and 1.7% in 2027–2030 (Table 2.3), an average of about 1.5% (ours), with 2027 0.5pp below March (¶2.48). | Change to ¶1.9, or better, quote the October 2026 forecast. |
-| Brief to this task | "PWBM AI projections (an OLG model, the closest analogue)" | PWBM's AI brief uses Hulten task arithmetic with GDP = TFP, not its OLG model (B2) | Do not present PWBM as an OLG comparator. |
 
 Checked and correct: Korinek et al. Table 3 and Table 5 values (B1); Jones and Tonetti, title and version (B14) as of 13 Nov (*stale since: v1.0 of November 2026 has a new title and new numbers, so the paper's citation needs updating*); Moll and Imas, essay of 9 Sept 2026, α from 1/3 to 1 by 2045, 20% saving rate (B15); Sachs et al. NBER 21091 (B9); March 2026 EFO paragraphs 1.2, 1.9, 2.10 and 6.18 and Box 2.2 as used in the appendix and results; November 2025 EFO ¶2.64 rates.
 
@@ -873,7 +884,7 @@ Further studies the paper should cite, in order of importance:
 4. **OECD (2025), full paper (A9).** UK values by scenario (0.39, 0.97, 1.27pp a year) and the 1.5 multiplier from TFP to labour productivity, which is the simplest published benchmark for GDP per unit of TFP.
 5. **Karabarbounis and Neiman (2014, *QJE*) (B22) and the ONS labour-share article (A18).** The pace of past labour-share changes, against which to state ours.
 
-Two statements in our own documents, with their status on 27 December:
+Two statements in our own documents, with their status on 26 December:
 
 | Where | November finding | Status |
 |---|---|---|
