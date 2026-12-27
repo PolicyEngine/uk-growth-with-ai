@@ -68,7 +68,7 @@ export const SRC = {
   debtTarget: { label: 'rerun.py: the 2030 debt target', url: code('uk_growth_with_ai/rerun.py', 74) },
   fiscalRules: { label: 'design note: fiscal rules', url: `${REPO}/blob/${SET.docsRef}/${SET.designDoc}` },
   rerunNote: { label: 'rerun note', url: `${REPO}/blob/${RUN}/docs/rerun_r1_r4.md` },
-  pr43: { label: 'PR #43', url: `${REPO}/pull/43` },
+  debtNote: { label: 'debt repricing note', url: `${REPO}/blob/main/docs/debt_repricing.md` },
   checks: { label: 'checks.py', url: code('uk_growth_with_ai/checks.py') },
   sanity: { label: 'sanity.py', url: code('analysis/surprise/sanity.py', 160) },
   contGate: { label: 'surprise.py: CONT_TIGHT', url: code('uk_growth_with_ai/surprise.py', 66) },

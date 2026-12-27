@@ -24,7 +24,7 @@ import { METHOD, MEASURE, RULES as RULE_NAMES, MACRO_ABOUT, MACRO_FOLLOWS } from
 import { ADOPTION, CALENDAR, OBR_YEAR_ONE, clockText, earlyOnlyFlips, overlapShares, pctRange, tfpInput } from '@/lib/obrOverlap.js';
 import { S, ZETA, CENTRAL, BOUND, SURPRISE_YEAR, HEADLINE_YEAR, LATE_YEAR, foreignShareOf, signed, scenarioById } from '@/tabs/ai/surprise.js';
 import { SET } from '@/lib/dataKeys.js';
-import { REPO, URLS, issue, pr } from '@/tabs/ai/links.js';
+import { REPO, URLS, issue } from '@/tabs/ai/links.js';
 import { METHOD_FACTS as F } from '@/lib/dataKeys.js';
 import { ext } from '../shared/ui.jsx';
 import ModelDiagram, { flowTable, diagramSvg } from './ModelDiagram.jsx';
@@ -272,7 +272,7 @@ const DEBT_CARD = {
   ],
   items: [
     { icon: 'limit', text: <>So the model overstates the rise in debt/GDP after {HEADLINE_YEAR}.</> },
-    { icon: 'check', text: <>Repriced at the OBR&rsquo;s ready-reckoner speed: {ext(pr(43), 'PR #43')}.</> },
+    { icon: 'check', text: <>Repriced at the OBR&rsquo;s ready-reckoner speed: {cite('debtNote')}.</> },
     { icon: 'source', text: <>That speed: {cite('efoOct')}.</> },
   ],
 };

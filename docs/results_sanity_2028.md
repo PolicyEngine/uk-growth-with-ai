@@ -55,7 +55,7 @@ The rule applied: every result must make sense in size and direction, and if it 
 3. **"The tax/GDP sign is right" is not true at ζK = 0 in the main arm.** Korinek is wrong from 2029 (above). UK central is −0.006pp in 2031 and positive from 2032 (A6).
 
 **Four things a reader will trip over, all explained:**
-- Debt/GDP ends *higher* in every arm by 2036, including "automation + productivity" (+2.0pp for UK central), because the whole debt stock reprices at the higher interest rate (A4). At the speed the OBR assumes for UK debt the rise is 4–66% as large in the 20 of 24 cells where it stays a rise, and the main arm of UK high and Korinek et al. ends lower at both closures (PR #43). (27 Dec 2026: the 4–66% range, here and in A4, is carried from pull request 43, which is open and not on main, so `docs/debt_repricing.md` is not on main either. It was not recomputed in this pass. Pull request 58, also open, recomputes the range for the 2027 set.)
+- Debt/GDP ends *higher* in every arm by 2036, including "automation + productivity" (+2.0pp for UK central), because the whole debt stock reprices at the higher interest rate (A4). At the speed the OBR assumes for UK debt the rise is 4–66% as large in the 20 of 24 cells where it stays a rise, and the main arm of UK high and Korinek et al. ends lower at both closures. (The 4–66% range, here and in A4, is carried from the November draft of `docs/debt_repricing.md`, pull request 43, now closed. The version on main covers the 2027 set and says its script still gives the draft's figures for this set.)
 - Consumption falls while national income rises in the main arm until 2031–36 (A3).
 - 2036 is the debt rule's first year: G falls by up to 23% and investment jumps in every arm. No 2036 flow should be quoted (A9).
 - The UK central main arm gives GDP +0.92% against the IMF's +2.5% at year 4 for the same TFP. The capital closure is sufficient to account for the difference (section 7).
@@ -293,7 +293,7 @@ pp gap. The last four columns rerun the debt recursion on the continuation's pat
 - **The interest rate is the cause.** The return on gilts moves one for one with r (+37.8bp for UK central), and the model's debt is one-period, so the whole stock (95% of GDP) reprices at once. That alone adds 2.4pp by 2036 for UK central.
 - **Higher GDP does not pay it back under this spending rule.** G and transfers are fixed shares of GDP, so they rise with GDP. The only gain from growth is the denominator (−1.0pp). Tax/GDP falls, which adds 0.6pp.
 - **The 2031 figure alone misleads.** −0.13pp in 2031 is the denominator effect of the first years; the path is rising by 0.42pp a year from 2032.
-- This is the same mechanism as in the 2026-start runs (`docs/literature_comparison.md`, 3.5: whole-stock repricing, and the spending convention; 27 Dec 2026: that note is on the branch `docs/literature-comparison`, pull request 37, and is not on main). The fixed-spending and debt-neutral variants are not solved yet, so the fiscal results under the OBR's convention cannot be checked here. *(16 Nov: both were later solved and audited for UK central and Korinek at ζK = 0.1 and 0; see "Refresh 15 Nov 2026" and "Final refresh 15 Nov 2026". They were not run for UK low or UK high.)*
+- This is the same mechanism as in the 2026-start runs (`docs/literature_comparison.md`, section 3.6 and red flag 2: whole-stock repricing, and the spending convention). The fixed-spending and debt-neutral variants are not solved yet, so the fiscal results under the OBR's convention cannot be checked here. *(16 Nov: both were later solved and audited for UK central and Korinek at ζK = 0.1 and 0; see "Refresh 15 Nov 2026" and "Final refresh 15 Nov 2026". They were not run for UK low or UK high.)*
 
 ### The stress test after its target year
 
@@ -350,7 +350,7 @@ Korinek-sized arms at ζK = 0.1. "Old" is the committed 2026-start run (`analysi
 
 ## 7. Against the literature
 
-Sources and locations are as in `docs/literature_comparison.md` (branch `docs/literature-comparison`, pull request 37; not on main as of 27 Dec 2026) and `docs/uk_calibration.md`. "(ours)" marks arithmetic done here.
+Sources and locations are as in `docs/literature_comparison.md` (rewritten for the 2027 set in December 2026) and `docs/uk_calibration.md`. "(ours)" marks arithmetic done here.
 
 ### IMF UK (SIP/2026/072): output +3.26% at year 5 with TFP +0.53%
 
@@ -614,7 +614,7 @@ Rules used for "surprising-but-explained":
 - **What:** main arm at ζK = 0.1: −0.07, −0.13, −1.35 and −3.02pp in 2031, then +0.84, +1.99, +2.07 and +1.12pp in 2036. At ζK = 0, UK central is positive from 2030 and Korinek from 2034 (+1.03pp in 2036).
 - **Root cause:** whole-stock repricing. Gilts are one-period and their rate moves one for one with r, so debt of 95% of GDP pays 17–109bp more from the first year. For UK central that alone adds 2.4pp by 2036; the fall in tax/GDP adds 0.6pp; higher GDP takes off 1.0pp. G and transfers are shares of GDP, so they absorb the rest of the growth dividend.
 - **Verdict:** surprising-but-explained, and a known limitation (the referee's point 6 in the literature note). UK gilts have long maturities, so the real stock reprices over many years, not at once.
-- **Checked at the OBR's repricing speed** ([PR #43](https://github.com/PolicyEngine/uk-growth-with-ai/pull/43), `docs/debt_repricing.md`): the model reprices all government debt at the new interest rate at once; at the speed the OBR assumes for UK debt, the rise in debt/GDP by 2036 is 4–66% as large in the 20 of 24 cells where it stays a rise, and in the main arm of the UK high and Korinek et al. scenarios (both closures) debt/GDP ends lower than the no-shock path. "Rises in every arm" is the model's result, not a robust one.
+- **Checked at the OBR's repricing speed** ([`docs/debt_repricing.md`](debt_repricing.md), "The 2028 set"): the model reprices all government debt at the new interest rate at once; at the speed the OBR assumes for UK debt, the rise in debt/GDP by 2036 is 4–66% as large in the 20 of 24 cells where it stays a rise, and in the main arm of the UK high and Korinek et al. scenarios (both closures) debt/GDP ends lower than the no-shock path. "Rises in every arm" is the model's result, not a robust one.
 - **For the copy:** the 2031 debt figure in the main arm has the opposite sign to the path. Quote it with 2035 or 2036 (decision 7 already says so), and lead with fixed spending once those are solved.
 
 ### A5. NNI falls while GNI rises in the technology-unchanged arm
