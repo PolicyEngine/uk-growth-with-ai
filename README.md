@@ -125,7 +125,17 @@ committed results used OG-Core 0.17.0 and OG-UK 0.3.2 at
 [vahid-ahmadi/OG-UK@d0e6ae5](https://github.com/vahid-ahmadi/OG-UK/commit/d0e6ae535da4ffbface55f0e64fb2074583a46a6),
 with policyengine 5.0.4 and policyengine-uk 2.90.2. The whole solve environment is pinned in `requirements-solve.txt`
 (`pip install -r requirements-solve.txt`, then apply the patch below). OG-UK's calibration reads
-PolicyEngine's UK data from Hugging Face, so `run` needs `HUGGING_FACE_TOKEN` set.
+PolicyEngine's UK data from Hugging Face, and two libraries read the token under different
+names. Set both, or sign in once with `hf auth login`: every solve command fills in
+whichever is missing from the saved login.
+
+```bash
+export HUGGING_FACE_TOKEN=...            # PolicyEngine
+export HF_TOKEN="$HUGGING_FACE_TOKEN"    # huggingface_hub
+```
+
+The solve commands also set `HF_HUB_DISABLE_SHARED_BLOBS=1`, because huggingface-hub 2.0
+otherwise stores the dataset read-only, and `DASK_DISTRIBUTED__SCHEDULER__WORKER_TTL=None`.
 
 ### Time-varying γ patch
 
@@ -178,7 +188,7 @@ over `rerun next` / `rerun step` and commits each solve's record by path. It pus
 updates the progress comment on #27 only with `NO_PUSH=0`; `OUT` sets the output folder.
 
 ```bash
-export HUGGING_FACE_TOKEN=...
+export HUGGING_FACE_TOKEN=... HF_TOKEN=...      # the same token under both names
 export PY=/path/to/og-uk/venv/bin/python WORK=~/ugai-rerun-work OUT=~/ugai-rerun-out
 analysis/rerun/driver.sh baseline zk0.1 zk0       # R1 baseline passes, per closure
 python -m uk_growth_with_ai rerun gate --closure zk0.1 --outdir "$OUT"          # read the gate report
