@@ -1,0 +1,312 @@
+{
+ "closure": "zk0.1",
+ "label": "imf_ai_baseline_share_shift_tfp_ramp",
+ "ok": true,
+ "fails": [],
+ "flags": [],
+ "gaps_2031": {
+  "Y": 1.1946111478777555,
+  "GNI": 0.7640646682975039,
+  "NNI": 0.376143613454305,
+  "K": 2.6084547282955395,
+  "L": -0.4024609553683445,
+  "w": -1.460278040781826,
+  "C": -0.3806927797414761,
+  "I": 4.354296887457543,
+  "r_bp": 45.48867370768837,
+  "debt_gdp_pp": 0.04602051056132872,
+  "labour_share_pp": -1.9600365296223714
+ },
+ "gaps_2027": {
+  "Y": 0.39635759436673634,
+  "GNI": 0.30948802133947684,
+  "NNI": 0.28485153443662536,
+  "K": 0.425538164061634,
+  "L": 0.2123796857131266,
+  "w": -0.42056592242462054,
+  "C": -0.6054148348237254,
+  "I": 8.038128097979191,
+  "r_bp": 11.858907278705159,
+  "debt_gdp_pp": -0.37456136039131227,
+  "labour_share_pp": -0.39198139808250687
+ },
+ "headline_year": 2031,
+ "surprise_year": 2027,
+ "checks": [
+  {
+   "check": "K = K_d + K_f",
+   "ok": true,
+   "level": "fail",
+   "detail": 0.0
+  },
+  {
+   "check": "K_d = B - D_d",
+   "ok": true,
+   "level": "fail",
+   "detail": 0.0
+  },
+  {
+   "check": "D = D_d + D_f",
+   "ok": true,
+   "level": "fail",
+   "detail": 0.0
+  },
+  {
+   "check": "GNI <= GDP where K_f > 0",
+   "ok": true,
+   "level": "fail",
+   "detail": []
+  },
+  {
+   "check": "NNI < GNI",
+   "ok": true,
+   "level": "fail",
+   "detail": []
+  },
+  {
+   "check": "|RC/GDP| <= 1e-5, 2026-2036",
+   "ok": true,
+   "level": "fail",
+   "detail": {
+    "2026": 6.586967638838857e-07,
+    "2027": 7.517594707331449e-07,
+    "2028": 4.4051692046792834e-07,
+    "2029": 1.1687448168600307e-07,
+    "2030": 3.8697147059927646e-07,
+    "2031": 5.364496086833641e-07,
+    "2032": 6.080141552869292e-07,
+    "2033": 7.169599757541877e-07,
+    "2034": 9.202487584832903e-07,
+    "2035": 1.261000461096507e-06,
+    "2036": 1.7803819971783783e-06
+   }
+  },
+  {
+   "check": "every gap exactly 0 in 2026",
+   "ok": true,
+   "level": "fail",
+   "detail": []
+  },
+  {
+   "check": "sign 2031 Y >0",
+   "ok": true,
+   "level": "fail",
+   "detail": 1.1946111478777555
+  },
+  {
+   "check": "sign 2031 K >0",
+   "ok": true,
+   "level": "fail",
+   "detail": 2.6084547282955395
+  },
+  {
+   "check": "sign 2031 r_bp >0",
+   "ok": true,
+   "level": "fail",
+   "detail": 45.48867370768837
+  },
+  {
+   "check": "sign 2031 labour_share_pp <0",
+   "ok": true,
+   "level": "fail",
+   "detail": -1.9600365296223714
+  },
+  {
+   "check": "labour share = -target x ramp weight",
+   "ok": true,
+   "level": "fail",
+   "detail": {
+    "target_fall_pp": 1.96,
+    "gap_pp": {
+     "2027": -0.39198139808250687,
+     "2028": -0.7839968118115621,
+     "2029": -1.1760006828272296,
+     "2030": -1.5680193490652243,
+     "2031": -1.9600365296223714
+    },
+    "minus_expected_pp": {
+     "2027": 1.8601917493143993e-05,
+     "2028": 3.188188437919237e-06,
+     "2029": -6.828272296477422e-07,
+     "2030": -1.9349065224272266e-05,
+     "2031": -3.652962237143953e-05
+    }
+   }
+  },
+  {
+   "check": "size band vs 2026-start 2030",
+   "ok": true,
+   "level": "info",
+   "detail": "no band (zk0.1|common|tfp)"
+  },
+  {
+   "check": "2027 investment jump <= old 2026 +17%",
+   "ok": true,
+   "level": "flag",
+   "detail": {
+    "I_2027_pct": 8.038128097979191,
+    "L_2027_pct": 0.2123796857131266
+   }
+  },
+  {
+   "check": "diagnostics (red flags 1-3)",
+   "ok": true,
+   "level": "info",
+   "detail": {
+    "capital_supply_elasticity": {
+     "2031": {
+      "dlnK": 0.02575014811270792,
+      "dln_rental": 0.040613357091929626,
+      "elasticity": 0.6340315097425125
+     },
+     "2036": {
+      "dlnK": 0.029225859092899285,
+      "dln_rental": 0.037132938803936345,
+      "elasticity": 0.7870602229253437
+     },
+     "SS": {
+      "dlnK": 0.04283221396963433,
+      "dln_rental": 0.03031043535374018,
+      "elasticity": 1.413117742116133
+     }
+    },
+    "gdp_per_tfp": {
+     "2031": 2.2539832978825576,
+     "2036": 2.2530845185214328,
+     "SS": 3.552744442069875
+    },
+    "tax_gdp_2031": {
+     "change_pp": -0.2219412104888352,
+     "by_base_pp": {
+      "iit_revenue": -0.37739384089555683,
+      "payroll_tax_revenue": 0.0,
+      "business_tax_revenue": 0.31084841823162124,
+      "cons_tax_revenue": -0.14909845087499596,
+      "bequest_tax_revenue": -0.0021324893440206882,
+      "wealth_tax_revenue": -0.004164847605880179
+     },
+     "per_pp_of_labour_share_fall": -0.11323320108304068,
+     "obr_per_pp": [
+      -0.19,
+      -0.23
+     ],
+     "receipts_level_change_pct_gdp": 0.2776435625879491,
+     "obr_receipts_6_18_pct_gdp": -0.17,
+     "labour_share_fall_pp": 1.9600365296223714,
+     "by_base_pp_payroll_split": {
+      "payroll (employer NICs, tau_payroll)": -0.2940054794433582,
+      "income tax and employee NICs": -0.08338836145219908
+     }
+    },
+    "effective_rates_2031": {
+     "arm": {
+      "labour": 34.455718055626,
+      "labour_excl_payroll": 19.455718055625997,
+      "capital_gross": 20.189345664032736,
+      "capital_net_of_depreciation": 38.03571293169809,
+      "payroll_pct_gdp": 9.4559642042627,
+      "income_tax_and_employee_nics_pct_gdp": 15.593153773887373,
+      "household_capital_income_pct_gdp": 17.107132879339424
+     },
+     "reference": {
+      "labour": 34.43034159425898,
+      "labour_excl_payroll": 19.430341594258977,
+      "capital_gross": 19.62767451009887,
+      "capital_net_of_depreciation": 38.38393144742588,
+      "payroll_pct_gdp": 9.749969683706059,
+      "income_tax_and_employee_nics_pct_gdp": 15.676542135339572,
+      "household_capital_income_pct_gdp": 15.680935688582853
+     },
+     "obr": {
+      "FRS 2026 Box 4.1": {
+       "labour": 46.0,
+       "capital": 27.0
+      },
+      "EFO Nov 2025 2.64": {
+       "labour": 40.0,
+       "capital": 17.0
+      }
+     }
+    }
+   }
+  }
+ ],
+ "scenario": "imf_ai_baseline",
+ "diagnostics": {
+  "capital_supply_elasticity": {
+   "2031": {
+    "dlnK": 0.02575014811270792,
+    "dln_rental": 0.040613357091929626,
+    "elasticity": 0.6340315097425125
+   },
+   "2036": {
+    "dlnK": 0.029225859092899285,
+    "dln_rental": 0.037132938803936345,
+    "elasticity": 0.7870602229253437
+   },
+   "SS": {
+    "dlnK": 0.04283221396963433,
+    "dln_rental": 0.03031043535374018,
+    "elasticity": 1.413117742116133
+   }
+  },
+  "gdp_per_tfp": {
+   "2031": 2.2539832978825576,
+   "2036": 2.2530845185214328,
+   "SS": 3.552744442069875
+  },
+  "tax_gdp_2031": {
+   "change_pp": -0.2219412104888352,
+   "by_base_pp": {
+    "iit_revenue": -0.37739384089555683,
+    "payroll_tax_revenue": 0.0,
+    "business_tax_revenue": 0.31084841823162124,
+    "cons_tax_revenue": -0.14909845087499596,
+    "bequest_tax_revenue": -0.0021324893440206882,
+    "wealth_tax_revenue": -0.004164847605880179
+   },
+   "per_pp_of_labour_share_fall": -0.11323320108304068,
+   "obr_per_pp": [
+    -0.19,
+    -0.23
+   ],
+   "receipts_level_change_pct_gdp": 0.2776435625879491,
+   "obr_receipts_6_18_pct_gdp": -0.17,
+   "labour_share_fall_pp": 1.9600365296223714,
+   "by_base_pp_payroll_split": {
+    "payroll (employer NICs, tau_payroll)": -0.2940054794433582,
+    "income tax and employee NICs": -0.08338836145219908
+   }
+  },
+  "effective_rates_2031": {
+   "arm": {
+    "labour": 34.455718055626,
+    "labour_excl_payroll": 19.455718055625997,
+    "capital_gross": 20.189345664032736,
+    "capital_net_of_depreciation": 38.03571293169809,
+    "payroll_pct_gdp": 9.4559642042627,
+    "income_tax_and_employee_nics_pct_gdp": 15.593153773887373,
+    "household_capital_income_pct_gdp": 17.107132879339424
+   },
+   "reference": {
+    "labour": 34.43034159425898,
+    "labour_excl_payroll": 19.430341594258977,
+    "capital_gross": 19.62767451009887,
+    "capital_net_of_depreciation": 38.38393144742588,
+    "payroll_pct_gdp": 9.749969683706059,
+    "income_tax_and_employee_nics_pct_gdp": 15.676542135339572,
+    "household_capital_income_pct_gdp": 15.680935688582853
+   },
+   "obr": {
+    "FRS 2026 Box 4.1": {
+     "labour": 46.0,
+     "capital": 27.0
+    },
+    "EFO Nov 2025 2.64": {
+     "labour": 40.0,
+     "capital": 17.0
+    }
+   }
+  }
+ }
+}
