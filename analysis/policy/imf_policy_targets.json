@@ -1,0 +1,32 @@
+{
+  "description": "AI baseline and two AI policies from IMF SIP/2026/072, year-5 values, for policy scoring (docs/ai_policy_scoring_plan.md). NOT SOLVED YET. Read with UGAI_TARGETS_JSON from branch analysis/sensitivity-2027.",
+  "scenarios": {
+    "imf_ai_baseline": {
+      "labour_share_fall_pp": 1.96,
+      "gamma_terminal": 0.3696,
+      "tfp_gain_pct": 0.53,
+      "sources": {
+        "tfp": "IMF SIP/2026/072, Table 1 (p.29), year 5: baseline TFP +0.53%.",
+        "labour_share": "TFP gain divided by the IMF's 27% cost saving per automated task (para 44, p.24): 0.53 / 0.27 = 1.96pp. Derived here, not published by the IMF."
+      }
+    },
+    "imf_regulatory_reform": {
+      "labour_share_fall_pp": 2.78,
+      "gamma_terminal": 0.3778,
+      "tfp_gain_pct": 0.75,
+      "sources": {
+        "tfp": "IMF SIP/2026/072, Table 1 (p.29), year 5: baseline +0.53% plus regulatory reform +0.22pp.",
+        "labour_share": "TFP gain divided by the IMF's 27% cost saving per automated task (para 44, p.24): 0.75 / 0.27 = 2.78pp. Derived here, not published by the IMF."
+      }
+    },
+    "imf_skills_investment": {
+      "labour_share_fall_pp": 2.52,
+      "gamma_terminal": 0.3752,
+      "tfp_gain_pct": 0.68,
+      "sources": {
+        "tfp": "IMF SIP/2026/072, Table 1 (p.29), year 5: baseline +0.53% plus skills investment +0.15pp.",
+        "labour_share": "TFP gain divided by the IMF's 27% cost saving per automated task (para 44, p.24): 0.68 / 0.27 = 2.52pp. Derived here, not published by the IMF."
+      }
+    }
+  }
+}
