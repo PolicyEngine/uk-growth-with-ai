@@ -1501,7 +1501,7 @@
   .headline-bound { font-size: 0.68rem; }
 }
 
-/* 2028 surprise: pending figures and the notice on tabs not yet updated. */
+/* Pending figures and the notice on tabs not yet updated. */
 .is-pending { color: var(--pe-color-text-secondary, #6b7280); font-style: italic; font-weight: 400; }
 .headline-value.is-pending { font-size: 1rem; }
 .scenario-line { margin: 10px 0 14px; }

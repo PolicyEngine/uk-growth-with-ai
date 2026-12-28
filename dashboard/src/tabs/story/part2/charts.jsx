@@ -71,7 +71,7 @@ export function WelfareSource() {
 
 // 4: welfare by birth year, all earnings groups together, the main arm,
 // some foreign capital, the Who gains tab's default rule (debt-neutral
-// transfers). UK central only. State 0 draws the adults alive in 2028,
+// transfers). UK central only. State 0 draws the adults alive in the shock year,
 // state 1 adds the cohorts that enter later.
 export const LAST_ALIVE = D.shock_year - 20; // youngest adult in the shock year
 export const WELFARE_RULE = 'dn';

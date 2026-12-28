@@ -3,7 +3,7 @@
 // UK evidence map (site-evidence-map.json): each row is read from the primary
 // text at the location it gives, on the date it gives. `read` says when a
 // figure could not be read from the publisher's own copy. Our own numbers are
-// never here: they come from surprise2028.json.
+// never here: they come from the active set's data file.
 import MAP from './site-evidence-map.json';
 
 const EFO_MAR26 = 'https://assets.publishing.service.gov.uk/media/69a6d7b62e1f4fbda4252208/economic-and-fiscal-outlook-march-2026-web-accessible.pdf';
@@ -298,7 +298,7 @@ export const CHANNELS = [
 // The rows of "Where our numbers sit": the evidence map's rows with `plot`.
 // Each row is a level gap against the study's own baseline (stated in the
 // map); only OG-UK's figures are against the OBR-central path, and those come
-// from surprise2028.json. `horizon` is stated because the rows mix horizons,
+// from the active set's data file. `horizon` is stated because the rows mix horizons,
 // and none is converted. lo == hi is a point; `mark` is the source's own
 // central case; `none` = no number published; `unverified` = not confirmed in
 // the published text. Rows sharing `join` draw as one bar from the lowest to

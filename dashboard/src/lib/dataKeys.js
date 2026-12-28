@@ -94,9 +94,11 @@ export const windowIncomeOf = (c) => c[keyOf(c, 'income_')];
 export const windowIncomeAge = (c) => Number(keyOf(c, 'income_')?.match(/_age(\d+)$/)?.[1]);
 
 // ---- files and documents of each data set ------------------------------
+// The commit on main that holds the results audits of both sets and the
+// literature comparison (#60 and #64, merged 27 Dec 2026).
+export const NOTES_REF = '8de1362d';
 // The repository paths a data set was built with. null: not published for
-// that set yet (the 2027 runs are local commits on rerun/surprise-2027,
-// nothing pushed), so the 2028 target stands and the swap list names it
+// that set yet, so the 2028 target stands and the swap list names it
 // (SET_MISSING). Never a guessed path: a link must open.
 const SETS = {
   2028: {
@@ -108,7 +110,7 @@ const SETS = {
     // the national-accounts check's section in the audit (none: it is
     // reported throughout the 2028 audit)
     checkLogAnchor: '',
-    sanityRef: 'audit/sanity-2028-final',
+    sanityRef: NOTES_REF,
     nicsFile: 'nics_2028.json',
     nicsPath: 'analysis/nics/nics_2028.json',
     nicsRef: 'bf5de33',
@@ -141,7 +143,7 @@ const SETS = {
     designDoc: 'docs/surprise_2027.md',
     sanityDoc: 'docs/results_sanity_2027.md',
     checkLogAnchor: '#the-check-log-on-the-assembled-files',
-    sanityRef: '3988c0b',
+    sanityRef: NOTES_REF,
     nicsFile: 'nics_2027.json',
     nicsPath: 'analysis/nics/nics_2027.json',
     nicsRef: 'bf5de33',

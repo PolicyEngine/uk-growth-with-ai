@@ -76,7 +76,7 @@ In every one, the chosen option is marked by weight, colour, fill or border, nev
 
 ### 2.5 Charts
 
-Source of truth: `src/utils/chartTheme.js` (JS) mirrored by the `--c-*` tokens in `globals.css`; `docs/COLOURS.md` is the table.
+Source of truth: `src/utils/chartTheme.js` (JS) mirrored by the `--c-*` tokens in `globals.css`; AB's [`docs/COLOURS.md`](https://github.com/PolicyEngine/uk-autumn-budget-dashboard-2026/blob/87976abf/docs/COLOURS.md) is the table.
 
 - **Grid:** horizontal lines only, `#E5E7EB`, dashed `3 4`. Axis line `#D1D5DB`. Zero line `#374151`, solid.
 - **Ticks:** 12px, `#6B7280`. Axis title 12px 500 `#4B5563`. The unit sits as a text line above the plot, not rotated beside it, on line charts (`LsCharts.jsx`).
@@ -264,7 +264,7 @@ The sticky panels' equations (KaTeX) and coverage grids move inside the topic th
 
 ### 3.7 Tab 5: Literature
 
-Source: `docs/literature_comparison.md`, which today is only on `origin/docs/literature-comparison` (draft PR #37), not on this branch.
+Source: [`docs/literature_comparison.md`](literature_comparison.md). It now covers the 2027 set and replaces the draft in PR #37, which was the source when this spec was written.
 
 1. Section "Published estimates" (icon `scale`): one card with AB's chart/table toggle. Table view: the study tables (A: UK official and UK-specific; B: model-based), columns Study, Year, Country, Model type, Headline number, each study name a link. At 768 and below each study is a stacked row (name, then a two-column fact grid), not a wide table.
 2. Section "Our inputs against the published range": the doc's section 3.1 as a row chart, one row per source, our input marked.
@@ -370,11 +370,11 @@ Plus `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build` green.
 | 5 | **Results tab.** Headline tiles, the two chart cards, the effect card (six rows), section headings with bare icons, `About this chart`. Arm colours to series 1 and 2. | The 16 headline figures (8 central, 8 bound) match the before list; **allowed removals:** the four end-label values per scenario. At 390 the tiles are two per row and no tile text is cut or wraps past two lines, including "closed capital pending" (a tile is about 165px wide there; if it does not hold, fall back to one column at 480 and below, as AB does at 900); pending scenarios show "pending", never 0. |
 | 6 | **Public finances tab.** Debt/GDP to 2036, Tax/GDP, the tax-gap card, the spending-rule card with its pending state. | Tax/GDP and Debt/GDP 2031 and Debt/GDP 2036 values equal those the effect table showed; they now appear once on the site (grep the dump); the two unsolved rules show the unpublished box. |
 | 7 | **Scenarios and method tab.** Rail, sections, folded topics; content moved from Scenario design, Model, and "How the scenarios are run"; rewritten for the 2028 surprise. | Every topic opens and closes by keyboard; a link to a term inside a closed topic opens it and scrolls below the sticky bars; the rail highlights the section in view; at 390 "Jump to" replaces the rail; the "Earlier design" banner is gone from this tab; each scenario's inputs equal `S.scenarios[]`. |
-| 8 | **Literature tab.** After PR #37 merges and its results table is regenerated for the 2028 surprise: generated `literature.json`, table and stacked rows, coverage grid. | Every figure in the tab is in `literature.json`; every study link returns 200; at 390 no table scrolls the page. |
+| 8 | **Literature tab.** From `docs/literature_comparison.md`, now on main and regenerated for the 2027 set: generated `literature.json`, table and stacked rows, coverage grid. | Every figure in the tab is in `literature.json`; every study link returns 200; at 390 no table scrolls the page. |
 | 9 | **Code tab.** One-column cards, versions list, copy buttons; remove the scrolly components and the earlier-design files nothing imports. | `bun run build` with the files removed; no `Earlier design` text left on the site; code blocks scroll inside themselves at 390. |
 | 10 | **Cohorts tab and polish.** The reserved layout with its pending state; colour guard test; optional CSV/PNG download menu; count-up figures. | Colour guard passes (no colour literal outside `globals.css` `:root` and `lib/chartTheme.js`); with reduced motion on, nothing animates. |
 
-Steps 1–6 give the AB look on everything a reader sees first, without touching the three old tabs. Steps 7–9 are content moves and can run in any order. Step 8 waits on PR #37; step 10's real content waits on the cohort solves.
+Steps 1–6 give the AB look on everything a reader sees first, without touching the three old tabs. Steps 7–9 are content moves and can run in any order. Step 8's source, `docs/literature_comparison.md`, is now on main; step 10's real content waits on the cohort solves.
 
 ## 6. Screenshot pairs
 

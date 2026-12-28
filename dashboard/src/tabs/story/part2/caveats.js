@@ -252,7 +252,7 @@ export function payWords(sid, cl, w = gap(sid, 'tfp', cl, 'w')) {
 
 // Who gains (UK central, some foreign capital, debt-neutral transfers): what the
 // adults' average is made of, and who loses when transfers bear the cost
-// after the solved years (cohorts2028.json dnfull, solved to the horizon).
+// after the solved years (the active set's cohort file, dnfull, solved to the horizon).
 export function welfareWords() {
   const c = C.closures?.[CENTRAL]?.rules?.dn?.tfp;
   if (!c?.parts_alive || !(c.alive_avg > 0)) return null;
@@ -275,8 +275,8 @@ export function welfareWords() {
   return { bequests, consumption, young, lose: peopleWord(lose), loseNb: peopleWord(loseNb), under };
 }
 
-// The share of adults alive in 2028 who lose, as a range over the measures
-// (cohorts2028.json, UK central, some foreign capital, debt-neutral
+// The share of adults alive in the shock year who lose, as a range over the measures
+// (the active set's cohort file, UK central, some foreign capital, debt-neutral
 // transfers, main version): as charted (to 2036), without bequest value,
 // and with the transfers kept on to the horizon (dnfull), with and without
 // bequest value. "under 1%" below one per cent, else whole per cent.

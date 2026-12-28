@@ -36,7 +36,7 @@ import MathSym, { symText } from '@/components/ui/MathSym.jsx';
 // Income and output, Economy, Public finances: one chart card per measure,
 // each reading the header's scenario and closure; the versions shown are
 // a section of the wall's pill and the four-measure card's pill (no chip
-// toggles). Every number comes from surprise2028.json through
+// toggles). Every number comes from the active set's data file through
 // surprise.js; a combination not yet solved says so and never prints a zero.
 
 // The line-style key under Both: solid for some foreign capital, dashed for
