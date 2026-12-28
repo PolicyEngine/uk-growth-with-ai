@@ -1,0 +1,219 @@
+\section{Results}
+\label{sec:results}
+
+All results are gaps against the OBR-central path (``the path'', the no-shock restart) at the same closure, in \genHeadYear{} unless stated. ``Below the path'' means lower than on the path in the same year, not lower than in \genRampZeroYear{}. The central closure is $\zetaK = \genZetaKCentral{}$ with $\zeta_D = \genZetaD{}$ and a \genWorldRatePct{} per cent world rate; the bound is $\zetaK = \genZetaKBound{}$. The path already includes the OBR's own AI assumption, which overlaps with the scenarios' productivity inputs (Section~\ref{sec:baseline}).
+
+\subsection{The headline: UK central}
+\label{sec:results-headline}
+
+Table~\ref{tab:headline} is the paper's main result. In \Main{}, GNI in \genHeadYear{} is \genUkCentralMainGniCentralShort{} per cent against the path at the central closure and \genUkCentralMainGniBoundShort{} per cent at the bound. GDP is \genUkCentralMainGdpCentralShort{} and \genUkCentralMainGdpBoundShort{} per cent. NNI is \genUkCentralMainNniCentralShort{} and \genUkCentralMainNniBoundShort{} per cent.
+
+GNI moves less with the closure than GDP does, because at the central closure \genUkCentralForeignShareExtraKCentral{} per cent of the extra capital is foreign-owned and its return is paid abroad. NNI moves less still: it also deducts depreciation on the extra capital, which is located in the UK whoever owns it. A GDP gap overstates what UK residents receive whenever foreign capital responds, so I lead with GNI.
+
+\begin{table}[htbp]
+\centering
+\caption{UK central in \genHeadYear{}: three arms at the central closure and the closed-capital bound}
+\label{tab:headline}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\Main{}} & \multicolumn{2}{c}{Technology unchanged} & \multicolumn{2}{c}{Stress test} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & $\zetaK = \genZetaKCentral{}$ & $\zetaK = \genZetaKBound{}$ & $\zetaK = \genZetaKCentral{}$ & $\zetaK = \genZetaKBound{}$ & $\zetaK = \genZetaKCentral{}$ & $\zetaK = \genZetaKBound{}$ \\
+\midrule
+GNI, \%                  & \genUkCentralMainGniCentral{} & \genUkCentralMainGniBound{} & \genUkCentralFlatGniCentral{} & \genUkCentralFlatGniBound{} & \genUkCentralStressGniCentral{} & \genUkCentralStressGniBound{} \\
+NNI, \%                  & \genUkCentralMainNniCentral{} & \genUkCentralMainNniBound{} & \genUkCentralFlatNniCentral{} & \genUkCentralFlatNniBound{} & \genUkCentralStressNniCentral{} & \genUkCentralStressNniBound{} \\
+GDP, \%                  & \genUkCentralMainGdpCentral{} & \genUkCentralMainGdpBound{} & \genUkCentralFlatGdpCentral{} & \genUkCentralFlatGdpBound{} & \genUkCentralStressGdpCentral{} & \genUkCentralStressGdpBound{} \\
+Capital stock, \%        & \genUkCentralMainCapitalCentral{} & \genUkCentralMainCapitalBound{} & \genUkCentralFlatCapitalCentral{} & \genUkCentralFlatCapitalBound{} & \genUkCentralStressCapitalCentral{} & \genUkCentralStressCapitalBound{} \\
+Labour input, \%         & \genUkCentralMainLabourCentral{} & \genUkCentralMainLabourBound{} & \genUkCentralFlatLabourCentral{} & \genUkCentralFlatLabourBound{} & \genUkCentralStressLabourCentral{} & \genUkCentralStressLabourBound{} \\
+Real wage, \%            & \genUkCentralMainWageCentral{} & \genUkCentralMainWageBound{} & \genUkCentralFlatWageCentral{} & \genUkCentralFlatWageBound{} & \genUkCentralStressWageCentral{} & \genUkCentralStressWageBound{} \\
+Consumption, \%          & \genUkCentralMainConsumptionCentral{} & \genUkCentralMainConsumptionBound{} & \genUkCentralFlatConsumptionCentral{} & \genUkCentralFlatConsumptionBound{} & \genUkCentralStressConsumptionCentral{} & \genUkCentralStressConsumptionBound{} \\
+Investment, \%           & \genUkCentralMainInvestmentCentral{} & \genUkCentralMainInvestmentBound{} & \genUkCentralFlatInvestmentCentral{} & \genUkCentralFlatInvestmentBound{} & \genUkCentralStressInvestmentCentral{} & \genUkCentralStressInvestmentBound{} \\
+Return on capital, bp    & \genUkCentralMainInterestBpCentral{} & \genUkCentralMainInterestBpBound{} & \genUkCentralFlatInterestBpCentral{} & \genUkCentralFlatInterestBpBound{} & \genUkCentralStressInterestBpCentral{} & \genUkCentralStressInterestBpBound{} \\
+Labour share, pp         & \genUkCentralMainLabourSharePpCentral{} & \genUkCentralMainLabourSharePpBound{} & \genUkCentralFlatLabourSharePpCentral{} & \genUkCentralFlatLabourSharePpBound{} & \genUkCentralStressLabourSharePpCentral{} & \genUkCentralStressLabourSharePpBound{} \\
+\addlinespace
+Tax/GDP, pp              & \genUkCentralMainTaxGdpPpCentral{} & \genUkCentralMainTaxGdpPpBound{} & \genUkCentralFlatTaxGdpPpCentral{} & \genUkCentralFlatTaxGdpPpBound{} & \genUkCentralStressTaxGdpPpCentral{} & \genUkCentralStressTaxGdpPpBound{} \\
+Debt/GDP, pp, \genHeadYear{} & \genUkCentralMainDebtPpCentral{} & \genUkCentralMainDebtPpBound{} & \genUkCentralFlatDebtPpCentral{} & \genUkCentralFlatDebtPpBound{} & \genUkCentralStressDebtPpCentral{} & \genUkCentralStressDebtPpBound{} \\
+Debt/GDP, pp, \genLastFlowYear{} & \genUkCentralMainDebtPpLateCentral{} & \genUkCentralMainDebtPpLateBound{} & \genUkCentralFlatDebtPpLateCentral{} & \genUkCentralFlatDebtPpLateBound{} & \genUkCentralStressDebtPpLateCentral{} & \genUkCentralStressDebtPpLateBound{} \\
+\quad repriced, OBR speed & \genUkCentralMainDebtRepricedLateCentral{} & \genUkCentralMainDebtRepricedLateBound{} & \genUkCentralFlatDebtRepricedLateCentral{} & \genUkCentralFlatDebtRepricedLateBound{} & \genUkCentralStressDebtRepricedLateCentral{} & \genUkCentralStressDebtRepricedLateBound{} \\
+Debt/GDP, pp, \genDebtRuleYear{} & \genUkCentralMainDebtPpRuleCentral{} & \genUkCentralMainDebtPpRuleBound{} & \genUkCentralFlatDebtPpRuleCentral{} & \genUkCentralFlatDebtPpRuleBound{} & \genUkCentralStressDebtPpRuleCentral{} & \genUkCentralStressDebtPpRuleBound{} \\
+\quad repriced, OBR speed & \genUkCentralMainDebtRepricedRuleCentral{} & \genUkCentralMainDebtRepricedRuleBound{} & \genUkCentralFlatDebtRepricedRuleCentral{} & \genUkCentralFlatDebtRepricedRuleBound{} & \genUkCentralStressDebtRepricedRuleCentral{} & \genUkCentralStressDebtRepricedRuleBound{} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize \emph{Notes:} gaps against the no-shock restart at the same closure (``the path''), which is OBR central and includes the OBR's own AI assumption. UK central: labour share $-$\genUkCentralFallPp{} points and output at given inputs $+$\genUkCentralTfpPct{} per cent by \genHeadYear{}. Technology unchanged: the same share fall with output at given inputs unchanged. Stress test: output at given inputs set so that \genHeadYear{} GDP equals the path. GNI is $Y - r^p(K^f + D^f)$; NNI is GNI $- \delta K$. Debt/GDP is given as the model has it, with all debt repricing at once, and below it at the speed the OBR assumes (Section~\ref{sec:results-fiscal}); \genDebtRuleYear{} is the debt rule's first year. Source: \texttt{analysis/surprise2027/output/}.
+\end{minipage}
+\end{table}
+
+\paragraph{Where the extra capital comes from.} The shock raises the marginal product of capital, and capital rises in response in every arm at the central closure and the bound. The closure decides who supplies it. At the central closure about three-quarters of the extra capital in \genHeadYear{} is foreign-owned, the capital response is larger and the rise in the return smaller. At the bound, household saving supplies all of it: capital rises \genUkCentralMainCapitalBoundAbs{} per cent against \genUkCentralMainCapitalCentralAbs{} per cent, and the return rises \genUkCentralMainInterestBpBoundAbs{} basis points against \genUkCentralMainInterestBpCentralAbs{}. The capital-supply elasticity (the change in log capital over the change in the log rental rate) is \genUkCentralElasticityCentral{} at the central closure in \genHeadYear{} and \genUkCentralElasticityBound{} at the bound, rising to \genUkCentralElasticitySsCentral{} and \genUkCentralElasticitySsBound{} in the steady state. Capital is a stock built from saving, and for \genHeadYear{} household saving has had \genYearsShockToHead{} years (\genShockYear--\genYearTwoAfterShock{}) to respond, while the return moved at once. In every scenario's main arm the \genHeadYear{} elasticity is \genElasticityMinCentral--\genElasticityMaxCentral{} at the central closure and \genElasticityMinBound--\genElasticityMaxBound{} at the bound, below the lowest value in \citet[Table~5]{korinek2026}, which is 1 (Section~\ref{sec:limitations}).
+
+\paragraph{The arrival year and the profile.} In \genShockYear{} investment, hours and saving all rise in every arm at the central closure and the bound, and consumption is below the path: in UK central's main arm at the central closure investment is \genUkCentralMainInvestmentShockCentral{} per cent, labour input \genUkCentralMainLabourShockCentral{} per cent and consumption \genUkCentralMainConsumptionShockCentral{} per cent against the path. Households learn that wages will be below the path and returns above it, so they work and save more at once. Labour input then turns down as the wage moves further below the path and wealth builds. Table~\ref{tab:paths} gives the year-by-year path. Investment stays high while $\gamma$ and $Z$ are still rising and drops in \genHeadYear{}, when they stop; with no adjustment cost, that profile is a property of the model, not a forecast.
+
+\begin{table}[htbp]
+\centering
+\caption{UK central, \Main{}, central closure: gaps against the path by year}
+\label{tab:paths}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \genRampZeroYear{} & \genShockYear{} & \genYearAfterShock{} & \genYearTwoAfterShock{} & \genHeadYear{} & \genLastFlowYear{} & \genDebtRuleYear{} \\
+\midrule
+GNI, \%          & \genPathUkCentralGniRampZero{} & \genPathUkCentralGniShock{} & \genPathUkCentralGniShockPlusOne{} & \genPathUkCentralGniShockPlusTwo{} & \genPathUkCentralGniHead{} & \genPathUkCentralGniLate{} & \\
+GDP, \%          & \genPathUkCentralGdpRampZero{} & \genPathUkCentralGdpShock{} & \genPathUkCentralGdpShockPlusOne{} & \genPathUkCentralGdpShockPlusTwo{} & \genPathUkCentralGdpHead{} & \genPathUkCentralGdpLate{} & \\
+Capital, \%      & \genPathUkCentralCapitalRampZero{} & \genPathUkCentralCapitalShock{} & \genPathUkCentralCapitalShockPlusOne{} & \genPathUkCentralCapitalShockPlusTwo{} & \genPathUkCentralCapitalHead{} & \genPathUkCentralCapitalLate{} & \\
+Labour input, \% & \genPathUkCentralLabourRampZero{} & \genPathUkCentralLabourShock{} & \genPathUkCentralLabourShockPlusOne{} & \genPathUkCentralLabourShockPlusTwo{} & \genPathUkCentralLabourHead{} & \genPathUkCentralLabourLate{} & \\
+Real wage, \%    & \genPathUkCentralWageRampZero{} & \genPathUkCentralWageShock{} & \genPathUkCentralWageShockPlusOne{} & \genPathUkCentralWageShockPlusTwo{} & \genPathUkCentralWageHead{} & \genPathUkCentralWageLate{} & \\
+Consumption, \%  & \genPathUkCentralConsumptionRampZero{} & \genPathUkCentralConsumptionShock{} & \genPathUkCentralConsumptionShockPlusOne{} & \genPathUkCentralConsumptionShockPlusTwo{} & \genPathUkCentralConsumptionHead{} & \genPathUkCentralConsumptionLate{} & \\
+Investment, \%   & \genPathUkCentralInvestmentRampZero{} & \genPathUkCentralInvestmentShock{} & \genPathUkCentralInvestmentShockPlusOne{} & \genPathUkCentralInvestmentShockPlusTwo{} & \genPathUkCentralInvestmentHead{} & \genPathUkCentralInvestmentLate{} & \\
+Return, bp       & \genPathUkCentralInterestBpRampZero{} & \genPathUkCentralInterestBpShock{} & \genPathUkCentralInterestBpShockPlusOne{} & \genPathUkCentralInterestBpShockPlusTwo{} & \genPathUkCentralInterestBpHead{} & \genPathUkCentralInterestBpLate{} & \\
+Debt/GDP, pp     & \genPathUkCentralDebtPpRampZero{} & \genPathUkCentralDebtPpShock{} & \genPathUkCentralDebtPpShockPlusOne{} & \genPathUkCentralDebtPpShockPlusTwo{} & \genPathUkCentralDebtPpHead{} & \genPathUkCentralDebtPpLate{} & \genPathUkCentralDebtPpRule{} \\
+\quad repriced, OBR speed & & & & & & \genUkCentralMainDebtRepricedLateCentral{} & \genUkCentralMainDebtRepricedRuleCentral{} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize \emph{Notes:} \genRampZeroYear{} is before arrival, so every gap is zero by construction. \genShockYear{} is the arrival-year response plus the first quarter of the change in $\gamma$ and $Z$. Only debt/GDP is shown for \genDebtRuleYear{}, the debt rule's first year, when government consumption is cut in every run. Source: \texttt{analysis/surprise2027/output/zk0.1/}.
+\end{minipage}
+\end{table}
+
+\subsection{Wages, consumption and national income}
+\label{sec:results-wages}
+
+The labour share follows the imposed path, down \genUkCentralFallPp{} points in UK central by \genHeadYear{}. At $\varepsilon = \genEpsilon{}$ that is the input restated. The wage follows equation~\eqref{eq:wageidentity}. In UK central the share fall alone puts the wage \genUkCentralShareLogPct{} log points below the path. Output per hour gives part of it back, through the technology gain and through capital deepening, but not all: the real wage is \genUkCentralMainWageCentral{} per cent at the central closure and \genUkCentralMainWageBound{} per cent at the bound in \genHeadYear{}, and it is still below the path in \genLastFlowYear{}. These are gaps against a path on which the real wage rises with productivity: at these two closures, in the main arm of every scenario the wage grows more slowly than on the path over \genRampZeroYear--\genHeadYear{}, and its level still rises over those years: by \genMainWageLevelMinCentral{} to \genMainWageLevelMaxCentral{} per cent at the central closure, against \genWageLevelPathCentral{} per cent on the path, and by \genMainWageLevelMinBound{} to \genMainWageLevelMaxBound{} against \genWageLevelPathBound{} at the bound, where it is flat in \genShockYear{} in UK high and the upper case. UK central's wage level rises in all three arms. In the two arms without a productivity gain, the level itself is lower in \genHeadYear{} than in \genRampZeroYear{} in the upper case, and in UK high except with technology unchanged at the central closure. The wage is below the path in every scenario and arm in \genHeadYear{} at the central closure and the bound.
+
+Across scenarios the wage does not follow the size of the shock. At the central closure it is \genUkLowMainWageCentral{}, \genUkCentralMainWageCentral{} and \genUkHighMainWageCentral{} per cent in UK low, central and high, and \genKorinekMainWageCentral{} per cent in the upper case. It depends on the ratio of the productivity gain to the share fall, which is lowest in UK central. Per unit of GDP gained, UK central has the largest wage shortfall of the four. In the upper case the wage is above the path from \genKorinekMainWageFirstPosCentral{} at the central closure (\genKorinekMainWageLateCentral{} per cent in \genLastFlowYear{}).
+
+At the central closure and the bound consumption is below the path while national income is above it. In UK central's main arm at the central closure, GNI is above the path and aggregate consumption below it in every year from \genShockYear{} to \genLastFlowYear{} (\genUkCentralMainConsumptionCentral{} per cent in \genHeadYear{}). The same holds in \genHeadYear{} for UK low and UK high, and at the bound. Two uses take the extra income and more. Government consumption is a fixed share of GDP, so it rises with GDP and takes part of the GNI gain. And households save more: labour income is lower than on the path, household capital income is higher with the higher return, and households build the wealth that the larger capital stock and the extra public debt require. At those two closures, only in the upper case at the central closure, where the productivity gain is large, is consumption above the path by \genHeadYear{} (\genKorinekMainConsumptionCentral{} per cent).
+
+\subsection{The range across scenarios}
+\label{sec:results-range}
+
+Table~\ref{tab:range} reports the main arm across the four scenarios, with the other two arms at the central closure below it. At the central closure GDP, GNI, capital and the return all rise with the size of the shock: GNI is \genUkLowMainGniCentral{}, \genUkCentralMainGniCentral{} and \genUkHighMainGniCentral{} per cent in the three UK scenarios and \genKorinekMainGniCentral{} per cent in the upper case. The share shift with technology unchanged raises GDP at the central closure, through the capital inflow, and the productivity gain adds to that.
+
+\begin{table}[htbp]
+\centering
+\caption{The four scenarios, \genHeadYear{} (main arm unless stated)}
+\label{tab:range}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & UK low & UK central & UK high & Korinek et al.\ (upper) \\
+\midrule
+Labour-share fall, pp (input)          & \genUkLowFallPp{} & \genUkCentralFallPp{} & \genUkHighFallPp{} & \genKorinekFallPp{} \\
+Output at given inputs, \% (input)     & \genUkLowTfpPct{} & \genUkCentralTfpPct{} & \genUkHighTfpPct{} & \genKorinekTfpPct{} \\
+\addlinespace
+\multicolumn{5}{l}{\emph{Central closure, $\zetaK = \genZetaKCentral{}$}} \\
+GNI, \%           & \genUkLowMainGniCentral{} & \genUkCentralMainGniCentral{} & \genUkHighMainGniCentral{} & \genKorinekMainGniCentral{} \\
+NNI, \%           & \genUkLowMainNniCentral{} & \genUkCentralMainNniCentral{} & \genUkHighMainNniCentral{} & \genKorinekMainNniCentral{} \\
+GDP, \%           & \genUkLowMainGdpCentral{} & \genUkCentralMainGdpCentral{} & \genUkHighMainGdpCentral{} & \genKorinekMainGdpCentral{} \\
+Capital, \%       & \genUkLowMainCapitalCentral{} & \genUkCentralMainCapitalCentral{} & \genUkHighMainCapitalCentral{} & \genKorinekMainCapitalCentral{} \\
+Real wage, \%     & \genUkLowMainWageCentral{} & \genUkCentralMainWageCentral{} & \genUkHighMainWageCentral{} & \genKorinekMainWageCentral{} \\
+Consumption, \%   & \genUkLowMainConsumptionCentral{} & \genUkCentralMainConsumptionCentral{} & \genUkHighMainConsumptionCentral{} & \genKorinekMainConsumptionCentral{} \\
+Return, bp        & \genUkLowMainInterestBpCentral{} & \genUkCentralMainInterestBpCentral{} & \genUkHighMainInterestBpCentral{} & \genKorinekMainInterestBpCentral{} \\
+Tax/GDP, pp       & \genUkLowMainTaxGdpPpCentral{} & \genUkCentralMainTaxGdpPpCentral{} & \genUkHighMainTaxGdpPpCentral{} & \genKorinekMainTaxGdpPpCentral{} \\
+Debt/GDP, pp, \genHeadYear{} & \genUkLowMainDebtPpCentral{} & \genUkCentralMainDebtPpCentral{} & \genUkHighMainDebtPpCentral{} & \genKorinekMainDebtPpCentral{} \\
+Debt/GDP, pp, \genLastFlowYear{} & \genUkLowMainDebtPpLateCentral{} & \genUkCentralMainDebtPpLateCentral{} & \genUkHighMainDebtPpLateCentral{} & \genKorinekMainDebtPpLateCentral{} \\
+\quad repriced, OBR speed & \genUkLowMainDebtRepricedLateCentral{} & \genUkCentralMainDebtRepricedLateCentral{} & \genUkHighMainDebtRepricedLateCentral{} & \genKorinekMainDebtRepricedLateCentral{} \\
+Debt/GDP, pp, \genDebtRuleYear{} & \genUkLowMainDebtPpRuleCentral{} & \genUkCentralMainDebtPpRuleCentral{} & \genUkHighMainDebtPpRuleCentral{} & \genKorinekMainDebtPpRuleCentral{} \\
+\quad repriced, OBR speed & \genUkLowMainDebtRepricedRuleCentral{} & \genUkCentralMainDebtRepricedRuleCentral{} & \genUkHighMainDebtRepricedRuleCentral{} & \genKorinekMainDebtRepricedRuleCentral{} \\
+\addlinespace
+\multicolumn{5}{l}{\emph{Closed-capital bound, $\zetaK = \genZetaKBound{}$}} \\
+GNI, \%           & \genUkLowMainGniBound{} & \genUkCentralMainGniBound{} & \genUkHighMainGniBound{} & \genKorinekMainGniBound{} \\
+GDP, \%           & \genUkLowMainGdpBound{} & \genUkCentralMainGdpBound{} & \genUkHighMainGdpBound{} & \genKorinekMainGdpBound{} \\
+Real wage, \%     & \genUkLowMainWageBound{} & \genUkCentralMainWageBound{} & \genUkHighMainWageBound{} & \genKorinekMainWageBound{} \\
+Tax/GDP, pp       & \genUkLowMainTaxGdpPpBound{} & \genUkCentralMainTaxGdpPpBound{} & \genUkHighMainTaxGdpPpBound{} & \genKorinekMainTaxGdpPpBound{} \\
+Debt/GDP, pp, \genLastFlowYear{} & \genUkLowMainDebtPpLateBound{} & \genUkCentralMainDebtPpLateBound{} & \genUkHighMainDebtPpLateBound{} & \genKorinekMainDebtPpLateBound{} \\
+\quad repriced, OBR speed & \genUkLowMainDebtRepricedLateBound{} & \genUkCentralMainDebtRepricedLateBound{} & \genUkHighMainDebtRepricedLateBound{} & \genKorinekMainDebtRepricedLateBound{} \\
+Debt/GDP, pp, \genDebtRuleYear{} & \genUkLowMainDebtPpRuleBound{} & \genUkCentralMainDebtPpRuleBound{} & \genUkHighMainDebtPpRuleBound{} & \genKorinekMainDebtPpRuleBound{} \\
+\quad repriced, OBR speed & \genUkLowMainDebtRepricedRuleBound{} & \genUkCentralMainDebtRepricedRuleBound{} & \genUkHighMainDebtRepricedRuleBound{} & \genKorinekMainDebtRepricedRuleBound{} \\
+\addlinespace
+\multicolumn{5}{l}{\emph{\Flat{}, central closure}} \\
+GNI, \%           & \genUkLowFlatGniCentral{} & \genUkCentralFlatGniCentral{} & \genUkHighFlatGniCentral{} & \genKorinekFlatGniCentral{} \\
+GDP, \%           & \genUkLowFlatGdpCentral{} & \genUkCentralFlatGdpCentral{} & \genUkHighFlatGdpCentral{} & \genKorinekFlatGdpCentral{} \\
+Real wage, \%     & \genUkLowFlatWageCentral{} & \genUkCentralFlatWageCentral{} & \genUkHighFlatWageCentral{} & \genKorinekFlatWageCentral{} \\
+\addlinespace
+\multicolumn{5}{l}{\emph{\Stress{}, central closure}} \\
+GNI, \%           & \genUkLowStressGniCentral{} & \genUkCentralStressGniCentral{} & \genUkHighStressGniCentral{} & \genKorinekStressGniCentral{} \\
+Real wage, \%     & \genUkLowStressWageCentral{} & \genUkCentralStressWageCentral{} & \genUkHighStressWageCentral{} & \genKorinekStressWageCentral{} \\
+GDP, \%, \genLastFlowYear{} & \genUkLowStressGdpLateCentral{} & \genUkCentralStressGdpLateCentral{} & \genUkHighStressGdpLateCentral{} & \genKorinekStressGdpLateCentral{} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize \emph{Notes:} gaps against the path at the same closure. The upper case is a US scenario, not a UK calibration. The stress test holds GDP in \genHeadYear{} only; its \genLastFlowYear{} row shows the drift afterwards. Source: \texttt{analysis/surprise2027/output/}.
+\end{minipage}
+\end{table}
+
+\paragraph{The stress test.} With GDP held at the path in \genHeadYear{}, GNI is below the path in every scenario at the central closure (\genUkCentralStressGniCentral{} per cent in UK central) and the wage is further below the path than in the main arm (\genUkCentralStressWageCentral{} per cent). GNI is lower because part of the unchanged output is now paid abroad as the return on foreign-owned capital. At the bound GNI is \genUkCentralStressGniBound{} per cent in UK central. GDP is held in \genHeadYear{} only. Afterwards it drifts below the path at the central closure (\genUkCentralStressGdpLateCentral{} per cent in UK central by \genLastFlowYear{}), as debt rises and crowds out domestically owned capital, and above it at the bound (\genUkCentralStressGdpLateBound{} per cent), where capital keeps building from household saving. The stress test is a no-output-gain case, not a central estimate.
+
+\subsection{UK central at a lower productivity input}
+\label{sec:results-overlap}
+
+Table~\ref{tab:overlap} gives UK central's \genHeadYear{} GNI gap at the productivity input left after each reading of what the path already holds (Section~\ref{sec:baseline}). It is an interpolation, not a set of solves. The three arms of a scenario share one path of $\gamma$ and differ only in $Z$, and the GNI gap is close to linear in $\ln Z$: a line through the main arm and \Flat{} predicts the stress test's gap to about \genNetInputMissPpCentral{} points at the central closure and \genNetInputMissPpBound{} at the bound. At the central closure every reading lies between two solved arms. At the bound the stress test is close to \Flat{} (\genNetInputStressInputPctBound{} per cent of output at given inputs apart), so the check there covers almost no distance, and readings with a net input below zero extend the line beyond the solved arms without a test.
+
+\begin{table}[htbp]
+\centering
+\caption{UK central's GNI gap in \genHeadYear{} at the productivity input net of the OBR's curves, per cent (interpolated; $^{*}$ extrapolated)}
+\label{tab:overlap}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Curves as output at given inputs} & \multicolumn{4}{c}{Curves times the labour share (\genObrConvFactor{})} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\shortstack[l]{OBR first year\\and curve} & \shortstack{Held in\\the path, \%} & \shortstack{Net\\input, \%} & \shortstack{GNI,\\$\zetaK = \genZetaKCentral{}$} & \shortstack{GNI,\\$\zetaK = \genZetaKBound{}$} & \shortstack{Held in\\the path, \%} & \shortstack{Net\\input, \%} & \shortstack{GNI,\\$\zetaK = \genZetaKCentral{}$} & \shortstack{GNI,\\$\zetaK = \genZetaKBound{}$} \\
+\midrule
+None held$^{a}$ & 0 & \genUkCentralTfpPct{} & \genUkCentralMainGniCentral{} & \genUkCentralMainGniBound{} & 0 & \genUkCentralTfpPct{} & \genUkCentralMainGniCentral{} & \genUkCentralMainGniBound{} \\
+\addlinespace
+\genObrYearOneLater{}, J-curve & \genObrCalendarLaterJPct{} & \genNetInputLaterJPct{} & \genNetInputLaterJGniCentral{} & \genNetInputLaterJGniBound{} & \genObrCalendarConvLaterJPct{} & \genNetInputConvLaterJPct{} & \genNetInputConvLaterJGniCentral{} & \genNetInputConvLaterJGniBound{} \\
+\genObrYearOneLater{}, S-curve & \genObrCalendarLaterSPct{} & \genNetInputLaterSPct{} & \genNetInputLaterSGniCentral{} & \genNetInputLaterSGniBound{} & \genObrCalendarConvLaterSPct{} & \genNetInputConvLaterSPct{} & \genNetInputConvLaterSGniCentral{} & \genNetInputConvLaterSGniBound{} \\
+\genObrYearOne{}, J-curve & \genObrCalendarJPct{} & \genNetInputJPct{} & \genNetInputJGniCentral{} & \genNetInputJGniBound{} & \genObrCalendarConvJPct{} & \genNetInputConvJPct{} & \genNetInputConvJGniCentral{} & \genNetInputConvJGniBound{} \\
+\genObrYearOne{}, S-curve & \genObrCalendarSPct{} & \genNetInputSPct{} & \genNetInputSGniCentral{} & \genNetInputSGniBound{}$^{*}$ & \genObrCalendarConvSPct{} & \genNetInputConvSPct{} & \genNetInputConvSGniCentral{} & \genNetInputConvSGniBound{} \\
+\genObrYearOneEarlier{}, J-curve & \genObrCalendarEarlierJPct{} & \genNetInputEarlierJPct{} & \genNetInputEarlierJGniCentral{} & \genNetInputEarlierJGniBound{}$^{*}$ & \genObrCalendarConvEarlierJPct{} & \genNetInputConvEarlierJPct{} & \genNetInputConvEarlierJGniCentral{} & \genNetInputConvEarlierJGniBound{} \\
+\genObrYearOneEarlier{}, S-curve & \genObrCalendarEarlierSPct{} & \genNetInputEarlierSPct{} & \genNetInputEarlierSGniCentral{} & \genNetInputEarlierSGniBound{}$^{*}$ & \genObrCalendarConvEarlierSPct{} & \genNetInputConvEarlierSPct{} & \genNetInputConvEarlierSGniCentral{} & \genNetInputConvEarlierSGniBound{}$^{*}$ \\
+\addlinespace
+Exactly all held$^{b}$ & \genUkCentralTfpPct{} & 0 & \genUkCentralFlatGniCentral{} & \genUkCentralFlatGniBound{} & \genUkCentralTfpPct{} & 0 & \genUkCentralFlatGniCentral{} & \genUkCentralFlatGniBound{} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.97\textwidth}
+\footnotesize \emph{Notes:} $^{a}$~The main arm, solved. $^{b}$~Technology unchanged, solved. $^{*}$~Beyond the lowest solved arm. Held in the path: the curve's rise over \genShockYear--\genHeadYear{}. Other rows are linear in $\ln Z$ across the solved arms. The net input is set in \genHeadYear{} and assumed to build in the scenario's equal steps, not along the curve. The labour-share fall is \genUkCentralFallPp{} points in every row. The curves were read off \citet[Chart~B.4]{obr2025bp9} on 18~November 2026 and have not been re-read since. They are effects on labour productivity: the first panel takes them as output at given inputs, as they stand; the second multiplies them by the path's labour share, as equation~\eqref{eq:production} implies for a labour-augmenting gain. The table lowers the scenario's input only: the path itself still contains the OBR's assumption, and no path without it has been solved.
+\end{minipage}
+\end{table}
+
+With the curves taken as output at given inputs, the gap at the central closure runs from \genNetInputEarlierSGniCentral{} to \genNetInputLaterJGniCentral{} per cent. It is above the path on four of the six readings, zero to two decimals on the \genObrYearOne{} S-curve and below the path on the \genObrYearOneEarlier{} S-curve. At the bound it is above the path only on the J-curve dated from \genObrYearOne{} or \genObrYearOneLater{}.
+
+Those signs depend on the basis. Multiplied by the labour share, each reading holds about a third less and the net input is higher. At the central closure the gap then runs from \genNetInputConvEarlierSGniCentral{} to \genNetInputConvLaterJGniCentral{} per cent: no reading is below the path, and the \genObrYearOneEarlier{} S-curve is close to it. At the bound the S-curves dated from \genObrYearOne{} and \genObrYearOneEarlier{} are below the path and the other four readings above it. On neither basis does a reading reach the main arm's \genUkCentralMainGniCentral{} per cent.
+
+\subsection{A more open capital account}
+\label{sec:results-half}
+
+As a sensitivity, every scenario and arm is also solved at $\zetaK = \genZetaKHalf{}$ under the common fiscal rule. There UK central's GDP is \genUkCentralMainGdpHalf{} per cent and GNI \genUkCentralMainGniHalf{} per cent against the path in \genHeadYear{}. Foreigners supply all of the extra capital, and the capital-supply elasticity in the main arm is \genElasticityMinHalf{}--\genElasticityMaxHalf{} in \genHeadYear{}. The default of 3 in \citet{korinek2026} therefore lies between this closure and the central one, as does the change of sign in the main arm's wage gap. Several signs in the main arm change. The real wage is close to the path in UK low and UK central (\genUkLowMainWageHalf{} and \genUkCentralMainWageHalf{} per cent) and above it in UK high and the upper case (\genUkHighMainWageHalf{} and \genKorinekMainWageHalf{} per cent). Aggregate consumption is above the path in every scenario (\genUkLowMainConsumptionHalf{} to \genKorinekMainConsumptionHalf{} per cent); in the UK scenarios that is a change of sign. In \genShockYear{} hours are below the path and consumption above it. In the upper case debt/GDP is \genKorinekMainDebtPpLateHalfAbs{} points below the path in \genLastFlowYear{} and \genKorinekMainDebtPpRuleHalfAbs{} points above it in \genDebtRuleYear{}; in the UK scenarios it is above the path in both years (\genUkCentralMainDebtPpLateHalf{} and \genUkCentralMainDebtPpRuleHalf{} points in UK central). Repriced at the OBR's speed (Section~\ref{sec:results-fiscal}), the upper case is below the path in both years (\genKorinekMainDebtRepricedLateHalf{} and \genKorinekMainDebtRepricedRuleHalf{} points); UK central is \genUkCentralMainDebtRepricedLateHalf{} and \genUkCentralMainDebtRepricedRuleHalf{} points, and UK high is level with the path in \genLastFlowYear{} (\genUkHighMainDebtRepricedLateHalf{} points) and \genUkHighMainDebtRepricedRuleHalfAbs{} points above it in \genDebtRuleYear{}. Repricing changes UK central's gap by less than at the central closure, because the gilt rate is only \genUkCentralMainGiltBpHalf{} basis points above the path in \genHeadYear{}, against \genUkCentralMainGiltBpCentral{}. In \Flat{} and the stress test the wage is below the path in \genHeadYear{} and debt/GDP above it in \genLastFlowYear{} and \genDebtRuleYear{} in every scenario, as at the other two closures. The investment response is more than twice as large as at the central closure, and there is no adjustment cost for capital (Section~\ref{sec:limitations}): UK central's investment is \genUkCentralMainInvestmentShockHalf{} to \genUkCentralMainInvestmentShockPlusTwoHalf{} per cent against the path in \genShockYear--\genYearTwoAfterShock{} and \genUkCentralMainInvestmentHalf{} per cent in \genHeadYear{}, against \genUkCentralMainInvestmentShockCentral{} to \genUkCentralMainInvestmentShockPlusTwoCentral{} per cent over \genShockYear--\genYearTwoAfterShock{} at the central closure. These runs are reported as a sensitivity, not as a third closure; the fixed-spending and debt-neutral variants and the cohort results are not computed for them.
+
+\subsection{The public finances}
+\label{sec:results-fiscal}
+
+\paragraph{Revenue.} At the central closure tax revenue is lower as a share of GDP than on the path in every scenario, arm and year from \genShockYear{} to \genLastFlowYear{}: by \genUkCentralMainTaxGdpPpCentralAbs{} points in UK central's main arm and \genUkCentralStressTaxGdpPpCentralAbs{} points in its stress test in \genHeadYear{}. That is the direction the OBR describes, but the size is smaller. Per point of labour-share fall, the stress test lowers tax/GDP by \genUkCentralStressTaxPerPpCentralAbs{} points in UK central (\genUkLowStressTaxPerPpCentralAbs{}--\genKorinekStressTaxPerPpCentralAbs{} across scenarios), against \genObrTaxPerPpLo{} on the effective rates of the OBR's illustration, which also holds GDP unchanged \citep[Box~4.1]{obr2026frs}, and \genObrTaxPerPpHi{} on those of its November~2025 outlook \citep{obr2025efonov}.
+
+The reason is the tax system in OG-UK. Employee NICs are inside the estimated income-tax function, which is fitted on PolicyEngine UK income tax plus employee NICs and applies one schedule to total household income, labour and capital alike. Employer NICs are a flat \genTauPayrollPct{} per cent payroll tax on all labour income. On the path in \genHeadYear{} the effective rate on labour is \genEffLabourPctCentral{} per cent and on gross capital income \genEffCapitalPctCentral{} per cent (\genEffCapitalNetPctCentral{} per cent of capital income net of depreciation), a gap on the gross base of \genEffWedgePpCentral{} points (\genEffWedgePpBound{} at the bound). The OBR's rates imply a gap of \genObrWedgeLo{}--\genObrWedgeHi{} points (\genObrFrsRateLabourPct{} against \genObrFrsRateProfitsPct{} per cent in the fiscal-risks report, \genObrEffRateLabourPct{} against \genObrEffRateProfitsPct{} in the November 2025 outlook; \citealp{obr2026frs,obr2025efonov}). So each point of income moved from labour to capital lowers revenue by less in the model than in the OBR's arithmetic. I have not established whether the OBR's rates on profits are on a gross or a net base. On the net base the model's rate on capital income is above its rate on labour, which is further from the OBR's gap than the gross figure. Two further differences point the same way: the business tax rises with the capital share, and the progressive income-tax schedule takes more as the return on household wealth rises. By base, in points of GDP in \genHeadYear{}, UK central's main arm has the payroll tax at \genUkCentralMainTaxPayrollCentral{}, the income-tax function \genUkCentralMainTaxIncomeCentral{} (lower, but by less than the payroll tax, and higher at the bound), the business tax \genUkCentralMainTaxBusinessCentral{}, consumption taxes \genUkCentralMainTaxConsumptionCentral{} and wealth and bequest taxes \genUkCentralMainTaxOtherCentral{} (\genUkCentralMainTaxPayrollBound{}, \genUkCentralMainTaxIncomeBound{}, \genUkCentralMainTaxBusinessBound{}, \genUkCentralMainTaxConsumptionBound{} and \genUkCentralMainTaxOtherBound{} at the bound).
+
+At the closed-capital bound the business tax and the income-tax schedule outweigh the lower payroll and consumption taxes in UK high and the upper case. With no foreign inflow the return rises more, on all household wealth including gilts. In the main arm tax/GDP is \emph{above} the path in \genHeadYear{}, by \genUkHighMainTaxGdpPpBoundAbs{} points in UK high and \genKorinekMainTaxGdpPpBoundAbs{} in the upper case, and in every year from \genUkHighMainTaxFirstPosBound{} and \genKorinekMainTaxFirstPosBound{} respectively. In the upper case the payroll tax takes \genKorinekMainBoundTaxPayrollAbs{} points less and consumption taxes \genKorinekMainBoundTaxConsumptionAbs{} less, but the income-tax function takes \genKorinekMainBoundTaxIncomeAbs{} points more, as household capital income rises by \genKorinekMainBoundHhCapIncPpAbs{} points of GDP, and the business tax \genKorinekMainBoundTaxBusinessAbs{} more; the model's wealth and bequest taxes take \genKorinekMainBoundTaxOtherAbs{} less. In UK low and UK central the main-arm gap at the bound is close to zero in \genHeadYear{} (\genUkLowMainTaxGdpPpBound{} and \genUkCentralMainTaxGdpPpBound{} points) and above zero from \genUkLowMainTaxFirstPosBound{} and \genUkCentralMainTaxFirstPosBound{}. Every OBR source has revenue falling when the labour share falls, so these results have the opposite sign. They follow from the single income-tax schedule (Section~\ref{sec:limitations}). Fiscal results at the bound should be read with that in mind.
+
+\paragraph{Debt.} Two figures are given for late debt: the model's, and the same gap repriced at the speed the OBR assumes. In UK central's main arm at the central closure debt/GDP in \genLastFlowYear{} is \genUkCentralMainDebtPpLateCentral{} points in the model and \genUkCentralMainDebtRepricedLateCentral{} repriced; in \genDebtRuleYear{} the figures are \genUkCentralMainDebtPpRuleCentral{} and \genUkCentralMainDebtRepricedRuleCentral{}. The model's gap is positive in both years in every arm and scenario at the central closure and the bound. The cause is the interest rate. The model's government debt reprices in full each year at a rate that moves with the return on capital, so the whole stock, about \genBaseDebtGdpShockRoundCentral{} per cent of GDP, pays more from the first year. Under the shared-share convention used here, government consumption and transfers rise with GDP, so higher output does not pay the extra interest back; tax/GDP is lower as well at the central closure. UK gilts have long maturities, so the actual stock would reprice over many years, and the model overstates the speed of this effect.
+
+In the main arm at the central closure the \genHeadYear{} gap is negative (\genUkCentralMainDebtPpCentral{} points in UK central), because higher GDP lowers the ratio while the gap is opening. It is positive from \genUkCentralMainDebtFirstPosCentral{} in UK low and UK central, \genUkHighMainDebtFirstPosCentral{} in UK high and \genKorinekMainDebtFirstPosCentral{} in the upper case. A \genHeadYear{} figure alone would therefore show the opposite sign from the later ones.
+
+\paragraph{How the repriced figure is made.} I redo the model's debt recursion with each year's change in the interest-rate gap reaching the debt stock at the speed of the OBR's October~2026 debt interest ready reckoner \citep{obr2026efooct}, taken here as a share of public sector net debt \citep[Table~A.9]{obr2026efooctrep}: \genObrPassFirstPct{} per cent in its first year and \genObrPassSixthPct{} per cent by its sixth, which is as far as the OBR's schedule goes. Net debt is the stock the model's debt is matched to. The reckoner covers central government debt interest; divided by central government gross debt instead, the shares are somewhat lower and no sign in \genLastFlowYear{} or \genDebtRuleYear{} changes (\texttt{docs/debt\_repricing.md} in the repository). Later years are extrapolated here at the pace of years three to six: two years of extrapolation for \genLastFlowYear{} and three for \genDebtRuleYear{}. GDP, the primary balance and the market interest rate are held at each solve's values. The repriced gap is \genRepriceRatioMinPct{} to \genRepriceRatioMaxPct{} per cent of the model's in \genLastFlowYear{} and \genDebtRuleYear{}, and still positive, except in the main arm of UK high and the upper case, where debt/GDP is below the path. In UK low's main arm at the bound it is close to zero in \genLastFlowYear{} (\genUkLowMainDebtRepricedLateBound{} points). At the central closure it is \genUkHighMainDebtRepricedLateCentral{} points in place of \genUkHighMainDebtPpLateCentral{} in \genLastFlowYear{} in UK high, and \genKorinekMainDebtRepricedLateCentral{} in place of \genKorinekMainDebtPpLateCentral{} in the upper case. The check is first order: lower debt interest would also change saving, the interest rate and tax receipts, and none of that is fed back.
+
+Appendix Table~\ref{tab:fixed} reports UK central and the upper case under the fixed-spending and debt-neutral variants.
+
+\subsection{Against published scenarios}
+\label{sec:results-benchmarks}
+
+\paragraph{The IMF.} For the same productivity input, UK central's main arm gives GDP \genUkCentralMainGdpCentral{} per cent at year four at the central closure, against the IMF's \genImfOutputYFourPct{} per cent at year four and \genImfOutputYFivePct{} per cent at year five \citep{imf2026sip}; about a third. The IMF's figures are measured against no AI, and this paper's against the OBR-central path, which already includes the OBR's own AI assumption. The baselines also differ, and the capital response alone is sufficient to account for the gap. If capital were supplied at an unchanged return, the rental rate $\gamma Y/K$ would stay at its path value, and with UK central's inputs that needs capital \genElasticBoundKPct{} per cent higher and gives GDP \genElasticBoundGdpPct{} per cent above the path with labour unchanged (\genElasticBoundGdpOwnLPct{} per cent with the arm's own labour). Both lie within the IMF's range. In the solve the return rises \genUkCentralMainInterestBpCentralAbs{} basis points instead, and capital rises \genUkCentralMainCapitalCentralAbs{} per cent. The calculation shows that the supply of capital, through the closure and the horizon, is sufficient to account for the difference; it does not show that the IMF model works the same way.
+
+\paragraph{Korinek et al.} The upper case reproduces the labour-share fall and productivity gain of their ``substantial'' scenario. GDP rises \genKorinekMainGdpCentralAbs{} per cent at the central closure and \genKorinekMainGdpBoundAbs{} per cent at the bound, against their \genKorinekTableGdpPct{} per cent, and capital \genKorinekMainCapitalCentralAbs{} and \genKorinekMainCapitalBoundAbs{} per cent against their \genKorinekTableCapitalPct{} per cent. Their own Table~5 shows the same dependence on capital supply: their average wage is \genKorinekTableFiveWageOne{}, \genKorinekTableFiveWageThree{}, \genKorinekTableFiveWageSix{} and \genKorinekTableFiveWageInf{} per cent against their no-AI path at capital-supply elasticities of 1, 3, 6 and infinity. In this model the elasticity in \genHeadYear{} is below 1 at both closures, and the upper case's wage is \genKorinekMainWageCentral{} and \genKorinekMainWageBound{} per cent.
+
+\paragraph{The OBR.} The model reproduces three qualitative features of the OBR's displacement scenario at the central closure: the labour share is lower, the profit share higher and revenue lower as a share of GDP. It cannot reproduce the rise in equilibrium unemployment. The stress test reproduces the OBR's unchanged level of GDP by construction, and its GNI row shows what that implies for national income at each closure.

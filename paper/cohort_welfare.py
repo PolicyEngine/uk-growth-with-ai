@@ -730,7 +730,7 @@ def robustness(closure: str) -> dict:
 
 # --- debt-neutral to the horizon (the solve behind the charge-back's \pending) -------
 #
-# ``<scenario>_share_shift_tfp_ramp_dnfull`` (zk0.1 only): transfers hold debt/GDP on the
+# ``DNFULL_LABELS`` (the main and the technology-unchanged arm, where solved): transfers hold debt/GDP on the
 # no-shock restart's path every year to the horizon and G stays at alpha_G * Y, so
 # households bear the post-2035 fiscal cost through transfers.  Measured against the
 # usual continuation, the gap also moves the no-shock path's own consolidation from
@@ -744,16 +744,30 @@ def robustness(closure: str) -> dict:
 # ``export_cohorts.py``.  ``dnfull_ready`` is True only when that run is in and passes
 # ``_matched_ref`` 's checks; the paper quotes the solve only then.
 
-DNFULL_LABEL = f"{SCENARIO}_share_shift_tfp_ramp_dnfull"
+DNFULL_LABELS = {a: sp._keys("dnfull", SCENARIO)[a] for a in ("tfp", "zfixed")}
+DNFULL_LABEL = DNFULL_LABELS["tfp"]
 DNFULL_REF_LABEL = "continuation_dnfull"
 DNFULL_G_SHARE_TOL = 1e-6
 DNFULL_DY_TOL = 1e-4             # sp.DN_TOL: relative |D/Y - continuation's D/Y|
 REFERENCES = ("continuation", "matched")
+# UK low and UK high are read where their household paths are committed; the no-shock
+# reference has no scenario, so the one matched run serves all three.
+DNFULL_SCENARIOS = ("uk_central", "uk_low", "uk_high")
 
 
-def dnfull_available(closure: str) -> bool:
-    return ((COHORTS / closure / f"{DNFULL_LABEL}.npz").is_file()
-            and DNFULL_LABEL in records(closure)[0])
+def dnfull_label(arm: str = "tfp", scenario: str = SCENARIO) -> str:
+    return sp._keys("dnfull", scenario)[arm]
+
+
+def dnfull_solved(closure: str) -> list:
+    """(scenario, arm) of every solve to the horizon with its record and household paths in."""
+    return [(sc, a) for sc in DNFULL_SCENARIOS for a in DNFULL_LABELS
+            if dnfull_available(closure, a, sc)]
+
+
+def dnfull_available(closure: str, arm: str = "tfp", scenario: str = SCENARIO) -> bool:
+    return ((COHORTS / closure / f"{dnfull_label(arm, scenario)}.npz").is_file()
+            and dnfull_label(arm, scenario) in records(closure)[0])
 
 
 def dnfull_ref_available(closure: str) -> bool:
@@ -775,13 +789,14 @@ def _same_start(closure: str, name: str, d: dict, ref: dict) -> None:
 
 
 @lru_cache(maxsize=None)
-def _dnfull_run(closure: str) -> dict:
+def _dnfull_run(closure: str, arm: str = "tfp", scenario: str = SCENARIO) -> dict:
     par, runs = load(closure)
-    rec = records(closure)[0].get(DNFULL_LABEL)
+    label = dnfull_label(arm, scenario)
+    rec = records(closure)[0].get(label)
     if rec is None or not (rec.get("dn_check") or {}).get("ok"):
-        raise WelfareError(f"{closure}: {DNFULL_LABEL} missing or fails its debt-neutral check")
-    d = _npz(closure, DNFULL_LABEL)
-    _same_start(closure, "dnfull", d, runs[None])
+        raise WelfareError(f"{closure}: {label} missing or fails its debt-neutral check")
+    d = _npz(closure, label)
+    _same_start(closure, label, d, runs[None])
     return d
 
 
@@ -791,16 +806,16 @@ def _g_share(rec: dict) -> list:
 
 
 @lru_cache(maxsize=None)
-def _matched_ref(closure: str) -> dict:
+def _matched_ref(closure: str, arm: str = "tfp", scenario: str = SCENARIO) -> dict:
     """The matched no-shock reference's npz, after checking that it is the continuation
-    under the dnfull rule: no shock, the dnfull run's alpha_G, G/Y at alpha_G in every
+    under the dnfull rule: no shock, the alpha_G of the arm's dnfull run, G/Y at alpha_G in every
     record year, debt/GDP on the continuation's path, debt-neutral check passed, and
     2026-27 and 2028 starting wealth identical to the continuation."""
     par, runs = load(closure)
     done, _ = records(closure)
-    rec, run, cont = done.get(DNFULL_REF_LABEL), done.get(DNFULL_LABEL), _ref_record(closure)
+    rec, run, cont = done.get(DNFULL_REF_LABEL), done.get(dnfull_label(arm, scenario)), _ref_record(closure)
     if rec is None or run is None:
-        raise WelfareError(f"{closure}: {DNFULL_REF_LABEL} or {DNFULL_LABEL} record missing")
+        raise WelfareError(f"{closure}: {DNFULL_REF_LABEL} or {dnfull_label(arm, scenario)} record missing")
     sp_ = rec.get("spec") or {}
     why = []
     if sp_.get("Z") is not None:
@@ -833,29 +848,30 @@ def _matched_ref(closure: str) -> dict:
     return d
 
 
-def _reference(closure: str, reference: str) -> tuple:
+def _reference(closure: str, reference: str, arm: str = "tfp", scenario: str = SCENARIO) -> tuple:
     """(record, household paths) of the reference the dnfull run is measured against."""
     if reference not in REFERENCES:
         raise WelfareError(f"unknown dnfull reference {reference!r}")
     if reference == "continuation":
         return _ref_record(closure), load(closure)[1][None]
-    return records(closure)[0][DNFULL_REF_LABEL], _matched_ref(closure)
+    return records(closure)[0][DNFULL_REF_LABEL], _matched_ref(closure, arm, scenario)
 
 
-def dnfull_fiscal(closure: str, reference: str = "continuation") -> dict:
+def dnfull_fiscal(closure: str, reference: str = "continuation", arm: str = "tfp",
+                  scenario: str = SCENARIO) -> dict:
     """G/Y and TR/Y of the reference and of the dnfull run, 2028..last record year and the
     steady state, plus the household-aggregate transfer gap as a share of the reference's
     aggregate consumption in every exported year from 2036."""
     par, _ = load(closure)
     done, _ = records(closure)
-    ref, r0 = _reference(closure, reference)
-    rec = done[DNFULL_LABEL]
+    ref, r0 = _reference(closure, reference, arm, scenario)
+    rec = done[dnfull_label(arm, scenario)]
     alpha = float(rec["spec"]["alpha_G"])
     sh = lambda r, v: [r["series_run"][v][i] / r["series_run"]["Y"][i]
                        for i in range(len(r["series_run_years"]))]
     ref_g, run_g = sh(ref, "G"), sh(rec, "G")
     gw = group_weights(par)
-    d = _dnfull_run(closure)
+    d = _dnfull_run(closure, arm, scenario)
     agg = lambda x, t, k: float((par["omega"][t][:, None] * gw[None, :] * x[k][t]).sum())
     tr_c = {START_YEAR + t: (agg(d, t, "tr") - agg(r0, t, "tr")) / agg(r0, t, "c") * 100
             for t in range(DEBT_RULE - START_YEAR, T_USE)}
@@ -869,26 +885,29 @@ def dnfull_fiscal(closure: str, reference: str = "continuation") -> dict:
             "tr_gap_pct_c": tr_c}
 
 
-def dnfull_comparable(closure: str, reference: str = "continuation") -> bool:
+def dnfull_comparable(closure: str, reference: str = "continuation", arm: str = "tfp",
+                  scenario: str = SCENARIO) -> bool:
     """True only when the reference also keeps G at alpha_G * Y after 2035."""
-    return dnfull_fiscal(closure, reference)["ref_g_share_max_dev_from_rule_year"] <= DNFULL_G_SHARE_TOL
+    dev = dnfull_fiscal(closure, reference, arm, scenario)["ref_g_share_max_dev_from_rule_year"]
+    return dev <= DNFULL_G_SHARE_TOL
 
 
-def dnfull_ready(closure: str) -> bool:
+def dnfull_ready(closure: str, arm: str = "tfp", scenario: str = SCENARIO) -> bool:
     """The solve can replace the first-order charge-back: the dnfull run and the matched
     reference are both in and the reference passes its checks (else WelfareError)."""
-    return (dnfull_available(closure) and dnfull_ref_available(closure)
-            and dnfull_comparable(closure, "matched"))
+    return (dnfull_available(closure, arm, scenario) and dnfull_ref_available(closure)
+            and dnfull_comparable(closure, "matched", arm, scenario))
 
 
-def dnfull_measures(closure: str, reference: str = "continuation") -> dict:
+def dnfull_measures(closure: str, reference: str = "continuation", arm: str = "tfp",
+                  scenario: str = SCENARIO) -> dict:
     """The charge-back's measures computed directly from the dnfull solve, for both fills:
     {fill: {joint_avg, joint_losing_pct, no_bequest_avg, no_bequest_losing_pct,
     oldest_losing_on_average, all_lose_up_to_age, by_age: {age: (joint, no_bequest)}}},
     adults alive in 2028, against ``reference`` ("continuation" or "matched")."""
     par, _ = load(closure)
-    _, r0 = _reference(closure, reference)
-    d = _dnfull_run(closure)
+    _, r0 = _reference(closure, reference, arm, scenario)
+    d = _dnfull_run(closure, arm, scenario)
     horizon = par["chi_n"].shape[0]
     sig = float(par["sigma"])
     aw, gw = alive_weights(par), group_weights(par)
@@ -1068,6 +1087,13 @@ if __name__ == "__main__":
                            for k, x in m.items() if k != "by_age"})
             else:
                 print(cl, "dnfull: matched no-shock reference", DNFULL_REF_LABEL, "not in yet")
+            for sc_, a_ in dnfull_solved(cl):
+                if (sc_, a_) == (SCENARIO, "tfp") or not dnfull_ready(cl, a_, sc_):
+                    continue
+                for f, m in dnfull_measures(cl, "matched", a_, sc_).items():
+                    print(cl, f"dnfull {'' if sc_ == SCENARIO else sc_ + ' '}{a_} vs matched", f,
+                          {k: (round(x, 3) if isinstance(x, float) else x)
+                           for k, x in m.items() if k != "by_age"})
             print(cl, "first-order charge-back [low, high]:",
                   {k: [round(x, 3) for x in rb[k]] for k in
                    ("joint_avg", "joint_losing_pct", "no_bequest_avg", "no_bequest_losing_pct")})

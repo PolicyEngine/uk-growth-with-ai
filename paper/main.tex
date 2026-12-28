@@ -1,0 +1,58 @@
+% Build (from paper/):  tectonic main.tex      or   pdflatex main && pdflatex main
+% No bibtex run is needed: the references are a thebibliography environment in
+% sections/references.tex.  values_generated.tex must exist first; from the repo
+% root:  python paper/make_values.py   (it takes no options but --check)
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{paperblue}{rgb}{0,0,0.7}
+\usepackage{sectsty}
+\allsectionsfont{\color{paperblue}}
+\usepackage{xurl}
+\usepackage[colorlinks=true, citecolor=paperblue, linkcolor=paperblue, urlcolor=paperblue]{hyperref}
+\usepackage[hang,flushmargin]{footmisc}
+\usepackage{natbib}
+\bibliographystyle{apalike}
+\input{values_generated} % machine-generated numeric macros; see paper/make_values.py
+
+% Arm and scenario names, as in the code and the dashboard (#27, 12 Nov 2026).
+\newcommand{\Main}{``automation + productivity''}
+\newcommand{\Flat}{``automation, technology unchanged''}
+\newcommand{\Stress}{``OBR-style stress test: no output gain''}
+\newcommand{\zetaK}{\zeta_K}
+
+\title{\bfseries Automation, factor shares and national income:\\[0.15cm] an unanticipated AI shock in a UK overlapping-generations model\thanks{\textbf{Acknowledgements:} to be confirmed before submission.}}
+\author{Vahid Ahmadi\thanks{Research Associate at PolicyEngine.}}
+\date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
+
+\emergencystretch=1.5em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I introduce artificial intelligence into OG-UK, an overlapping-generations model of the UK economy. AI arrives unannounced at the start of \genShockYear{} and is at full size in \genHeadYear{}: it lowers the labour share and, in the main arm, raises output at given inputs. Gaps are measured against an OBR-central path that already includes the OBR's own AI assumption. In the central UK scenario (a labour-share fall of \genUkCentralFallPp{} points and a productivity gain of \genUkCentralTfpPct{} per cent), with OG-UK's default capital closure ($\zetaK = \genZetaKCentral{}$, not calibrated to the UK), gross national income (GNI) in \genHeadYear{} is \genUkCentralMainGniCentralAbs{} per cent \genUkCentralMainGniCentralDir{} the path, less than GDP (\genUkCentralMainGdpCentralAbs{} per cent) because about three-quarters of the extra capital is foreign-owned; with no private capital inflow the GNI gap is \genUkCentralMainGniBound{} per cent. On the OBR's curves, if they start in \genObrYearOne{} and are read as output at given inputs, the path already holds most of that productivity gain or more than all of it; interpolated between solved arms, GNI is then \genNetInputSGniCentral{} to \genNetInputJGniCentral{} per cent (\genNetInputConvSGniCentral{} to \genNetInputConvJGniCentral{} if the curves are scaled by the labour share), and \genUkCentralFlatGniCentral{} with technology unchanged, the arm to read if exactly all is held. In the main arm the real wage is \genUkCentralMainWageCentralAbs{} per cent below the path; its level still rises. When transfers bear the fiscal cost to the horizon, \genCohMainDnfullCentralLosingPctRange{} per cent of adults alive in \genShockYear{} lose in the main arm (\genCohMainDnfullCentralNoBeqLosingPctRange{} per cent if bequests are not valued); with technology unchanged \genCohFlatDnfullCentralLosingPctRange{} (\genCohFlatDnfullCentralNoBeqLosingPctRange{}) per cent do. The model has no unemployment, and at these closures its capital supply is less elastic than in the literature.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} artificial intelligence, automation, overlapping generations, capital closure, national income, labour share
+
+\noindent\textbf{JEL:} E13, E25, F21, O33
+
+\newpage
+\input{sections/intro}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/incidence}
+\input{sections/discussion}
+\input{sections/limitations}
+
+\clearpage
+\input{sections/references}
+\clearpage
+\input{sections/appendix}
+
+\end{document}
