@@ -72,6 +72,16 @@ export function signCaveat(sid, cl, v) {
   return `Its sign depends on the productivity gain: the forecast path already has about ${pctRange(CALENDAR)} of AI productivity over ${SURPRISE_YEAR}–${HEADLINE_YEAR} if the OBR’s adoption curve starts in ${OBR_YEAR_ONE}, and ${pctRange(ADOPTION)} if it starts with the shock; the gap turns ${OTHER[sideWord(x)]} the path${net} (see “technology unchanged”).`;
 }
 
+// The visible half of that caveat, for the hero: national income's solved
+// figure with technology unchanged, the main version less its whole
+// productivity gain, which is the gap if the forecast path already holds
+// that gain. Only where the sign turns on it; null elsewhere or pending.
+export function overlapWords(sid, cl) {
+  const x = gap(sid, 'tz', cl, 'NNI');
+  if (x == null || !signMayFlip(sid, cl, 'NNI')) return null;
+  return { lead: `${MEASURE.NNI.name}: `, x, path: `results.${sid}.tz.${cl}.gaps.NNI.${HEADLINE_YEAR}`, rest: ' if the forecast already has this productivity gain' };
+}
+
 // National income's tile, shared by the hero and the ledger: NNI's line,
 // GNI beside it ("before depreciation"), and the tip, sign-aware (Maria's
 // point 2; review round 1, Fable's note: NNI's gap can be the larger, so
