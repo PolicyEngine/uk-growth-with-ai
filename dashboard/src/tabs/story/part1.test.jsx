@@ -740,6 +740,30 @@ describe('hero', () => {
       cleanup();
     }
   });
+  // national income's sign can turn on what the forecast path already holds:
+  // one line under the stats gives the solved technology-unchanged figure,
+  // and only where the sign does turn
+  it('gives national income if the forecast already has the productivity gain, only where its sign turns', async () => {
+    const S = (await import('@/lib/activeData.js')).default;
+    const { signMayFlip } = await import('@/lib/obrOverlap.js');
+    const i = S.years.indexOf(S.headline_year);
+    let shown = 0;
+    for (const s of S.scenarios.map((x) => x.id))
+      for (const [cl, q] of [['zk0.1', ''], ['zk0', '&closure=closed']]) {
+        const line = (await at(`s=${s}${q}`)).querySelector('.hf-unit > dl.hf-stats + p.hf-overlap');
+        expect(line !== null, `${s} ${cl}`).toBe(signMayFlip(s, cl, 'NNI') === true);
+        if (line) {
+          shown += 1;
+          const x = S.results[s].tz[cl].gaps.NNI[i];
+          expect(line.textContent).toBe(`National income: ${sign(x)} if the forecast already has this productivity gain`);
+          // the other side of the path from the figure above it
+          expect(Math.sign(x)).toBe(-Math.sign(S.results[s].tfp[cl].gaps.NNI[i]));
+          expect(line.querySelector(`[data-path="results.${s}.tz.${cl}.gaps.NNI.${S.headline_year}"]`).textContent).toBe(sign(x));
+        }
+        cleanup();
+      }
+    expect(shown).toBeGreaterThan(0);
+  });
   // Fable round 7, S2: the headline year is national income's best and
   // pay's worst in the main case, so one line under the stats gives the
   // three figures in the late year, where the fan ends; true in every cell
