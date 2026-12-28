@@ -1,5 +1,5 @@
 """Debt repriced at the OBR's speed: analysis/surprise/debt_repricing.py matches
-the dashboard, reproduces the 2028 figures of the first draft, agrees with a
+the dashboard, keeps the 2028 figures, agrees with a
 separate derivation, and is what docs/debt_repricing.md prints."""
 import importlib.util
 import json
@@ -15,7 +15,7 @@ dr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(dr)
 
 NOTE = ROOT / "docs" / "debt_repricing.md"
-WORDS = {11: "eleven", 12: "twelve", 16: "sixteen", 19: "nineteen", 20: "twenty",
+WORDS = {10: "ten", 11: "eleven", 12: "twelve", 16: "sixteen", 19: "nineteen", 20: "twenty",
          24: "twenty-four"}
 
 
@@ -48,12 +48,15 @@ def test_matches_every_repriced_value_on_the_dashboard(year):
             assert abs(x - c["gaps"]["debt_gdp_pp"][site["years"].index(y)]) <= 1e-9, (key, y)
 
 
-# --- the first draft's 2028 figures ------------------------------------------------
+# --- the 2028 figures --------------------------------------------------------------
+
+# The gaps moved when net debt became the published GBP bn row (were 0.21, 0.58, -0.69
+# and -2.77 in the first draft). The break-even shares do not use net debt.
 
 @pytest.mark.parametrize("scenario,gap,share", [
-    ("uk_low", 0.21, 21.7), ("uk_central", 0.58, 17.7),
-    ("uk_high", -0.69, 56.6), ("korinek", -2.77, 83.4)])
-def test_2028_reproduces_the_first_draft(scenario, gap, share):
+    ("uk_low", 0.21, 21.7), ("uk_central", 0.56, 17.7),
+    ("uk_high", -0.73, 56.6), ("korinek", -2.82, 83.4)])
+def test_2028_main_arm_at_the_central_closure(scenario, gap, share):
     r = row(result(2028), "zk0.1", scenario)
     assert round(r["obr"][2036], 2) == gap
     assert round(100 * r["break_even"][2036], 1) == share
@@ -62,13 +65,11 @@ def test_2028_reproduces_the_first_draft(scenario, gap, share):
 # --- a separate derivation ---------------------------------------------------------
 
 # Written out here, not imported: OBR table 5.1 (gilt + short, GBP bn) and public
-# sector net debt at the end of 2025-26 .. 2031-32 (tables 6.13 and 6.17).
+# sector net debt in GBP bn at the end of 2025-26 .. 2031-32 (October 2026 Outlook,
+# Table A.9, p.188).
 COST = [1.1313 + 6.5150, 3.7303 + 7.1503, 6.4512 + 6.6096, 8.6640 + 6.1767,
         10.5657 + 5.5172, 12.6125 + 5.2053]
-PSND = [2996.06 * 93.1017 / 98.4223, 3172.4991 * 95.5055 / 101.0028,
-        3336.7799 * 96.6997 / 101.9149, 3489.3976 * 97.2848 / 102.4897,
-        3619.2944 * 96.6742 / 101.8414, 3735.8203 * 95.8675 / 101.6155,
-        3857.1338 * 95.6107 / 101.3471]
+PSND = [2918, 3082, 3239, 3384, 3487, 3583, 3695]
 
 
 def derive(year, closure, scenario):
@@ -181,9 +182,13 @@ def test_note_words_match_the_counts():
     for y in (2035, 2036):
         c, s = dr.counts(res, main, y), dr.counts(res, ["zk0.5"], y)
         assert set(c["lower"]) == exceptions and c["model_higher"] == c["cells"] == 24
-        assert s["lower"] == [("zk0.5", "korinek", "tfp")]
+        # UK high in 2035 is level with the path: +0.006pp before the net debt fix, -0.003pp after
+        level = [("zk0.5", "uk_high", "tfp")] if y == 2035 else []
+        assert s["lower"] == level + [("zk0.5", "korinek", "tfp")]
         assert f"**{WORDS[c['higher']]} of the {WORDS[c['cells']]} cells**" in note
         assert f"**{WORDS[s['higher']]} of {WORDS[s['cells']]} cells**" in note
+    near = row(res, "zk0.5", "uk_high")["obr"][2035]
+    assert note.count(f"{near:+.3f}pp".replace("-", "−")) == 2
     lo, hi = c["ratio_pct"]                           # 2036
     assert note.count(f"{lo:.0f}–{hi:.0f}% of the model's") == 2
 
