@@ -126,6 +126,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "run":
+        from .rerun import _env
+        _env()                             # tokens and cache settings, before huggingface_hub loads
         from .solve import run_scenarios   # lazy: keeps ogcore off the import path
         run_scenarios(only=args.only, shapes=args.shapes, out=args.out,
                       baseline_only=args.baseline_only, tG1=args.tG1,
