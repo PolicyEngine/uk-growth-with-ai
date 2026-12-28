@@ -117,7 +117,7 @@ export default function MethodOverview() {
   return (
     <div className="mx-tab mx-ov">
       <div className="page-body">
-        <PageIntro question="How does the study work?" answer={<Points boxed items={[['answers', 'For economists and policy teams studying what AI could do to UK output, pay, the public finances and household incomes'], ['stages', 'Three parts, each with its own method'], ['compare', 'Read side by side: their figures are not added together or compared']]} />} />
+        <PageIntro question="How does the study work?" answer={<Points boxed items={[['answers', 'For economists and policy teams studying AI’s effects on the UK economy'], ['stages', 'Three parts, each with its own method'], ['compare', 'Read side by side: their figures are not added together or compared']]} />} />
         <section>
           <SectionHeading id="ov-parts" icon={iconFor('answers')} title="The three parts" />
           <div className="card-grid mx-ov-grid">
