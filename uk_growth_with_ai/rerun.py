@@ -54,7 +54,7 @@ def sensitivity_settings(env=None) -> dict:
     """run_arm settings a sensitivity set changes, from the environment:
     UGAI_G_Y_ANNUAL (the path's productivity growth) and UGAI_WORLD_RATE (annual
     world interest rate).  Unset, the committed values.  A sensitivity set needs its
-    own baseline, output and work directories (docs/sensitivity_2027.md)."""
+    own baseline, output and work directories (analysis/sensitivity/README.md)."""
     env = os.environ if env is None else env
     g, w = env.get("UGAI_G_Y_ANNUAL"), env.get("UGAI_WORLD_RATE")
     out = {"g_y_annual": float(g) if g else G_Y_ANNUAL}

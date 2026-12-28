@@ -16,5 +16,8 @@ central AI boost reaches at the five-year horizon. The baseline was recalibrated
 The effect hardly depends on the path's growth rate. This does not remove the overlap with the
 OBR's assumption: what UK central adds to the OBR's own path is in the paper's overlap table.
 
-The solver settings (`UGAI_G_Y_ANNUAL`) and the summary script are only on the branch
-`analysis/sensitivity-2027`, so these records cannot be reproduced from `main` yet.
+**To reproduce:** set `UGAI_G_Y_ANNUAL=0.008` and run, with output, baseline and work directories
+of its own, `uk_growth_with_ai rerun step --stage baseline` until its plan is empty, then
+`rerun gate`, `surprise prepare`, `surprise step --stage continuation`, `surprise gate` and
+`surprise step --stage arms` twice. Each solve takes 10 to 35 minutes. `summarise.py` compares a
+finished set with the committed results.
