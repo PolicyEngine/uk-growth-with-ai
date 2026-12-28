@@ -72,9 +72,8 @@ def default_labels(c):
         r4 = sp.accepted_r4(done, ref, v, YEAR, scen)
         if r4 is not None:
             out.append(r4["label"])
-    full = sp._keys("dnfull", "uk_central")["tfp"]
-    if full in done:
-        out.append(full)
+    k = sp._keys("dnfull", "uk_central")
+    out += [x for x in (k["tfp"], k["zfixed"]) if x in done]
     if sp.CONT_DNFULL in done:   # the dnfull arm's like-for-like reference
         out.append(sp.CONT_DNFULL)
     return out
