@@ -18,7 +18,7 @@ import { mathNodes } from '@/components/ui/MathSym.jsx';
 // panel (one row per measure, one marker pair per arm: the central value as a
 // filled dot, the no-foreign-capital bound as a hollow dot, on one axis centred on
 // the forecast path), and a strip comparing the four scenarios. Every value comes
-// from surprise2028.json through gap()/fmt(); a pending one says PENDING ("not yet solved").
+// from the active set's data file through gap()/fmt(); a pending one says PENDING ("not yet solved").
 
 // names from lib/labels.js MEASURE (R1-14): national income leads as NNI,
 // with GNI, before depreciation, beside it (Maria's point 2)

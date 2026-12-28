@@ -210,3 +210,25 @@ def test_export_refuses_a_dn_arm_off_its_debt_path(tmp_path, monkeypatch):
     _write(d, "korinek_share_shift_tfp_ramp_dn", {**arm, "dn_check": {"ok": False}})
     with pytest.raises(RuntimeError, match="off their debt path"):
         ec.default_labels("zk0.1")
+
+
+@pytest.mark.parametrize("year,folder", [(2027, "surprise2027"), (2028, "surprise")])
+def test_export_label_names_its_own_year(year, folder, tmp_path, monkeypatch):
+    """The manifest's label follows the year; no solve or pickle is read."""
+    repo = Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("UGAI_SURPRISE_YEAR", str(year))
+    spec = importlib.util.spec_from_file_location(
+        "export_cohorts", repo / "analysis/surprise/export_cohorts.py")
+    ec = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ec)
+    monkeypatch.setattr(ec, "OUT", tmp_path)
+    monkeypatch.setattr(ec, "export", lambda c, lab: {"label": lab})
+    monkeypatch.setattr(ec, "params", lambda c: {})
+    ec.main(["continuation"])
+    new = json.loads((tmp_path / "README.json").read_text())
+    committed = json.loads((repo / "analysis" / folder / "cohorts/README.json").read_text())
+    assert f"{year}-surprise" in new["what"]
+    assert new["surprise_year"] == year
+    # the committed 2028 manifest predates some keys (surprise_year)
+    for k in ("what", "t0_year", "units", "dims"):
+        assert new[k] == committed[k], k

@@ -761,7 +761,7 @@ describe('hero', () => {
         n += 1;
         const g = r.gaps;
         const still = Math.abs(g.Y[j] - g.Y[i]) < LATE_STILL_PP && Math.abs(g.Y[j]) > 0.005 && sign(g.Y[j]) === sign(g.Y[i]) ? 'still ' : '';
-        expect(w.text).toBe(`By ${S.late_year}, GDP is ${still}${sign(g.Y[j])}; national income is ${sign(g.NNI[j])} and the pay rate ${sign(g.w[j])}.`);
+        expect(w.text).toBe(`By ${S.late_year}, when the model’s debt rule starts, GDP is ${still}${sign(g.Y[j])}; national income is ${sign(g.NNI[j])} and the pay rate ${sign(g.w[j])}.`);
         expect(w.text.split(/\s+/).length).toBeLessThanOrEqual(25);
         expect(w.parts.filter((p) => p.path).map((p) => p.path)).toEqual(['Y', 'NNI', 'w'].map((v) => `results.${s}.tfp.${cl}.gaps.${v}.${S.late_year}`));
       }
@@ -776,6 +776,9 @@ describe('hero', () => {
         continue;
       }
       expect(line.textContent).toBe(lateWords(s, cl).text);
+      // the debt rule links to Method, where it is explained
+      expect(line.querySelector('a').textContent).toBe('debt rule');
+      expect(line.querySelector('a').getAttribute('href')).toContain('m-rules');
       expect(line.querySelectorAll('svg')).toHaveLength(1);
       expect(line.querySelector(`[data-path="results.${s}.tfp.${cl}.gaps.NNI.${S.late_year}"]`).textContent).toBe(sign(S.results[s].tfp[cl].gaps.NNI[j]));
       cleanup();

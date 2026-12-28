@@ -66,7 +66,7 @@ All in `src/app/globals.css` `:root` blocks (`:1-84` base, `:124-345` page). ui-
 | Focus ring | `--focus-ring` | gain-text at 25% | :216 |
 | Footer gradient | `--footer-start` -> `--footer-end` | #234e52 -> #2c7a7b | |
 
-Full role table with JS names: `docs/COLOURS.md` (copy this doc as the new dashboard's colour contract). No purples, no reds, no greens.
+Full role table with JS names: [`docs/COLOURS.md`](https://github.com/PolicyEngine/uk-autumn-budget-dashboard-2026/blob/87976abf/docs/COLOURS.md) in the AB2026 repository (copy this doc as the new dashboard's colour contract). No purples, no reds, no greens.
 
 ### Type scale (`globals.css:334-343`)
 
@@ -233,7 +233,7 @@ Thin. Only: `PolicyEngineShell` from `@policyengine/ui-kit/layout` (site nav), `
 
 ## 11. Suggested copy order for uk-growth-with-ai
 
-1. Tokens: `globals.css:1-345` `:root` blocks + `docs/COLOURS.md` + `src/colourGuard.test.js`.
+1. Tokens: `globals.css:1-345` `:root` blocks + the AB2026 repository's [`docs/COLOURS.md`](https://github.com/PolicyEngine/uk-autumn-budget-dashboard-2026/blob/87976abf/docs/COLOURS.md) + `src/colourGuard.test.js`.
 2. `utils/chartTheme.js` (+ `chartMotion.jsx`).
 3. Chrome: title band, `ViewTabs`, `SubTabs`, `SectionHeading`.
 4. Card shell + chart header + `ChartDownloadMenu` + `ViewToggle` + `Disclosure`/`ChartMoreInfo` + `Tip` + `Note`.

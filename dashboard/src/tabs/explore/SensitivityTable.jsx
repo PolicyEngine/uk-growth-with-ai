@@ -33,7 +33,7 @@ export function foreignShareLine(res) {
   return w ? `In ${HEADLINE_YEAR} ${w} of the added capital (${pct}) ends up foreign-owned.` : `In ${HEADLINE_YEAR}, ${pct} of the added capital ends up foreign-owned.`;
 }
 
-// The zk0.5 sensitivity (surprise2028.json `sensitivity`, common fiscal
+// The zk0.5 sensitivity (the active set's `sensitivity`, common fiscal
 // rule): foreign investors supply half of the extra capital firms want. It has no
 // header option and no other home, so its figures print here only.
 export const SENS = 'zk0.5';

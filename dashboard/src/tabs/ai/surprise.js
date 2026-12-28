@@ -1,5 +1,6 @@
-// Accessors over surprise2028.json, built by
-// analysis/surprise/build_dashboard_data.py from the 2028-surprise solves.
+// Accessors over the active set's data file (surprise2027.json, or
+// surprise2028.json for the comparison set: lib/activeData.js), built by
+// analysis/surprise/build_dashboard_data.py from that set's solves.
 // Every gap is against the no-shock restart (continuation) of the same
 // closure. A combination that has not been solved yet returns null, and
 // every cell and series goes through gap()/fmt() so a pending one cannot
@@ -21,7 +22,7 @@ export const FIRST_YEAR = S.window[0]; // the solve's starting point: 2026 (2027
 // is on the path, so all lines leave one point (Vahid, 14 Dec 2026: "should
 // start all from one point", with the 2027 start).
 export const CHART_START = FIRST_YEAR;
-// The years a path chart draws to the headline year: 2027-2030 or 2027-2031.
+// The years a path chart draws to the headline year: 2026-2030 or 2027-2031.
 export const WINDOW_YEARS = YEARS.filter((y) => y >= CHART_START && y <= S.window[1]);
 // Where the first year drawn is the shock year, its lines already differ.
 export const STARTS_APART = CHART_START === S.surprise_year

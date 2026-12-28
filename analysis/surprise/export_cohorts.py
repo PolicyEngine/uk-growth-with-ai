@@ -119,7 +119,8 @@ def export(c, label):
 
 
 def main(labels=None):
-    manifest = {"what": __doc__.split("\n\n")[0], "t0_year": 2026,
+    manifest = {"what": f"Cohort (household) paths for the {YEAR}-surprise solves: the welfare inputs.",
+                "t0_year": 2026,
                 "splice": f"2026-{YEAR - 1} baseline, {YEAR}+ run", "surprise_year": YEAR,
                 "units": "detrended model units", "dims": "(T, S, J)", "closures": {}}
     for c in ("zk0.1", "zk0"):

@@ -8,7 +8,7 @@ import S from '@/lib/activeData.js';
 // (components/ui/SourceLine.jsx, "As of: data releases") that opens the
 // latest ONS release and the latest OBR release the dashboard reads
 // (data/ukContext.json, each linked to its source), and the commit the
-// model results were built from (data/surprise2028.json source_commit,
+// model results were built from (the active set's data file, source_commit,
 // linked on GitHub). Nothing of it shows at rest.
 //
 //   <AsOf />            (className to place it, e.g. in the scope strip)

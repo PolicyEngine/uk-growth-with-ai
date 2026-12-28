@@ -1,5 +1,5 @@
 {
-  "description": "UK-calibrated AI scenario targets for the 2028-surprise rerun. Shock unanticipated from 2028; gamma and Z ramp weights 0, 0.25, 0.5, 0.75, 1 over 2027-2031, so 2031 is year 4 of adoption. Targets are levels reached in 2031. See docs/uk_calibration.md for the derivation of every number.",
+  "description": "UK-calibrated AI scenario targets, read by both the 2027-surprise and the 2028-surprise solves. The shock is unanticipated; gamma and Z ramp weights are 0, 0.25, 0.5, 0.75, 1 over 2026-2030 (2027 set, the main results) or 2027-2031 (2028 set, kept as a comparison), so year 4 of adoption is 2030 or 2031. Targets are levels reached in year 4. See docs/uk_calibration.md for the derivation of every number.",
   "model_mapping": {
     "baseline_gamma": 0.35,
     "baseline_labour_share": 0.65,

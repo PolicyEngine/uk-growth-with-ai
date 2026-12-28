@@ -78,7 +78,8 @@ export function imfNote() {
 
 // Dashboard review D4 (Fable 5.2 ruling for Vahid, 26 Nov): how much
 // capital comes could account for the gap, not "is" it (María, 8 Dec: it
-// stops short, it is not late). The unchanged-return range is one set's
+// stops short, it is not late). The two unchanged-return figures (hi:
+// labour unchanged; lo: UK central's own labour gap) are one set's
 // arithmetic (imfGap.json records which), so the other set prints the line
 // alone; that set also cites the solved zeta-K 0.5 sensitivity.
 export function sensGdp() {
@@ -95,7 +96,7 @@ function capitalLine() {
   const z = sensGdp();
   const near = nearImf(z) ? ', about the IMF’s' : '';
   const solved = z != null ? ` In a solved sensitivity with far more foreign capital, UK central’s output is ${pct1(z)} above the path${near}.` : '';
-  return `Capital stopping short could explain the gap: at an unchanged return, UK central’s inputs would give about ${pct1(u.lo)} to ${pct1(u.hi)} (arithmetic, not a model run).${solved} ${tail}`;
+  return `Capital stopping short could explain the gap: separate arithmetic calculations at an unchanged return give ${pct1(u.hi)} with labour unchanged, ${pct1(u.lo)} with UK central’s labour change.${solved} ${tail}`;
 }
 
 // The overlap note: how much of UK low's and UK central's inputs the OBR's

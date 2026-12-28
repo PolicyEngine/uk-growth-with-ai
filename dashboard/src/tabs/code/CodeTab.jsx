@@ -1,7 +1,7 @@
 'use client';
 
 import Icon from '@/components/ab/Icon.jsx';
-import { SET, DATA_FILE } from '@/lib/dataKeys.js';
+import { NOTES_REF, SET, DATA_FILE } from '@/lib/dataKeys.js';
 import { SURPRISE_YEAR } from '@/tabs/ai/surprise.js';
 import CopyBlock from '@/components/ab/CopyBlock.jsx';
 import Disclosure from '@/components/ab/Disclosure.jsx';
@@ -499,7 +499,7 @@ function Ledger() {
         caveats: (
           <Items
             items={[
-              { icon: 'source', text: 'Published studies were checked against the primary text (PR #37, then #41).' },
+              { icon: 'source', text: <>Published studies were checked against the primary text: {ext(`${REPO}/blob/${NOTES_REF}/docs/literature_comparison.md`, 'literature comparison')}.</> },
               { icon: 'period', text: 'The location in each source is given as its vintage.' },
             ]}
           />

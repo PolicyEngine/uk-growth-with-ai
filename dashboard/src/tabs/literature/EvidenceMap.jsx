@@ -21,7 +21,7 @@ import './evidence.css';
 // table is the one home of the published figures; "Where OG-UK’s results sit"
 // draws the GDP and wage rows. OG-UK's figures are printed on Explore, so its
 // rows link there and carry the values only in the download (from
-// surprise2028.json, never typed).
+// the active set's data file, never typed).
 
 const METRIC_LABEL = Object.fromEntries(MAP.metrics.map((m) => [m.id, m.label]));
 const METRIC_ORDER = Object.fromEntries(MAP.metrics.map((m, i) => [m.id, i]));

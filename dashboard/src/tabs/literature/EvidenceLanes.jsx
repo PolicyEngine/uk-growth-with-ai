@@ -24,7 +24,7 @@ import './evidence.css';
 // against its own study's baseline, from the UK evidence map
 // (site-evidence-map.json, through RANGES), beside our headline-year gaps for
 // UK central and Korinek et al., substantial (US) (automation + productivity arm)
-// against the forecast path, read from surprise2028.json through gap().
+// against the forecast path, read from the active set's data file through gap().
 // Published figures are printed in the evidence map; ours on Explore. Here
 // both appear in the tooltips only. A figure not confirmed in the published
 // text (`unverified`) is left out, as it is from the map.

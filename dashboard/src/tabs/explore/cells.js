@@ -1,6 +1,6 @@
 // Every scenario x closure x fiscal rule cell for one arm, in the headline
 // year: the data behind Explore > All scenarios (its panels, table and
-// downloads). Values come from surprise2028.json through resultAt(); a cell
+// downloads). Values come from the active set's data file through resultAt(); a cell
 // that is not solved is { value: null, status: 'pending' }.
 import { PENDING, HEADLINE_YEAR, YEARS, SCENARIOS, CENTRAL, BOUND, CLOSURE_LABEL, SCEN_NAME, resultAt, holeText, storedAt } from '@/tabs/ai/surprise.js';
 import { primaryClosure, side } from '@/tabs/ai/lines.js';

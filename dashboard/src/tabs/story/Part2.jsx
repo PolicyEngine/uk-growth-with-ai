@@ -21,10 +21,10 @@ import { shockSteps, morphCardSteps, morphAnswer, whoAnswer, whoNote, MORPH_STAT
 export { scenarioDir } from './part2/steps.jsx';
 
 // Part 2: what OG-UK projects when the AI shock starts, unanticipated, in
-// 2028, against the forecast path. It is the one home of the
+// the shock year, against the forecast path. It is the one home of the
 // three headline figures (HeadlineTiles and SummaryWhy, in #story-headline,
 // the GDP scene's last step, which the Hero and Explore link to) and of
-// where 2031 output goes (#story-output: the Sankey's shares and the
+// where headline-year output goes (#story-output: the Sankey's shares and the
 // waterfall's changes). Every other figure has its home on another tab:
 // here the charts draw shapes only, the sentences give directions only.
 // The header's scenario and closure apply throughout, except Who gains,
