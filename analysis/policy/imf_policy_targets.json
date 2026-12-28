@@ -1,5 +1,5 @@
 {
-  "description": "AI baseline and two AI policies from IMF SIP/2026/072, year-5 values, for policy scoring (docs/ai_policy_scoring_plan.md). NOT SOLVED YET. Read with UGAI_TARGETS_JSON from branch analysis/sensitivity-2027.",
+  "description": "AI baseline and two AI policies from IMF SIP/2026/072, year-5 values, for policy scoring (docs/ai_policy_scoring_plan.md). Reached in 2031 (UGAI_RAMP_YEARS=5) and read with UGAI_TARGETS_JSON. Solved 28 December 2026: analysis/policy/output.",
   "scenarios": {
     "imf_ai_baseline": {
       "labour_share_fall_pp": 1.96,

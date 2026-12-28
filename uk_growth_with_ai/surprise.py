@@ -51,7 +51,8 @@ from pathlib import Path
 import numpy as np
 
 from .calibrate import solve_scenario
-from .scenarios import (G_BASE, G_Y_ANNUAL, RAMP_YEARS, SCENARIOS, START, TG1,
+from . import scenarios
+from .scenarios import (G_BASE, G_Y_ANNUAL, SCENARIOS, START, TG1,
                         Scenario)
 
 SURPRISE_YEAR = 2028
@@ -115,6 +116,19 @@ def _variant(v) -> str:
     if v not in VARIANTS:
         raise ValueError(f"unknown variant {v!r}")
     return v
+
+
+def _ramp_years(env=None) -> int:
+    """Years from zero weight to the full input.  UGAI_RAMP_YEARS changes it for a set in
+    its own output directory (docs/ai_policy_scoring_plan.md); unset, the committed 4."""
+    raw = (os.environ if env is None else env).get("UGAI_RAMP_YEARS")
+    n = int(raw) if raw else scenarios.RAMP_YEARS
+    if not 1 <= n <= 9:
+        raise ValueError(f"UGAI_RAMP_YEARS must be 1 to 9, not {n}")
+    return n
+
+
+RAMP_YEARS = _ramp_years()
 
 
 def k_of(year: int = SURPRISE_YEAR) -> int:
@@ -538,6 +552,8 @@ def gap_pct(rec, base_ext, year, var="Y") -> float:
 # accepted as percent.  Both are reached at full ramp weight (2031).
 UK_TARGETS = Path(__file__).resolve().parents[1] / "analysis" / "surprise" / "uk_targets.json"
 UK_IDS = ("uk_low", "uk_central", "uk_high")
+# read only when a targets file (UGAI_TARGETS_JSON) names them: AI policies from the IMF
+POLICY_IDS = ("imf_ai_baseline", "imf_regulatory_reform", "imf_skills_investment")
 KORINEK = {"labour_share_fall_pp": 3.9, "tfp_gain": 0.031,
            "label": "upper (Korinek US substantial)",
            "source": "Korinek, Jones, Sacher, Cotter and McCrory (2026), Anthropic "
@@ -563,7 +579,7 @@ def scenario_grid(path=None) -> dict:
     if f.exists():
         raw = json.loads(f.read_text())
         raw = raw.get("scenarios", raw)
-        for sid in UK_IDS:
+        for sid in UK_IDS + POLICY_IDS:
             if sid not in raw:
                 continue
             x = raw[sid]
@@ -613,7 +629,7 @@ def parse_label(label: str) -> dict:
         return {"scenario": None, "kind": "continuation", "variant": ""}
     if label == CONT_DNFULL:
         return {"scenario": None, "kind": "continuation", "variant": "dnfull"}
-    sid = next((g for g in ("korinek",) + UK_IDS if label.startswith(g + "_")), None)
+    sid = next((g for g in ("korinek",) + UK_IDS + POLICY_IDS if label.startswith(g + "_")), None)
     if sid is None:
         raise ValueError(f"no scenario prefix in {label!r}")
     rest = label[len(sid) + 1:]

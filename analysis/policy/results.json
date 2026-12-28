@@ -1,0 +1,111 @@
+{
+ "reference": "analysis/surprise2027/output/zk0.1/continuation.json",
+ "inputs": {
+  "imf_ai_baseline": {
+   "gamma_terminal": 0.3696,
+   "Z_terminal": 0.976
+  },
+  "imf_regulatory_reform": {
+   "gamma_terminal": 0.3778,
+   "Z_terminal": 0.9661
+  },
+  "imf_skills_investment": {
+   "gamma_terminal": 0.3752,
+   "Z_terminal": 0.9693
+  }
+ },
+ "gap_vs_no_shock_pct": {
+  "imf_ai_baseline": {
+   "2031": {
+    "gdp": 1.1946,
+    "gni": 0.7641,
+    "nni": 0.3761,
+    "wage": -1.4603,
+    "capital": 2.6085,
+    "debt_gdp_pp": 0.046
+   },
+   "2036": {
+    "gdp": 1.1941,
+    "gni": 0.7222,
+    "nni": 0.2521,
+    "wage": -1.2816,
+    "capital": 2.9657,
+    "debt_gdp_pp": 2.6115
+   }
+  },
+  "imf_regulatory_reform": {
+   "2031": {
+    "gdp": 1.7479,
+    "gni": 1.1127,
+    "nni": 0.5542,
+    "wage": -2.043,
+    "capital": 3.7685,
+    "debt_gdp_pp": 0.0144
+   },
+   "2036": {
+    "gdp": 1.7475,
+    "gni": 1.0524,
+    "nni": 0.3788,
+    "wage": -1.7894,
+    "capital": 4.2674,
+    "debt_gdp_pp": 3.6675
+   }
+  },
+  "imf_skills_investment": {
+   "2031": {
+    "gdp": 1.5684,
+    "gni": 0.9998,
+    "nni": 0.4959,
+    "wage": -1.8606,
+    "capital": 3.3957,
+    "debt_gdp_pp": 0.0283
+   },
+   "2036": {
+    "gdp": 1.5679,
+    "gni": 0.9454,
+    "nni": 0.3368,
+    "wage": -1.6307,
+    "capital": 3.8501,
+    "debt_gdp_pp": 3.3357
+   }
+  }
+ },
+ "policy_effect_pp": {
+  "imf_regulatory_reform": {
+   "2031": {
+    "gdp": 0.5533,
+    "gni": 0.3487,
+    "nni": 0.178,
+    "wage": -0.5828,
+    "capital": 1.16,
+    "debt_gdp_pp": -0.0316
+   },
+   "2036": {
+    "gdp": 0.5534,
+    "gni": 0.3302,
+    "nni": 0.1267,
+    "wage": -0.5078,
+    "capital": 1.3017,
+    "debt_gdp_pp": 1.056
+   }
+  },
+  "imf_skills_investment": {
+   "2031": {
+    "gdp": 0.3738,
+    "gni": 0.2357,
+    "nni": 0.1197,
+    "wage": -0.4003,
+    "capital": 0.7873,
+    "debt_gdp_pp": -0.0177
+   },
+   "2036": {
+    "gdp": 0.3738,
+    "gni": 0.2232,
+    "nni": 0.0846,
+    "wage": -0.3491,
+    "capital": 0.8844,
+    "debt_gdp_pp": 0.7242
+   }
+  }
+ }
+}
