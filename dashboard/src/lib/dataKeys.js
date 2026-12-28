@@ -96,7 +96,7 @@ export const windowIncomeAge = (c) => Number(keyOf(c, 'income_')?.match(/_age(\d
 // ---- files and documents of each data set ------------------------------
 // The commit on main that holds the results audits of both sets and the
 // literature comparison (#60 and #64, merged 27 Dec 2026).
-export const NOTES_REF = '8de1362d';
+export const NOTES_REF = '39d7e05e';
 // The repository paths a data set was built with. null: not published for
 // that set yet, so the 2028 target stands and the swap list names it
 // (SET_MISSING). Never a guessed path: a link must open.
