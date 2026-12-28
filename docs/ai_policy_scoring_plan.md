@@ -16,7 +16,7 @@ policies on top of its AI baseline:
 | Regulatory reform | Removes half of an estimated regulatory limit on AI use | +0.22pp | +1.24pp |
 | Skills investment | Halves the pay premium of AI specialists | +0.15pp | +0.83pp |
 
-**Method.** Three runs in the existing 2027 set-up, at the central closure:
+**Method.** Three runs in the 2027 set-up, at the central closure:
 
 1. the IMF's AI baseline (TFP +0.53%, labour share −1.96pp);
 2. the same with regulatory reform (+0.75%, −2.78pp);
@@ -31,7 +31,12 @@ of GDP and +0.3% of GNI in 2030 for regulatory reform, and about two thirds of t
 skills. The IMF's GDP effects are larger because capital responds more in its model. These
 are rough figures to check the runs against, not results.
 
-**Limits.** The year-5 inputs are reached in year 4 of the model's ramp. The cost of either
+**To settle before solving.** The model's ramp ends in year 4, and the IMF prints its policy
+gains only for years 5 and 10. Using year-5 inputs in year 4 brings the IMF's path forward by a
+year, which `docs/uk_calibration.md` avoids for UK central. The better design is a five-year
+ramp for all three runs, read in 2031.
+
+**Limits.** The cost of either
 policy is not included, because the IMF gives none. The model has no regulation or skills
 in it: the policy enters only through its effect on productivity and the labour share.
 
