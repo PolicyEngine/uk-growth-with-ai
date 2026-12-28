@@ -810,6 +810,30 @@ def emit(v: Values, R: dict) -> None:
 
 # --- against the earlier design (arrival in 2028, full size in 2031) ----------------
 
+def emit_slower(v: Values, R: dict) -> None:
+    """UK central on a path without the OBR's central AI boost (analysis/sensitivity/gy0.008):
+    Slower{Main,Flat}{Gdp,Gni,Wage}Central, against that path's own no-shock record."""
+    d = ROOT / "analysis" / "sensitivity" / "gy0.008"
+    rec = lambda label: json.loads((d / f"{label}.json").read_text())
+    ref, i = rec("continuation"), HEAD - START
+    g_y, boost = ref["g_y_annual_used"], 0.002
+    if abs(R["zk0.1"]["cont"]["g_y_annual_used"] - g_y - boost) > 1e-9:
+        raise ResultsError("the slower path is not 0.2 points below the main one")
+    v.put("SlowerGyPct", g_y * 100, "{:.1f}")
+    for word, label in (("Main", "uk_central_share_shift_tfp_ramp"),
+                        ("Flat", "uk_central_share_shift_ramp_zfixed")):
+        r = rec(label)
+        if not (r["diagnostics"]["tpi_converged"] and r["g_y_annual_used"] == g_y):
+            raise ResultsError(f"slower path: {label} did not converge or has another growth rate")
+        for key, name in (("Y", "Gdp"), ("GNI", "Gni"), ("w", "Wage")):
+            v.signed(f"Slower{word}{name}Central",
+                     (r["series"][key][i] / ref["series"][key][i] - 1) * 100)
+    gap = max(abs(float(v[f"Slower{a}GniCentralAbs"]) - float(v[f"UkCentral{a}GniCentralAbs"]))
+              for a in ("Main", "Flat"))
+    if gap > 0.015:
+        raise ResultsError("'GNI is the same to about 0.01 points on the slower path' fails")
+
+
 def emit_compare(v: Values) -> None:
     """Largest absolute difference between the 2027 and 2028 sets, each at its own headline
     year, over every accepted common-rule solve: 4 scenarios x 3 arms x 3 closures.  Read from
@@ -1757,6 +1781,7 @@ def build() -> tuple[Values, list[str]]:
     check_claims(R, v)
     H = load_half()
     emit_half(v, R, H)
+    emit_slower(v, R)
     emit_compare(v)
     check_half(R, H, v)
     CR = cohort_results()
@@ -1770,6 +1795,7 @@ def build() -> tuple[Values, list[str]]:
         sources.append(f"{cl}  {OUTREL}/{cl}/: continuation + " + ", ".join(labs))
     sources.append(f"{HALF[0]}  {OUTREL}/{HALF[0]}/: continuation + "
                    + ", ".join(sorted(r["label"] for x in H["arms"].values() for r in x.values())))
+    sources.append("slower path  analysis/sensitivity/gy0.008/")
     sources.append("nics  analysis/nics/nics_2027.json")
     sources.append("cohorts  analysis/surprise2027/cohorts/<closure>/*.npz via paper/cohort_welfare.py")
     return v, sources
