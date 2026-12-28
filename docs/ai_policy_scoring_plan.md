@@ -1,7 +1,7 @@
 # Scoring policy under an AI baseline, and moving the shared parts out
 
-Status, 28 December 2026: a plan. Nothing here has been solved. It answers the last
-section of issue #20.
+Status, 28 December 2026: section 1 is solved. Sections 2 and 3 are plans. This answers the
+last section of issue #20.
 
 ## 1. The first policy score
 
@@ -16,7 +16,8 @@ policies on top of its AI baseline:
 | Regulatory reform | Removes half of an estimated regulatory limit on AI use | +0.22pp | +1.24pp |
 | Skills investment | Halves the pay premium of AI specialists | +0.15pp | +0.83pp |
 
-**Method.** Three runs in the 2027 set-up, at the central closure:
+**Method.** Three runs in the 2027 set-up, at the central closure, with a five-year ramp so
+that the IMF's year-5 inputs are reached in 2031:
 
 1. the IMF's AI baseline (TFP +0.53%, labour share −1.96pp);
 2. the same with regulatory reform (+0.75%, −2.78pp);
@@ -26,29 +27,45 @@ The policy's effect is run 2 or 3 minus run 1. The labour-share falls use the ru
 central already uses: the TFP gain divided by the IMF's 27% cost saving per automated task
 (`docs/uk_calibration.md`). The inputs are in `analysis/policy/imf_policy_targets.json`.
 
-**What to expect.** Scaling UK central's solved arms in a straight line gives about +0.5%
-of GDP and +0.3% of GNI in 2030 for regulatory reform, and about two thirds of that for
-skills. The IMF's GDP effects are larger because capital responds more in its model. These
-are rough figures to check the runs against, not results.
+**Results.** Each policy's effect, as the difference from the AI baseline run, in percentage
+points of the path without the scenario (`analysis/policy/results.json`):
 
-**To settle before solving.** The model's ramp ends in year 4, and the IMF prints its policy
-gains only for years 5 and 10. Using year-5 inputs in year 4 brings the IMF's path forward by a
-year, which `docs/uk_calibration.md` avoids for UK central. The better design is a five-year
-ramp for all three runs, read in 2031.
+| 2031 | Regulatory reform | Skills investment |
+|---|---:|---:|
+| GDP, this model | +0.55 | +0.37 |
+| GDP, IMF year 5 | +1.24 | +0.83 |
+| National income (GNI) | +0.35 | +0.24 |
+| Net national income | +0.18 | +0.12 |
+| Wage per effective hour | -0.58 | -0.40 |
 
-**Limits.** The cost of either
-policy is not included, because the IMF gives none. The model has no regulation or skills
-in it: the policy enters only through its effect on productivity and the labour share.
+- **GDP rises by a little under half of the IMF's gain.** The TFP input is the same. Capital
+  supply is less elastic here (`docs/literature_comparison.md`).
+- **The two policies rank as in the IMF paper**, and in nearly the same proportion.
+- **The wage falls.** This follows from the input rule: a larger TFP gain comes with a larger
+  fall in the labour share. The IMF does not publish a wage effect for either policy.
+- **Debt.** The debt ratio hardly differs in 2031. By 2036 it is 1.06 and 0.72 points of GDP
+  higher than in the AI baseline run, under the common fiscal rule.
 
-**Where it lands.** The four IMF policy claims are in the draft scorecard rows as
-`not_computed`. The two year-5 rows would take these results. The year-10 rows need an
-input path that keeps growing after 2030.
+The AI baseline run itself gives GDP +1.19% in 2031, against the IMF's +3.26% at year 5.
+
+**Limits.** Neither policy's cost is included, because the IMF gives none. The model has no
+regulation or skills in it: a policy enters only through productivity and the labour share.
+Only the central closure was solved. The IMF measures against no AI; the path here already
+contains the OBR's AI assumption.
+
+**Where it lands.** The two year-5 policy claims in the scorecard rows take these results. The
+year-10 claims stay `not_computed`: the inputs here stop growing in 2031, and the IMF's do not.
+
+**To reproduce:** `UGAI_RAMP_YEARS=5` and
+`UGAI_TARGETS_JSON=analysis/policy/imf_policy_targets.json`, then `surprise step --stage arms`
+for each scenario in an output directory of its own that holds the main set's continuation and
+gate. `python analysis/policy/summarise.py` rebuilds the results.
 
 ## 2. PolicyEngine Macro
 
 Macro's own rule (PolicyEngine/macro#181) is that OG-UK gets new machinery only when a
-scorecard comparison needs it. The policy score above is that comparison. Once it is run,
-Macro would need:
+scorecard comparison needs it. The policy score above is that comparison. It has now been
+run, so Macro would need:
 
 - **A technology-path scenario**: a named, sourced list of years with the capital share and
   productivity in each, checked for shape, range and matching lengths.
