@@ -816,9 +816,9 @@ def emit_slower(v: Values, R: dict) -> None:
     d = ROOT / "analysis" / "sensitivity" / "gy0.008"
     rec = lambda label: json.loads((d / f"{label}.json").read_text())
     ref, i = rec("continuation"), HEAD - START
-    g_y, boost = ref["g_y_annual_used"], 0.002
+    g_y, boost = ref["g_y_annual_used"], OBR_CENTRAL_BOOST_PP / 100
     if abs(R["zk0.1"]["cont"]["g_y_annual_used"] - g_y - boost) > 1e-9:
-        raise ResultsError("the slower path is not 0.2 points below the main one")
+        raise ResultsError("the slower path is not the OBR's central boost below the main one")
     v.put("SlowerGyPct", g_y * 100, "{:.1f}")
     for word, label in (("Main", "uk_central_share_shift_tfp_ramp"),
                         ("Flat", "uk_central_share_shift_ramp_zfixed")):
