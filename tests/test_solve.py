@@ -114,3 +114,15 @@ def test_drift_tolerance_ignores_float_noise_only():
         solve.check_g_n_against_vendored(v + 1e-8)
     with pytest.raises(solve.GNDriftError):
         solve.check_g_n_against_vendored(v[:3])        # too short to check
+
+
+def test_fixed_input_neutrality_at_full_adoption_only(tmp_path):
+    # Choose reference K/L so the Korinek terminal Z offsets the share shift.
+    terminal = 0.9428830599
+    ratio = terminal ** (-1 / (GAMMA - G_BASE))
+    p = _run(tmp_path, ramp=True, z_terminal=terminal)["p"]
+    gamma = np.asarray(p.gamma).ravel()
+    z = np.asarray(p.Z).ravel()
+    gap_pct = 100 * (z * ratio ** (gamma - G_BASE) - 1)
+    assert gap_pct[RAMP_YEARS // 2] == pytest.approx(0.043240, abs=5e-7)
+    assert gap_pct[RAMP_YEARS] == pytest.approx(0, abs=1e-12)

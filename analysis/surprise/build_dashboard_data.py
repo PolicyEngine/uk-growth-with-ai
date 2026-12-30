@@ -15,7 +15,7 @@ scenario x arm x closure as "pending".  No solve is run.
 
 Gaps are against the no-shock restart (continuation.json) of the same closure,
 as fixed by the continuation gate.  The automation-only arm is the accepted R4
-iteration (2031 GDP gap within R4_TOL_PP of zero); the fixed-input Z point
+iteration (headline-year GDP gap within R4_TOL_PP of zero); the fixed-input Z point
 (`_zfixed`) is never shown as that arm.
 
     python analysis/surprise/build_dashboard_data.py
@@ -68,8 +68,9 @@ RULE_VARIANTS = [("debt_neutral", "dn", "Debt-neutral", ["uk_central", "korinek"
                  ("fixed_spending", "fs", "Fixed spending", ["uk_central", "korinek"])]
 # Order everywhere: the main arm, then technology unchanged, then the stress
 # test. "tz" is the fixed-input Z solve (`_zfixed`): the labour share shifts
-# with Z at the value that leaves output at the baseline's 2027 inputs
-# unchanged. "ss" is the R4 arm that holds 2031 GDP at the no-AI path, which
+# with Z chosen to leave output unchanged at full adoption using baseline
+# inputs from the year before the shock (2026 or 2027). "ss" is the R4 arm
+# that holds headline-year GDP (2030 or 2031) at the no-AI path, which
 # in OG-UK needs output at fixed inputs to fall: a pessimistic bound.
 ARMS = [("tfp", "Automation + productivity", "Automation + productivity"),
         ("tz", "Automation, technology unchanged", "Technology unchanged"),

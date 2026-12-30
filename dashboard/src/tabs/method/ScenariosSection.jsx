@@ -92,7 +92,7 @@ const ARM_TEXT = {
     role: 'Shown beside the stress test',
     items: [
       { icon: 'capital', text: 'The same rise in the capital share.' },
-      { icon: 'productivity', text: 'Output at fixed inputs unchanged.' },
+      { icon: 'productivity', text: 'Output at fixed inputs is unchanged at full adoption. Linear interpolation of the capital share and productivity creates small differences along the way.' },
     ],
     fixedText: 'Unchanged',
     glyph: <path d="M4 10 H20" />,

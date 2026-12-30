@@ -25,9 +25,9 @@ they impose (issue #14).  They were called ``obr``/``zero_tfp`` and
 
 Both shocks enter the same way: gamma raises the capital weight (automation) and
 Z carries productivity.  They differ only in what Z is solved against -- see
-``calibrate``.  Each is run twice, with gamma STEPPED and gamma RAMPED, so the
-effect of the time-varying-gamma patch (patches/ogcore-0.17.0-firm-gamma-tv.diff) can be read
-directly off the results; the step arms do not need the patch.
+``calibrate``.  The CLI defaults to ramping gamma, and the committed results
+contain only ramp arms.  Optional step arms do not need the time-varying-gamma
+patch (patches/ogcore-0.17.0-firm-gamma-tv.diff).
 """
 
 from __future__ import annotations

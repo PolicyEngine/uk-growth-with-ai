@@ -180,3 +180,13 @@ it('explains the US default once and qualifies it in the capital card details', 
   expect(card.textContent.match(/US default/g)).toHaveLength(1);
   expect(card.querySelector('.info-card-more').textContent).toContain('not calibrated to the UK');
 });
+
+it(
+  'qualifies fixed-input neutrality on the technology-unchanged card',
+  () => {
+    const { container } = render(<ArmsPart />);
+    const text = container.querySelector('#arm-tz').textContent;
+    expect(text).toContain('Output at fixed inputs is unchanged at full adoption');
+    expect(text).toMatch(/linear interpolation.*small differences/i);
+  },
+);
