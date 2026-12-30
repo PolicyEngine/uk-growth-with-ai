@@ -304,6 +304,7 @@ const ECONOMY = [
     ]} /> } },
     { v: 'I', title: 'Investment', name: 'investment', concept: 'investment', method: 'limits', about: (sid, closure, rule) => ({
       caveats: <Items items={[
+        { key: 'measure', icon: 'investment', text: 'Model investment (I) deducts the wealth immigrants bring with them. It is not directly comparable with published whole-economy gross fixed capital formation (GFCF).' },
         { key: 'jump', icon: 'investment', text: <>Investment jumps in {SURPRISE_YEAR}: {ext(URLS.ogCoreDocs, 'OG-Core')} has no adjustment costs</> },
         investHighLine(sid, closure, rule) ? { key: 'year1', icon: 'capital', text: investHighLine(sid, closure, rule) } : null,
         { key: 'size', icon: 'limit', text: 'That jump is a model property, not a forecast of a boom' },

@@ -300,3 +300,15 @@ describe('who gains: heatmap and dots', () => {
     });
   });
 });
+
+it('defines UK central investment without changing the jump warning or plotted gap', () => {
+  const { container } = wrap(<ResultsTab sub="economy" />, 'tab=explore&s=uk_central&closure=central&arms=tfp');
+  fireEvent.click(container.querySelector('[data-measure="I"]'));
+  const card = container.querySelector('#economy-chart');
+  const year = S.surprise_year;
+  const value = year === 2027 ? '+7.86%' : '+7.82%';
+  expect([...card.querySelectorAll('.lc-dot title')].map((t) => t.textContent)).toContainEqual(expect.stringContaining(`${year}: ${value}`));
+  expect(card.querySelector('.card-finding').textContent).toContain(`It jumps in ${year}: the model omits adjustment costs.`);
+  expect(card.textContent).toContain('deducts the wealth immigrants bring with them');
+  expect(card.textContent).toContain('not directly comparable with published whole-economy gross fixed capital formation (GFCF)');
+});
