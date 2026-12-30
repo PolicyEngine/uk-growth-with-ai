@@ -93,7 +93,7 @@ function ClosureCards() {
           <Items
             items={[
               { icon: 'foreign', text: <><MathSym name="zetaK" />, in OG-Core&rsquo;s definition: the share of excess capital demand (the extra capital firms want) that foreigners supply ({cite('ogCoreParams')}).</> },
-              { icon: 'model', text: <>{pct(ZETA[CENTRAL], 0)} is OG-Core&rsquo;s US default, chosen by the study and kept by the macro model ({cite('ogukParams')}); not calibrated to the UK.</> },
+              { icon: 'model', text: <>The model’s {pct(ZETA[CENTRAL], 0)} assumption is not calibrated to the UK ({cite('ogukParams')}).</> },
               { icon: 'interest', text: <>World interest rate 2%: the macro model&rsquo;s default ({cite('ogukParams')}; OG-Core&rsquo;s is 4%). A modelling choice, not from a published source.</> },
               { icon: 'debt', text: <>Foreigners buy 40% of new government debt (<MathSym name="zetaD" />): OG-Core&rsquo;s default, kept by the macro model ({cite('ogukParams')}). A modelling choice, not from a UK source.</> },
               { icon: 'data', text: <>Its baseline income paid abroad sits inside the UK&rsquo;s ({cite('pinkBook')}).</> },

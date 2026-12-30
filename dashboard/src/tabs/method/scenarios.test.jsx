@@ -172,3 +172,11 @@ describe('Scenarios direction icons', () => {
     expect(titles).toHaveLength(13);
   });
 });
+
+it('explains the US default once and qualifies it in the capital card details', () => {
+  const { container } = render(<MethodTab />);
+  const card = container.querySelector('#closure-central');
+  expect(card.querySelector('.info-card-body').textContent).toContain('US default, chosen by the study');
+  expect(card.textContent.match(/US default/g)).toHaveLength(1);
+  expect(card.querySelector('.info-card-more').textContent).toContain('not calibrated to the UK');
+});
